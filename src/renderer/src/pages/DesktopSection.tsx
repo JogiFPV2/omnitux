@@ -29,11 +29,14 @@ const DESKTOPS: { id: DesktopEnv; label: string; wayland?: boolean }[] = [
   { id: 'labwc', label: 'labwc', wayland: true },
   { id: 'river', label: 'river', wayland: true }
 ]
-const isWayland = (id: DesktopEnv | null) => !!DESKTOPS.find((d) => d.id === id)?.wayland
+const isWayland = (id: DesktopEnv | null) => !!id && (id.startsWith('session:w:') || !!DESKTOPS.find((d) => d.id === id)?.wayland)
 
-function DesktopOptions({ ids }: { ids: DesktopEnv[] }) {
-  const x11 = DESKTOPS.filter((d) => ids.includes(d.id) && !d.wayland)
-  const wl = DESKTOPS.filter((d) => ids.includes(d.id) && d.wayland)
+/** Znane pulpity plus wykryte z plikow sesji w dystrybucji (np. wlasny pulpit dystrybucji). */
+function DesktopOptions({ ids, labels = {} }: { ids: DesktopEnv[]; labels?: Record<string, string> }) {
+  const found = ids.filter((id) => id.startsWith('session:')).map((id) => ({ id, label: labels[id] ?? id.replace(/^session:[wx]:|\.desktop$/g, ''), wayland: id.startsWith('session:w:') }))
+  const all = [...DESKTOPS.filter((d) => ids.includes(d.id)), ...found]
+  const x11 = all.filter((d) => !d.wayland)
+  const wl = all.filter((d) => d.wayland)
   return (
     <>
       {x11.length > 0 && (
@@ -77,7 +80,7 @@ const SIZES = [
 ]
 
 const KEY = 'omnitux.desktop.v1'
-type Prefs = Record<string, { mode: DesktopMode; desktop: DesktopEnv; size: string }>
+type Prefs = Record<string, { mode: DesktopMode; desktop: DesktopEnv; size: string; label?: string }>
 function loadPrefs(): Prefs {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? '{}')
@@ -131,11 +134,11 @@ export function DesktopSection({ distro, busy, startJob, reloadKey }: { distro: 
   useEffect(() => {
     if (!desktop) return
     try {
-      localStorage.setItem(KEY, JSON.stringify({ ...loadPrefs(), [distro]: { mode: isWayland(desktop) ? 'wslg' : mode, desktop, size } }))
+      localStorage.setItem(KEY, JSON.stringify({ ...loadPrefs(), [distro]: { mode: isWayland(desktop) ? 'wslg' : mode, desktop, size, label: st?.sessionLabels?.[desktop] } }))
     } catch {
       /* brak localStorage */
     }
-  }, [distro, mode, desktop, size])
+  }, [distro, mode, desktop, size, st])
 
   if (error) return <p className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{error}</p>
   if (!st)
@@ -196,7 +199,7 @@ export function DesktopSection({ distro, busy, startJob, reloadKey }: { distro: 
         <span className="text-muted-foreground">{tr('Pulpit:')}</span>
         {st.desktops.length > 0 ? (
           <select className={selectCls} value={desktop ?? ''} onChange={(e) => setDesktop(e.target.value as DesktopEnv)}>
-            <DesktopOptions ids={st.desktops} />
+            <DesktopOptions ids={st.desktops} labels={st.sessionLabels} />
           </select>
         ) : (
           <Badge tone="warning">{tr('brak zainstalowanego pulpitu')}</Badge>
@@ -287,5 +290,5 @@ export function DesktopSection({ distro, busy, startJob, reloadKey }: { distro: 
 export function desktopLabel(distro: string): { desktop: string; mode: string } | null {
   const p = lastDesktop(distro)
   if (!p) return null
-  return { desktop: DESKTOPS.find((d) => d.id === p.desktop)?.label ?? p.desktop, mode: MODES.find((m) => m.id === p.mode)?.label ?? p.mode }
+  return { desktop: DESKTOPS.find((d) => d.id === p.desktop)?.label ?? p.label ?? p.desktop.replace(/^session:[wx]:|\.desktop$/g, ''), mode: MODES.find((m) => m.id === p.mode)?.label ?? p.mode }
 }

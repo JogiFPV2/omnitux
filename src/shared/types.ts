@@ -214,6 +214,8 @@ export interface GuiStatus {
 export type DesktopEnv =
   | 'kde' | 'xfce' | 'gnome' | 'mate' | 'cinnamon' | 'lxqt' | 'budgie' | 'lxde' | 'i3' | 'openbox' | 'enlightenment'
   | 'kde-wayland' | 'gnome-wayland' | 'cosmic' | 'niri' | 'hyprland' | 'sway' | 'wayfire' | 'labwc' | 'river'
+  /** Pulpit wykryty z pliku sesji w dystrybucji: session:w:<plik>.desktop (Wayland) albo session:x:<plik>.desktop (X11). */
+  | `session:${'w' | 'x'}:${string}`
 /** Czesci do doinstalowania dla trybu wyswietlania ('wayland' = sesja Wayland w oknie WSLg). */
 export type DesktopTool = 'vnc' | 'wslg' | 'rdp' | 'seamless' | 'wayland'
 /** Sposob pokazania pulpitu: okno/pelny ekran (VNC jak Win-KeX), okno WSLg albo Pulpit zdalny. */
@@ -223,8 +225,10 @@ export interface DesktopStatus {
   family: 'debian' | 'arch' | 'other'
   defaultUser: string | null
   wslg: boolean
-  /** Zainstalowane pulpity. */
+  /** Zainstalowane pulpity (znane i wykryte z plikow sesji). */
   desktops: DesktopEnv[]
+  /** Nazwy wykrytych pulpitow (id session:...). */
+  sessionLabels: Record<string, string>
   /** Czy sa narzedzia dla trybow. */
   tools: { vnc: boolean; wslg: boolean; rdp: boolean; seamless: boolean; wayland: boolean }
   /** Czy VcXsrv jest juz w Windows. */

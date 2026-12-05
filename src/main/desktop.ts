@@ -98,9 +98,36 @@ command -v Xwayland >/dev/null 2>&1 && echo "xwayland=1"
 command -v xrdp >/dev/null 2>&1 && echo "xrdp=1"
 command -v dbus-launch >/dev/null 2>&1 && echo "dbus=1"
 grep -qs '^systemd=true' /etc/wsl.conf && echo "systemd=1"
+# Pulpity z plikow sesji (te same, ktore pokazuje ekran logowania), np. wlasne pulpity dystrybucji.
+for t in w x; do
+  if [ $t = w ]; then dir=/usr/share/wayland-sessions; else dir=/usr/share/xsessions; fi
+  for f in $dir/*.desktop; do
+    [ -f "$f" ] || continue
+    grep -qi '^NoDisplay=true' "$f" && continue
+    n=$(sed -n 's/^Name=//p' "$f" | head -n1)
+    e=$(sed -n 's/^Exec=//p' "$f" | head -n1)
+    echo "ses=$t|$(basename "$f")|$n|$e"
+  done
+done
 `
 
 const STATUS = STATUS_RAW.replace('__CMDS__', DESKTOPS.filter((d) => d.id !== 'gnome').map((d) => d.cmd).join(' '))
+
+const SESSION_FILE_RE = /^[A-Za-z0-9._+-]+\.desktop$/
+/** Exec z pliku .desktop bez kodow %f, %U itp. */
+const cleanExec = (e: string) => e.replace(/%[a-zA-Z%]/g, '').trim()
+
+/** Pulpit z pliku sesji: polecenie czytamy w dystrybucji (nie ufamy danym z okna). */
+async function sessionDesktop(name: string, id: string): Promise<(typeof DESKTOPS)[number] | null> {
+  const m = id.match(/^session:([wx]):(.+)$/)
+  if (!m || !SESSION_FILE_RE.test(m[2])) return null
+  const dir = m[1] === 'w' ? '/usr/share/wayland-sessions' : '/usr/share/xsessions'
+  const r = await exec(['-d', name, '--exec', 'sh', '-c', 'f="$1"; sed -n "s/^Name=//p" "$f" | head -n1; sed -n "s/^Exec=//p" "$f" | head -n1', 'sh', `${dir}/${m[2]}`])
+  const [label, execLine] = r.out.split(/\r?\n/)
+  const cmdLine = cleanExec(execLine ?? '')
+  if (!cmdLine || !/^[A-Za-z0-9._/+-]+$/.test(cmdLine.split(/\s+/)[0])) return null
+  return { id: id as DesktopEnv, label: label?.trim() || m[2], cmd: cmdLine.split(/\s+/)[0], debian: '', arch: '', wayland: m[1] === 'w', run: `exec ${cmdLine}` }
+}
 
 export async function desktopStatus(name: string): Promise<{ ok: true; status: DesktopStatus } | { ok: false; error: string }> {
   check(name)
@@ -113,13 +140,25 @@ export async function desktopStatus(name: string): Promise<{ ok: true; status: D
   const fam = `${val('id')} ${val('like')}`
   const family = /debian|ubuntu/.test(fam) ? 'debian' : /arch/.test(fam) ? 'arch' : 'other'
   const s = sessions.get(name)
+  const known = DESKTOPS.filter((d) => cmds.includes(d.cmd)).map((d) => d.id)
+  // Wykryte sesje, ktorych polecenie nie jest juz znanym pulpitem z listy.
+  const knownCmds = new Set(DESKTOPS.map((d) => d.cmd))
+  const sessionLabels: Record<string, string> = {}
+  for (const l of lines.filter((x) => x.startsWith('ses='))) {
+    const [t, file, label, execLine] = l.slice(4).split('|')
+    if (!SESSION_FILE_RE.test(file ?? '') || !execLine) continue
+    const first = cleanExec(execLine).split(/\s+/)[0]?.split('/').pop() ?? ''
+    if (knownCmds.has(first) || /^(start-?)?(hyprland|sway|niri|wayfire|labwc|river|startplasma-.*|gnome-session|gnome-shell)$/i.test(first)) continue
+    sessionLabels[`session:${t}:${file}`] = label || file.replace(/\.desktop$/, '')
+  }
   return {
     ok: true,
     status: {
       family,
       defaultUser: u.out.trim().split(/\r?\n/)[0] || null,
       wslg: has('wslg'),
-      desktops: DESKTOPS.filter((d) => cmds.includes(d.cmd)).map((d) => d.id),
+      desktops: [...known, ...(Object.keys(sessionLabels) as DesktopEnv[])],
+      sessionLabels,
       tools: { vnc: has('vnc') && has('dbus'), wslg: has('xwayland') && has('dbus') && has('wslg'), rdp: has('xrdp') && family === 'debian', seamless: has('dbus') && has('xset'), wayland: has('dbus') && has('wslg') },
       vcxsrv: !!findVcxsrv(),
       viewer: existsSync(join(dataDir(), 'tools', VIEWER.file)),
@@ -312,7 +351,16 @@ if [ "$MODE" = wl ]; then
   unset DISPLAY
   export XDG_SESSION_TYPE=wayland WLR_NO_HARDWARE_CURSORS=1
   echo "@@READY 0 0"
+  T0=$(date +%s)
   dbus-launch --exit-with-session sh -c "$W" > "$CFG/session.log" 2>&1
+  RC=$?
+  # Kompozytory wlroots (Sway, Swirl, labwc, Wayfire…) bez dzialajacego GPU w WSL: druga proba z renderowaniem programowym.
+  if [ $RC -ne 0 ] && [ $(($(date +%s) - T0)) -lt 10 ] && [ -z "$WLR_RENDERER" ]; then
+    echo "Pierwsza próba nie wyszła, ponawiam z renderowaniem programowym (WLR_RENDERER=pixman)."
+    cp "$CFG/session.log" "$CFG/session-gpu.log" 2>/dev/null
+    export WLR_RENDERER=pixman
+    dbus-launch --exit-with-session sh -c "$W" > "$CFG/session.log" 2>&1
+  fi
   echo "Pulpit zakończył działanie:"
   tail -n 15 "$CFG/session.log"
   exit 0
@@ -410,7 +458,7 @@ function openViewer(exe: string, name: string, port: number, fullscreen: boolean
 /** Uruchamia pulpit w wybranym trybie. Gdy sesja VNC juz dziala, tylko otwiera przegladarke. */
 export async function startDesktop(name: string, mode: DesktopMode, desktop: DesktopEnv, width: number, height: number): Promise<OpResult> {
   check(name)
-  const de = DESKTOPS.find((d) => d.id === desktop)
+  const de = desktop.startsWith('session:') ? await sessionDesktop(name, desktop) : DESKTOPS.find((d) => d.id === desktop)
   if (!de) throw new Error(tr('Nieznany pulpit.'))
   const w = Math.max(800, Math.min(7680, Math.round(width) || 1600))
   const h = Math.max(600, Math.min(4320, Math.round(height) || 900))
