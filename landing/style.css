@@ -57,26 +57,27 @@ img{max-width:100%}
 @keyframes breathe{from{font-weight:200}to{font-weight:340}}
 
 /* plakat ISO / WSL */
-.poster{position:relative;background:var(--card);border:1px solid var(--line);border-radius:36px;height:860px;overflow:hidden;margin-top:150px}
+/* bez karty: plakat zlewa się z tłem, litery wychodzą poza krawędzie ekranu */
+.poster{position:relative;height:900px;overflow:hidden;margin-top:150px;width:100vw;margin-left:calc(50% - 50vw)}
 .poster .big{position:absolute;font-weight:800;letter-spacing:-.06em;line-height:.8;font-size:400px;color:var(--ink);transition:transform 1.2s cubic-bezier(.16,.84,.24,1),opacity .4s}
-.poster .p1{left:-38px;top:-40px;transform:translateX(-110%)}
-.poster .p2{right:-30px;bottom:-62px;transform:translateX(110%);color:var(--y)}
+.poster .p1{left:-40px;top:20px;transform:translateX(-110%)}
+.poster .p2{right:-30px;bottom:30px;transform:translateX(110%);color:var(--y)}
 .poster.in .p1,.poster.in .p2{transform:none}
 .poster .big.lit{text-shadow:0 0 30px rgba(236,235,228,.25)}
 .poster .p2.lit{text-shadow:0 0 10px rgba(228,238,107,.7),0 0 60px rgba(228,238,107,.4)}
 .poster .big.off{opacity:.12;text-shadow:none}
 .poster .big.dim{opacity:.5}
-.poster .slash{position:absolute;left:47%;top:250px;width:150px;height:330px;background:var(--ink);clip-path:polygon(68% 0,100% 0,32% 100%,0 100%);transform:translateY(-140%);transition:transform 1s cubic-bezier(.16,.84,.24,1) .5s}
+.poster .slash{position:absolute;left:47%;top:290px;width:150px;height:330px;background:var(--ink);clip-path:polygon(68% 0,100% 0,32% 100%,0 100%);transform:translateY(-140%);transition:transform 1s cubic-bezier(.16,.84,.24,1) .5s}
 .poster.in .slash{transform:none}
-.poster .branch{position:absolute;left:38%;top:150px;width:420px;height:520px;overflow:visible;opacity:0;transition:opacity 1.2s ease 1.1s}
+.poster .branch{position:absolute;left:38%;top:190px;width:420px;height:520px;overflow:visible;opacity:0;transition:opacity 1.2s ease 1.1s}
 .poster.in .branch{opacity:1}
 .boil{filter:url(#boil)}
-.poster .sp{position:absolute;left:56px;top:400px;width:120px;font-weight:600;letter-spacing:.42em;font-size:14px;line-height:1.9;color:var(--mut)}
+.poster .sp{position:absolute;left:max(56px,calc(50vw - 624px));top:420px;width:120px;font-weight:600;letter-spacing:.42em;font-size:14px;line-height:1.9;color:var(--mut)}
 .poster .small{position:absolute;font-size:15px;line-height:1.45;color:var(--mut);max-width:240px;opacity:0;transition:opacity .8s ease 1.4s}
 .poster.in .small{opacity:1}
 .poster .small b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
-.poster .s1{left:56px;top:520px}.poster .s2{left:66%;top:330px}.poster .s3{left:66%;top:440px}
-.poster .vert{position:absolute;right:30px;top:40px;writing-mode:vertical-rl;letter-spacing:.5em;font-size:12px;font-weight:600;color:var(--dim)}
+.poster .s1{left:max(56px,calc(50vw - 624px));top:540px}.poster .s2{left:64%;top:350px}.poster .s3{left:64%;top:460px}
+.poster .vert{position:absolute;right:max(30px,calc(50vw - 640px));top:60px;writing-mode:vertical-rl;letter-spacing:.5em;font-size:12px;font-weight:600;color:var(--dim)}
 
 /* dwie drogi */
 .two{display:grid;grid-template-columns:1fr 1px 1fr;gap:0 64px;padding:150px 0 120px}
@@ -100,6 +101,19 @@ img{max-width:100%}
 .row p{font-size:16px;line-height:1.55;color:var(--mut)}
 .row h3 sup{font-family:'Geist Mono';font-size:14px;font-weight:400;color:var(--y);letter-spacing:0;vertical-align:top;margin-left:10px}
 
+
+/* funkcje: czytelna lista */
+.feats{padding:40px 0 20px}
+.feats-h{font-weight:800;font-size:clamp(48px,7vw,96px);letter-spacing:-.05em;line-height:.95;margin-bottom:56px}
+.feats-h em{font-family:'Instrument Serif';font-weight:400;letter-spacing:-.02em;font-size:1.08em}
+.feat-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;column-gap:64px;border-top:1px solid var(--line)}
+.feat{padding:28px 0 30px;border-bottom:1px solid var(--line);position:relative;padding-left:28px}
+.feat:before{content:"";position:absolute;left:0;top:37px;width:8px;height:8px;border-radius:50%;background:var(--y);box-shadow:0 0 12px rgba(228,238,107,.7)}
+.feat:nth-child(4n+2):before,.feat:nth-child(4n+3):before{background:var(--lil);box-shadow:none}
+.feat h3{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.feat p{margin-top:8px;font-size:16px;line-height:1.6;color:var(--mut);max-width:520px}
+.beta{display:inline-block;vertical-align:middle;margin-left:8px;font-family:'Geist Mono';font-size:11px;font-weight:400;letter-spacing:0;color:var(--y);border:1px solid rgba(228,238,107,.4);border-radius:99px;padding:3px 9px}
+
 /* pobieranie */
 .get{padding:170px 0 40px;text-align:center}
 .big2{font-family:'Instrument Serif';font-size:clamp(84px,14vw,200px);line-height:.85;letter-spacing:-.03em}
@@ -113,16 +127,12 @@ img{max-width:100%}
   .wrap{padding:0 22px}.nav ul{display:none}
   .hero{display:block;padding-top:30px}
   .cap span:last-child{display:none}
-  .poster{height:560px;margin-top:90px;border-radius:26px}.poster .big{font-size:160px}.poster .p1{left:-14px;top:-14px}.poster .p2{right:-12px;bottom:-24px}
+  .poster{height:600px;margin-top:90px}.poster .big{font-size:160px}.poster .p1{left:-10px;top:10px}.poster .p2{right:-10px;bottom:20px}
+  .feat-list{grid-template-columns:1fr}
   .poster .slash{top:190px;width:90px;height:200px}.poster .branch{left:8%;top:110px;width:300px;height:370px}
   .poster .small,.poster .sp{display:none}
   .two{grid-template-columns:1fr;gap:70px;padding:90px 0}.two .rule{display:none}.two h2{font-size:60px}
   .row{grid-template-columns:1fr;gap:10px}.row h3{font-size:46px!important}
   .foot{flex-direction:column}
 }
-@media (prefers-reduced-motion:reduce){
-  *,*:before,*:after{animation:none!important;transition:none!important}
-  .js .headline .ch,.js .headline .w-it,.js .side,.js .shot{opacity:1}
-  .poster .big,.poster .slash{transform:none}.poster .branch,.poster .small{opacity:1}
-  .boil{filter:none}
-}
+.w:empty{display:none}

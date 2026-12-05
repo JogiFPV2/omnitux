@@ -1,38 +1,86 @@
 // OMNITUX landing: animacje i język (PL/EN). Bez bibliotek.
 ;(() => {
   const REPO = 'JogiFPV2/omnitux'
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Animacje są częścią strony: Windows z wyłączonymi efektami zgłasza „reduce”, a mają być widoczne zawsze.
+  const reduce = false
   const $ = (s, r = document) => r.querySelector(s)
   const $$ = (s, r = document) => [...r.querySelectorAll(s)]
   const wait = (ms) => new Promise((r) => setTimeout(r, ms))
   document.documentElement.classList.add('js')
 
   /* ---------- Język ---------- */
-  const EN = {
-    skip: 'Skip to content', nav1: 'How it works', nav2: 'Features', nav3: 'Download',
-    h1b: 'from a single', h1c: '', win: 'Windows 10 and 11', lede: 'installs any distro from an ISO image into WSL or onto a separate disk. Then it helps you manage it.',
-    cta: 'Download for Windows', free: 'free', cap1: 'WSL distros. Collapsed cards, actions at hand.',
-    inver: 'in this version', p1h: 'An ISO image, then a choice', p1: 'a WSL distro next to Windows or a whole separate disk',
-    p2h: 'Desktops', p2: 'KDE Plasma, GNOME, Hyprland, niri, Sway, XFCE and more', p3h: 'Management', p3: 'packages, plugins, files, backups and CLI Bridge',
-    vert: 'LINUX INSTALLER FOR WINDOWS',
-    wslh: 'Next to Windows.', wsle: 'In minutes.', wslp: 'Pick an ISO, type a user name and password. OMNITUX extracts the system, creates the account and turns on systemd.',
-    diskk: 'Separate disk', diskh: 'On its own disk.', diske: 'In the boot menu.', diskp: 'Wipes the chosen disk, creates EFI and ext4 partitions and adds Linux to the boot menu. The Windows disk stays untouched.',
-    f1: 'Desktops', f1p: 'KDE, GNOME, Hyprland, niri and more. In a window, full screen or seamless.',
-    f2: 'Packages', f2p: 'Sets of popular apps for several distros at once, with progress and cancel.',
-    f3: 'Plugins', f3p: 'Databases, Supabase, backups, resource monitor. Each with its own settings.',
-    f4p: 'claude, codex and other WSL tools right from the Windows terminal.',
-    f5: '10 languages', f5p: 'Polish, English, German, Spanish, French, Portuguese, Ukrainian, Russian, Chinese, Japanese.',
-    geth: 'Switch on', getBtn: 'Windows installer', getPortable: 'Portable version', latest: 'Always the latest version',
-    r1: 'Windows 10 (19041+) or Windows 11', r2: 'WSL 2. Missing? Type “wsl --install”.',
-    r3: 'The app isn’t signed with a paid certificate yet, so SmartScreen may ask. Click “More info”, then “Run anyway”.',
-    foot: 'Linux and Windows on one computer.',
-    alt1: 'WSL distro list in OMNITUX', alt2: 'Installing from ISO into WSL, step 2 of 5', alt3: 'Installing Linux onto a separate disk'
-  }
-  const PL = {}
-  $$('[data-t]').forEach((el) => (PL[el.dataset.t] = el.textContent))
-  $$('[data-t-alt]').forEach((el) => (PL[el.dataset.tAlt] = el.alt))
+  // Strona jest po angielsku; polski dla odwiedzających z Polski (język przeglądarki albo strefa czasowa).
+  const PL = {
+    "skip": "Przejdź do treści",
+    "nav1": "Jak działa",
+    "nav2": "Funkcje",
+    "nav3": "Pobierz",
+    "h1b": "z jednego",
+    "h1c": "pliku",
+    "lede": "instaluje dowolną dystrybucję z obrazu ISO do WSL albo na osobny dysk. Potem pomaga nią zarządzać.",
+    "cta": "Pobierz dla Windows",
+    "win": "Windows 10 i 11",
+    "free": "darmowy",
+    "cap1": "Dystrybucje WSL. Zwinięte karty, akcje pod ręką.",
+    "inver": "w&nbsp;tej wersji",
+    "p1h": "Obraz ISO, a potem wybór",
+    "p1": "dystrybucja WSL obok Windowsa albo cały osobny dysk",
+    "p2h": "Pulpity",
+    "p2": "KDE Plasma, GNOME, Hyprland, niri, Sway, XFCE i inne",
+    "p3h": "Zarządzanie",
+    "p3": "pakiety, pluginy, pliki, kopie i Most CLI",
+    "vert": "INSTALATOR LINUXA DLA WINDOWS",
+    "wslh": "Obok Windowsa.",
+    "wsle": "W kilka minut.",
+    "wslp": "Wskazujesz ISO, wpisujesz użytkownika i hasło. OMNITUX rozpakowuje system, zakłada konto i włącza systemd.",
+    "diskk": "Osobny dysk",
+    "diskh": "Na własnym dysku.",
+    "diske": "Z menu startowym.",
+    "diskp": "Czyści wybrany dysk, tworzy partycje EFI i ext4 i dodaje Linuxa do menu startowego komputera. Dysk z Windowsem zostaje nietknięty.",
+    "fh1": "Wszystko",
+    "fh2": "w jednej aplikacji.",
+    "fa": "Linux z ISO jednym kliknięciem",
+    "fab": "beta: dysk",
+    "fap": "Wskaż plik ISO, a OMNITUX zainstaluje go jako dystrybucję WSL albo na osobny dysk z wpisem w menu startowym.",
+    "fb": "Pobieranie dystrybucji z aplikacji",
+    "fbp": "Rodziny Ubuntu, Debian, Arch i wiele innych, z oficjalnych serwerów i ze sprawdzeniem sumy SHA-256.",
+    "fc": "Pełny pulpit Linuxa w oknie Windows",
+    "fcb": "beta: Wayland",
+    "fcp": "Ponad 20 środowisk, w tym KDE, GNOME, XFCE oraz Waylandowe niri, Hyprland, Sway i COSMIC. Okno, pełny ekran, tryb bezszwowy, WSLg i pulpit zdalny.",
+    "fd": "Wszystkie dystrybucje WSL w jednym miejscu",
+    "fdp": "Start i stop, terminal, pliki, eksport, import i klonowanie.",
+    "fe": "Masowa instalacja aplikacji",
+    "fep": "Około 80 popularnych programów w grupach, do kilku dystrybucji naraz. Aplikacja sama wykrywa, co już jest zainstalowane, i proponuje aktualizacje.",
+    "ff": "Menedżer pakietów",
+    "ffp": "apt, pacman, npm, pip i cargo w jednym widoku, z aktualizacjami jednym kliknięciem.",
+    "fg": "Most CLI",
+    "fgp": "Narzędzia z Linuxa, np. claude albo codex, działają prosto z wiersza poleceń Windows.",
+    "fh": "20 pluginów",
+    "fhp": "Docker, bazy danych z Supabase, monitor zasobów, porty, SSH, kopie zapasowe, snapshoty, GPU/CUDA, USB i inne.",
+    "fi": "Komendy z pliku .txt",
+    "fip": "Gotowe skrypty konfiguracji uruchamiasz jednym kliknięciem.",
+    "fj": "Wygląd",
+    "fjp": "Minimalistyczny interfejs, motywy z tweakcn i 10 języków.",
+    "geth": "Włącz",
+    "getBtn": "Instalator dla Windows",
+    "getPortable": "Wersja przenośna",
+    "latest": "Zawsze najnowsza wersja",
+    "r1": "Windows 10 (19041+) albo Windows 11",
+    "r2": "WSL 2. Brak? Wpisz „wsl --install”.",
+    "r3": "Aplikacja nie ma jeszcze płatnego podpisu, więc SmartScreen może zapytać. Kliknij „Więcej informacji”, a potem „Uruchom mimo to”.",
+    "foot": "Linux i Windows na jednym komputerze.",
+    "alt1": "Lista dystrybucji WSL w aplikacji OMNITUX",
+    "alt2": "Instalacja z ISO do WSL, krok 2 z 5",
+    "alt3": "Instalacja Linuxa na osobny dysk"
+}
+  const EN = {}
+  $$('[data-t]').forEach((el) => (EN[el.dataset.t] = el.textContent))
+  $$('[data-t-alt]').forEach((el) => (EN[el.dataset.tAlt] = el.alt))
   const stored = (() => { try { return localStorage.getItem('omnitux.site.lang') } catch { return null } })()
-  let lang = stored === 'pl' || stored === 'en' ? stored : (navigator.language || '').toLowerCase().startsWith('pl') ? 'pl' : 'en'
+  const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']).map((l) => l.toLowerCase())
+  const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone } catch { return '' } })()
+  const fromPoland = langs.some((l) => l.startsWith('pl')) || tz === 'Europe/Warsaw'
+  let lang = stored === 'pl' || stored === 'en' ? stored : fromPoland ? 'pl' : 'en'
   const toggle = $('[data-lang-toggle]')
 
   // Dzieli słowo na litery, żeby każda mogła wjechać osobno.
@@ -51,7 +99,7 @@
     $$('[data-t-alt]').forEach((el) => { if (d[el.dataset.tAlt]) el.alt = d[el.dataset.tAlt] })
     $$('[data-split]').forEach(split)
     document.documentElement.lang = lang
-    $('.headline').setAttribute('aria-label', lang === 'pl' ? 'Linux z jednego pliku ISO.' : 'Linux from one ISO file.')
+    $('.headline').setAttribute('aria-label', lang === 'pl' ? 'Linux z jednego pliku ISO.' : 'Linux from a single ISO.')
     toggle.textContent = lang === 'pl' ? 'EN' : 'PL'
   }
   toggle.addEventListener('click', () => {
