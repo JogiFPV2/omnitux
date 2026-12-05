@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { usePageShown } from '@/lib/page'
 import { ArrowLeft, ArrowRight, Ban, Check as CheckIcon, CircleCheck, CircleX, Gauge, Link2, LoaderCircle, Minus, PackagePlus, Plus, RefreshCw, Search, SquareTerminal, Trash2 } from 'lucide-react'
 import type { BulkCheckResult, BulkItem, BulkPlan, BulkState, BulkStatus, WslDistro } from '../../../shared/types'
 import { PageHeader } from '@/components/PageHeader'
@@ -213,9 +214,10 @@ export function BulkPicker({ items }: { items: ReturnType<typeof useBulkItems> }
 function DistroPicker({ chosen, setChosen }: { chosen: string[]; setChosen(f: (s: string[]) => string[]): void }) {
   const [list, setList] = useState<WslDistro[] | null>(null)
   const [error, setError] = useState('')
-  useEffect(() => {
-    window.omnitux.wsl.list().then((r) => (r.ok ? setList(r.distros) : setError(r.error)))
-  }, [])
+  const load = () => window.omnitux.wsl.list().then((r) => (r.ok ? setList(r.distros) : setError(r.error)))
+  useEffect(() => void load(), [])
+  // Lista dystrybucji mogla sie zmienic w innej zakladce (np. nowa instalacja).
+  usePageShown('bulk', load)
   if (error) return <p className="text-sm text-destructive">{error}</p>
   if (!list) return <LoaderCircle className="size-4 animate-spin text-muted-foreground" />
   if (!list.length) return <p className="text-sm text-muted-foreground">{tr('Nie ma jeszcze żadnej dystrybucji WSL.')}</p>

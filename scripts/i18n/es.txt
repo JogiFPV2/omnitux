@@ -919,3 +919,10 @@
 918|Cancelar tareas y cerrar
 919|No cerrar
 920|Tareas en curso: {0}
+921|El formulario está vacío, puedes instalar otra distribución.
+922|Abrir OMNITUX
+923|Salir
+924|Cerrar a la bandeja
+925|La X oculta la ventana junto al reloj. Para salir, usa “Salir” en el menú del icono.
+926|Modo de ahorro en la bandeja
+927|La ventana oculta se libera cuando no hay tareas: menos memoria y CPU. Luego tarda un segundo en abrirse.

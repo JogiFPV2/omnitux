@@ -919,3 +919,10 @@
 918|Aufgaben abbrechen und schließen
 919|Nicht schließen
 920|Laufende Aufgaben: {0}
+921|Das Formular ist leer, du kannst eine weitere Distribution installieren.
+922|OMNITUX öffnen
+923|Beenden
+924|In den Infobereich schließen
+925|Das X versteckt das Fenster neben der Uhr. Beenden über „Beenden“ im Symbolmenü.
+926|Sparmodus im Infobereich
+927|Das versteckte Fenster wird freigegeben, wenn nichts läuft: weniger Speicher und CPU. Es öffnet sich dann nach einer Sekunde.

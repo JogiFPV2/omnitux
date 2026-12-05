@@ -920,6 +920,13 @@ const d: Record<string, string> = {
   "Nie udało się zamknąć terminali.": "ターミナルを閉じられませんでした。",
   "Anuluj zadania i zamknij": "タスクを中止して閉じる",
   "Nie zamykaj": "閉じない",
-  "Trwają zadania: {0}": "実行中のタスク: {0}"
+  "Trwają zadania: {0}": "実行中のタスク: {0}",
+  "Formularz jest pusty, możesz zainstalować kolejną dystrybucję.": "フォームは空です。別のディストリビューションをインストールできます。",
+  "Otwórz OMNITUX": "OMNITUX を開く",
+  "Zakończ": "終了",
+  "Zamykaj do zasobnika": "閉じるとトレイに格納",
+  "Krzyżyk chowa okno obok zegara. Aplikację kończy „Zakończ” w menu ikony.": "×ボタンでウィンドウを時計の横に隠します。終了はアイコンメニューの「終了」から。",
+  "Tryb oszczędny w zasobniku": "トレイ省電力モード",
+  "Schowane okno jest zwalniane, gdy nic nie trwa: mniej pamięci i procesora. Otwiera się wtedy po sekundzie.": "何も実行していないとき、隠したウィンドウを解放してメモリとCPUを節約します。開くのに1秒ほどかかります。"
 }
 export default d

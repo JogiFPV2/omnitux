@@ -122,11 +122,14 @@ async function sessionDesktop(name: string, id: string): Promise<(typeof DESKTOP
   const m = id.match(/^session:([wx]):(.+)$/)
   if (!m || !SESSION_FILE_RE.test(m[2])) return null
   const dir = m[1] === 'w' ? '/usr/share/wayland-sessions' : '/usr/share/xsessions'
-  const r = await exec(['-d', name, '--exec', 'sh', '-c', 'f="$1"; sed -n "s/^Name=//p" "$f" | head -n1; sed -n "s/^Exec=//p" "$f" | head -n1', 'sh', `${dir}/${m[2]}`])
-  const [label, execLine] = r.out.split(/\r?\n/)
+  const r = await exec(['-d', name, '--exec', 'sh', '-c', 'f="$1"; for k in Name Exec DesktopNames; do printf "%s\\n" "$(sed -n "s/^$k=//p" "$f" | head -n1)"; done', 'sh', `${dir}/${m[2]}`])
+  const [label, execLine, names] = r.out.split(/\r?\n/)
   const cmdLine = cleanExec(execLine ?? '')
   if (!cmdLine || !/^[A-Za-z0-9._/+-]+$/.test(cmdLine.split(/\s+/)[0])) return null
-  return { id: id as DesktopEnv, label: label?.trim() || m[2], cmd: cmdLine.split(/\s+/)[0], debian: '', arch: '', wayland: m[1] === 'w', run: `exec ${cmdLine}` }
+  // DesktopNames (np. "swirl;sway;wlroots") -> XDG_CURRENT_DESKTOP, tak jak robi ekran logowania.
+  const xdg = (names ?? '').trim().replace(/;+$/, '').replace(/;/g, ':')
+  const env = /^[A-Za-z0-9:_-]+$/.test(xdg) ? `export XDG_CURRENT_DESKTOP=${xdg}; ` : ''
+  return { id: id as DesktopEnv, label: label?.trim() || m[2], cmd: cmdLine.split(/\s+/)[0], debian: '', arch: '', wayland: m[1] === 'w', run: `${env}exec ${cmdLine}` }
 }
 
 export async function desktopStatus(name: string): Promise<{ ok: true; status: DesktopStatus } | { ok: false; error: string }> {
@@ -144,12 +147,21 @@ export async function desktopStatus(name: string): Promise<{ ok: true; status: D
   // Wykryte sesje, ktorych polecenie nie jest juz znanym pulpitem z listy.
   const knownCmds = new Set(DESKTOPS.map((d) => d.cmd))
   const sessionLabels: Record<string, string> = {}
+  // Pulpit, z ktorym dystrybucja przyszla (pierwszy plik sesji): domyslny wybor, gdy uzytkownik nic nie wybral.
+  let preferred: DesktopEnv | null = null
   for (const l of lines.filter((x) => x.startsWith('ses='))) {
     const [t, file, label, execLine] = l.slice(4).split('|')
     if (!SESSION_FILE_RE.test(file ?? '') || !execLine) continue
     const first = cleanExec(execLine).split(/\s+/)[0]?.split('/').pop() ?? ''
-    if (knownCmds.has(first) || /^(start-?)?(hyprland|sway|niri|wayfire|labwc|river|startplasma-.*|gnome-session|gnome-shell)$/i.test(first)) continue
-    sessionLabels[`session:${t}:${file}`] = label || file.replace(/\.desktop$/, '')
+    const knownDe = DESKTOPS.find((d) => d.cmd === first && known.includes(d.id) && !!d.wayland === (t === 'w'))
+    if (knownCmds.has(first) || /^(start-?)?(hyprland|sway|niri|wayfire|labwc|river|startplasma-.*|gnome-session|gnome-shell)$/i.test(first)) {
+      if (!preferred && knownDe) preferred = knownDe.id
+      continue
+    }
+    const sid = `session:${t}:${file}` as DesktopEnv
+    sessionLabels[sid] = label || file.replace(/\.desktop$/, '')
+    // Wlasny pulpit dystrybucji ma pierwszenstwo przed znanymi.
+    if (!preferred || !preferred.startsWith('session:')) preferred = sid
   }
   return {
     ok: true,
@@ -159,6 +171,7 @@ export async function desktopStatus(name: string): Promise<{ ok: true; status: D
       wslg: has('wslg'),
       desktops: [...known, ...(Object.keys(sessionLabels) as DesktopEnv[])],
       sessionLabels,
+      preferred,
       tools: { vnc: has('vnc') && has('dbus'), wslg: has('xwayland') && has('dbus') && has('wslg'), rdp: has('xrdp') && family === 'debian', seamless: has('dbus') && has('xset'), wayland: has('dbus') && has('wslg') },
       vcxsrv: !!findVcxsrv(),
       viewer: existsSync(join(dataDir(), 'tools', VIEWER.file)),

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { SystemInfo } from '../../../shared/types'
+import type { SystemInfo, TraySettings } from '../../../shared/types'
 import { PageHeader } from '@/components/PageHeader'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
@@ -91,9 +91,39 @@ function Row({ label, value }: { label: string; value: string }) {
   )
 }
 
+/** Zasobnik systemowy: krzyzyk chowa okno, a tryb oszczedny zwalnia schowane okno. */
+function TraySettingsRows() {
+  const [s, setS] = useState<TraySettings | null>(null)
+  useEffect(() => void window.omnitux.tray.get().then(setS), [])
+  const update = async (next: Partial<TraySettings>) => setS(await window.omnitux.tray.set(next))
+  if (!s) return null
+  return (
+    <>
+      <div className="flex items-center justify-between gap-3 py-2.5 text-sm">
+        <div>
+          <p>{tr('Zamykaj do zasobnika')}</p>
+          <p className="text-xs text-muted-foreground">{tr('Krzyżyk chowa okno obok zegara. Aplikację kończy „Zakończ” w menu ikony.')}</p>
+        </div>
+        <Switch checked={s.tray} onChange={(v) => update({ tray: v })} />
+      </div>
+      <div className="flex items-center justify-between gap-3 py-2.5 text-sm">
+        <div>
+          <p className={cn(!s.tray && 'text-muted-foreground')}>{tr('Tryb oszczędny w zasobniku')}</p>
+          <p className="text-xs text-muted-foreground">{tr('Schowane okno jest zwalniane, gdy nic nie trwa: mniej pamięci i procesora. Otwiera się wtedy po sekundzie.')}</p>
+        </div>
+        <Switch checked={s.eco} disabled={!s.tray} onChange={(v) => update({ eco: v })} />
+      </div>
+    </>
+  )
+}
+
 export function SettingsPage({ system }: { system: SystemInfo | null }) {
   const [logPath, setLogPath] = useState('…')
-  useEffect(() => void window.omnitux.getLogPath().then(setLogPath), [])
+  const [version, setVersion] = useState('…')
+  useEffect(() => {
+    void window.omnitux.getLogPath().then(setLogPath)
+    void window.omnitux.getVersion().then(setVersion)
+  }, [])
   return (
     <>
       <PageHeader title={tr('Ustawienia')} />
@@ -118,7 +148,8 @@ export function SettingsPage({ system }: { system: SystemInfo | null }) {
                 ))}
               </select>
             </div>
-            <Row label={tr('Wersja aplikacji')} value="0.11.0" />
+            <TraySettingsRows />
+            <Row label={tr('Wersja aplikacji')} value={version} />
             <Row label={tr('Plik logu')} value={logPath} />
           </CardBody>
         </Card>

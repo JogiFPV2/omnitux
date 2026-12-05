@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { usePageShown } from '@/lib/page'
 import { CircleAlert, CircleCheck, Circle, HardDrive, LoaderCircle, Lock, Play, RefreshCw, ShieldAlert, Usb, X } from 'lucide-react'
 import type { IsoFile, IsoInfo, PhysicalDisk, StepState, SystemInfo } from '../../../shared/types'
 import { PageHeader } from '@/components/PageHeader'
@@ -132,6 +133,8 @@ export function DiskPage({ system }: { system: SystemInfo | null }) {
     else setError(res.error)
   }
   useEffect(() => void load(), [])
+  // Dyski mogly zostac podlaczone albo zmienione w Partycjach: odswiezamy, gdy nic nie trwa.
+  usePageShown('disk', () => !inst.running && inst.result === null && load())
 
   const pick = (f: IsoFile) => {
     setIso(f)
@@ -172,6 +175,21 @@ export function DiskPage({ system }: { system: SystemInfo | null }) {
     if (inst.result?.ok) toast.push('success', tr('Zainstalowano {0} na dysku {1}', info?.name ?? 'Linux', selected ?? ''))
     if (inst.result) load()
   }, [inst.result]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Po udanej instalacji: komunikat o restarcie zostaje, a ten przycisk czysci formularz na kolejna.
+  const newInstall = () => {
+    setIso(null)
+    setInfo(null)
+    setSelected(null)
+    setConfirm('')
+    setUser('')
+    setHost('')
+    setPass('')
+    setPass2('')
+    setShowLog(false)
+    detect.reset()
+    inst.reset()
+  }
 
   const busy = detect.running || inst.running
   const started = inst.running || inst.result !== null
@@ -311,7 +329,11 @@ export function DiskPage({ system }: { system: SystemInfo | null }) {
       ) : (
         <div className="sticky bottom-0 z-10 -mx-8 mt-6 flex flex-wrap items-center justify-end gap-3 border-t bg-background/95 px-8 py-3 backdrop-blur">
           {!started && problems.length > 0 && <span className="mr-auto text-xs text-muted-foreground">{problems[0]}</span>}
-          {inst.result && !inst.result.ok ? (
+          {inst.result?.ok ? (
+            <Button variant="outline" onClick={newInstall}>
+              {tr('Nowa instalacja')}
+            </Button>
+          ) : inst.result && !inst.result.ok ? (
             <Button variant="outline" onClick={() => inst.reset()}>
               {tr('Popraw i spróbuj ponownie')}
             </Button>

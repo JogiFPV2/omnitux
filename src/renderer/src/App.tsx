@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { announcePage } from '@/lib/page'
 import { Moon, Sun } from 'lucide-react'
 import { Sidebar, type PageId } from './components/Sidebar'
 import { Button } from './components/ui/button'
@@ -60,6 +61,7 @@ export default function App() {
   useEffect(() => {
     if (KEEP_ALIVE.includes(page) && !kept.includes(page)) setKept((k) => [...k, page])
   }, [page, kept])
+  useEffect(() => void announcePage(page), [page])
   const keep = (id: PageId, el: ReactNode) =>
     (page === id || kept.includes(id)) && (
       <div key={id} hidden={page !== id}>

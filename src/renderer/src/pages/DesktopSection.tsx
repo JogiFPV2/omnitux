@@ -117,7 +117,7 @@ export function DesktopSection({ distro, busy, startJob, reloadKey }: { distro: 
     if (r.ok) {
       setSt(r.status)
       setError(null)
-      setDesktop((d) => (d && r.status.desktops.includes(d) ? d : (r.status.desktops[0] ?? null)))
+      setDesktop((d) => (d && r.status.desktops.includes(d) ? d : (r.status.preferred ?? r.status.desktops[0] ?? null)))
       setInstalling((inst) => {
         if (inst && r.status.desktops.includes(inst)) {
           setDesktop(inst)

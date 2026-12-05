@@ -920,6 +920,13 @@ const d: Record<string, string> = {
   "Nie udało się zamknąć terminali.": "Could not close the terminals.",
   "Anuluj zadania i zamknij": "Cancel tasks and close",
   "Nie zamykaj": "Keep open",
-  "Trwają zadania: {0}": "Tasks still running: {0}"
+  "Trwają zadania: {0}": "Tasks still running: {0}",
+  "Formularz jest pusty, możesz zainstalować kolejną dystrybucję.": "The form is clear, you can install another distro.",
+  "Otwórz OMNITUX": "Open OMNITUX",
+  "Zakończ": "Quit",
+  "Zamykaj do zasobnika": "Close to tray",
+  "Krzyżyk chowa okno obok zegara. Aplikację kończy „Zakończ” w menu ikony.": "The X button hides the window next to the clock. Use “Quit” in the icon menu to exit.",
+  "Tryb oszczędny w zasobniku": "Power saving in tray",
+  "Schowane okno jest zwalniane, gdy nic nie trwa: mniej pamięci i procesora. Otwiera się wtedy po sekundzie.": "The hidden window is released when nothing is running: less memory and CPU. It then takes a second to open."
 }
 export default d

@@ -1,10 +1,11 @@
 import { app, BrowserWindow, dialog, ipcMain, net, shell } from 'electron'
+import * as trayMod from './tray'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { getSystemInfo, listDisks, listPartitions } from './system'
 import * as diskops from './diskops'
-import type { DiskInstallOptions, PartitionFs } from '../shared/types'
+import type { DiskInstallOptions, PartitionFs, TraySettings } from '../shared/types'
 import { log, logPath } from './log'
 import * as wsl from './wsl'
 import * as gui from './gui'
@@ -98,16 +99,22 @@ if (relaunching) {
 } else if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
-  app.on('second-instance', () => {
-    if (!win) return
-    if (win.isMinimized()) win.restore()
-    win.show()
-    win.focus()
-  })
+  app.on('second-instance', () => showWindow())
 }
 
 // Na maszynach wirtualnych bez GPU mozna wylaczyc akceleracje: OMNITUX.exe --no-gpu
 if (process.argv.includes('--no-gpu')) app.disableHardwareAcceleration()
+
+/** Pokazuje okno; w trybie oszczednym moglo zostac zwolnione, wtedy tworzymy je od nowa. */
+function showWindow() {
+  if (!win || win.isDestroyed()) {
+    createWindow()
+    return
+  }
+  if (win.isMinimized()) win.restore()
+  win.show()
+  win.focus()
+}
 
 function createWindow() {
   log('Start', { version: app.getVersion(), electron: process.versions.electron, argv: process.argv.slice(1) })
@@ -141,6 +148,13 @@ function createWindow() {
   let closing = false
   win.on('close', (e) => {
     if (closing || !win) return
+    // Zasobnik: krzyzyk chowa okno, aplikacja dziala dalej (konczy ja menu w zasobniku).
+    if (trayMod.traySettings().tray && !trayMod.isQuitting()) {
+      e.preventDefault()
+      win.hide()
+      trayMod.afterHide(win)
+      return
+    }
     const running = tasks.listTasks().filter((t) => t.state === 'running')
     if (!running.length) return
     e.preventDefault()
@@ -153,11 +167,18 @@ function createWindow() {
       message: tr('Trwają zadania: {0}', running.length),
       detail: running.map((t) => '• ' + t.title).join('\n')
     })
-    if (r !== 0) return
+    if (r !== 0) {
+      trayMod.setQuitting(false)
+      return
+    }
     closing = true
     Promise.all(running.map((t) => tasks.cancelTask(t.id)))
       .catch(() => {})
       .finally(() => win?.close())
+  })
+  const self = win
+  win.on('closed', () => {
+    if (win === self) win = null
   })
   // Gdyby "ready-to-show" nie nadeszlo (np. problem z GPU), pokazujemy okno i tak.
   setTimeout(reveal, 4000)
@@ -196,6 +217,15 @@ ipcMain.handle('system:info', () => getSystemInfo())
 ipcMain.handle('disks:list', () => listDisks())
 ipcMain.handle('disks:partitions', () => listPartitions())
 ipcMain.handle('app:logPath', () => logPath())
+ipcMain.handle('app:version', () => app.getVersion())
+let applyTray = () => {}
+ipcMain.handle('tray:get', () => trayMod.traySettings())
+ipcMain.handle('tray:set', (_e, next: Partial<TraySettings>) => {
+  const clean: Partial<TraySettings> = {}
+  if (typeof next?.tray === 'boolean') clean.tray = next.tray
+  if (typeof next?.eco === 'boolean') clean.eco = next.eco
+  return trayMod.saveTraySettings(clean, applyTray)
+})
 
 ipcMain.handle('dialog:iso', async () => {
   const res = await dialog.showOpenDialog(win!, { title: tr('Wybierz obraz ISO'), properties: ['openFile'], filters: [{ name: tr('Obraz ISO'), extensions: ['iso'] }] })
@@ -243,7 +273,10 @@ ipcMain.handle('shell:open', (_e, url: string) => {
 })
 
 const COLOR_RE = /^#[0-9a-fA-F]{3,8}$/
-ipcMain.on('app:lang', (_e, l: string) => setLang(l))
+ipcMain.on('app:lang', (_e, l: string) => {
+  setLang(l)
+  applyTray()
+})
 
 ipcMain.on('window:titlebar', (_e, colors: { background: string; symbol: string }) => {
   if (!colors || !COLOR_RE.test(colors.background) || !COLOR_RE.test(colors.symbol)) return
@@ -332,6 +365,7 @@ ipcMain.handle('gui:launchDesktop', (_e, name: string) => guarded('gui:launchDes
 ipcMain.handle('gui:stopDesktop', (_e, name: string) => guarded('gui:stopDesktop', () => gui.stopDesktop(name)))
 ipcMain.handle('gui:launchApp', (_e, name: string, exec: string) => guarded('gui:launchApp', () => gui.launchApp(name, exec)))
 app.on('before-quit', () => {
+  trayMod.setQuitting(true)
   gui.stopAll()
   desk.stopAllDesktops()
 })
@@ -414,12 +448,16 @@ ipcMain.handle('cli:addToPath', () => guarded('cli:addToPath', ok(() => cli.addT
 app.whenReady().then(() => {
   if (relaunching) return
   setLang(langFromLocale(app.getLocale()))
+  trayMod.loadTraySettings()
   createWindow()
+  applyTray = trayMod.initTray(showWindow)
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
 })
 
 app.on('window-all-closed', () => {
+  // Okno zwolnione w trybie oszczednym: aplikacja zyje dalej w zasobniku.
+  if (trayMod.traySettings().tray && !trayMod.isQuitting()) return
   if (process.platform !== 'darwin') app.quit()
 })

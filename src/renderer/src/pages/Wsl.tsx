@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { usePageShown } from '@/lib/page'
 import { CircleAlert, CircleCheck, Circle, Disc3, FolderOpen, Info, LoaderCircle, PackagePlus, Play, SquareTerminal, X } from 'lucide-react'
 import type { IsoFile, IsoInfo, StepState, SystemInfo } from '../../../shared/types'
 import { PageHeader } from '@/components/PageHeader'
@@ -113,7 +114,12 @@ export function useIsoJob() {
       setResult({ ok: false, error: e instanceof Error ? e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : String(e) })
     }
   }
-  return { running: id !== null, id, lastId, output, steps, progress, result, start, reset: () => setResult(null) }
+  return { running: id !== null, id, lastId, output, steps, progress, result, start, reset: () => {
+    setResult(null)
+    setOutput('')
+    setSteps({})
+    setProgress(null)
+  } }
 }
 
 function StepIcon({ state }: { state?: StepState }) {
@@ -151,11 +157,14 @@ export function WslPage({ system, initialIso, onIsoTaken }: { system: SystemInfo
   const [picking, setPicking] = useState(false)
   const [bulkPhase, setBulkPhase] = useState<'idle' | 'check' | 'run' | 'error'>('idle')
   const [bulkError, setBulkError] = useState('')
+  // Nazwa ostatnio zainstalowanej dystrybucji: formularz czyscimy, a baner zostaje.
+  const [installed, setInstalled] = useState('')
 
   // Po wyborze ISO od razu czytamy, jaki system zawiera.
   const pick = (f: IsoFile) => {
     setIso(f)
     setInfo(null)
+    setInstalled('')
     detect.start(() => window.omnitux.iso.detect(f.path))
   }
   // ISO przekazane ze strony pobierania.
@@ -174,11 +183,17 @@ export function WslPage({ system, initialIso, onIsoTaken }: { system: SystemInfo
     }
   }, [detect.result])
 
+  // Nazwy istniejacych dystrybucji: ta sama nazwa skonczylaby sie bledem wsl --import dopiero po rozpakowaniu.
+  const [taken, setTaken] = useState<string[]>([])
+  const loadTaken = () => void window.omnitux.wsl.list().then((r) => r.ok && setTaken(r.distros.map((d) => d.name.toLowerCase())))
+  useEffect(loadTaken, [])
+  usePageShown('wsl', loadTaken)
   const folder = parent && name ? `${parent.replace(/[\\/]+$/, '')}\\${name}` : ''
   const problems = useMemo(() => {
     const p: string[] = []
     if (!info) p.push(tr('Wybierz ISO i poczekaj na odczyt.'))
     if (!NAME_RE.test(name)) p.push(tr('Nazwa dystrybucji: litery, cyfry, „.”, „-”, „_”.'))
+    else if (!inst.running && taken.includes(name.toLowerCase())) p.push(tr('Taka nazwa już istnieje.'))
     if (!parent) p.push(tr('Wybierz folder instalacji.'))
     if (!USER_RE.test(user)) p.push(tr('Podaj nazwę użytkownika.'))
     if (!HOST_RE.test(host)) p.push(tr('Podaj nazwę komputera.'))
@@ -186,7 +201,7 @@ export function WslPage({ system, initialIso, onIsoTaken }: { system: SystemInfo
     else if (pass !== pass2) p.push(tr('Hasła się różnią.'))
     else if (pass.includes(':')) p.push(tr('Hasło nie może zawierać dwukropka.'))
     return p
-  }, [info, name, parent, user, host, pass, pass2])
+  }, [info, name, parent, user, host, pass, pass2, taken, inst.running])
 
   const install = () =>
     inst.start(() => window.omnitux.iso.install({ iso: iso!.path, name, folder, user, password: pass, hostname: host, systemd, makeDefault }))
@@ -194,6 +209,21 @@ export function WslPage({ system, initialIso, onIsoTaken }: { system: SystemInfo
   useEffect(() => {
     if (!inst.result?.ok) return
     toast.push('success', tr('Zainstalowano {0}', name))
+    setInstalled(name)
+    loadTaken()
+    // Czysty formularz, zeby od razu mozna bylo zainstalowac kolejna dystrybucje.
+    // Folder nadrzedny i systemd zostaja, bo zwykle sa takie same.
+    setIso(null)
+    setInfo(null)
+    setName('')
+    setUser('')
+    setHost('')
+    setPass('')
+    setPass2('')
+    setMakeDefault(false)
+    setShowLog(false)
+    detect.reset()
+    inst.reset()
     // Po utworzeniu dystrybucji od razu doinstalowujemy wybrane pakiety (z aktualizacja tych, ktore juz sa).
     const chosen = bulkItems.chosen
     if (!chosen.length) return
@@ -332,6 +362,21 @@ export function WslPage({ system, initialIso, onIsoTaken }: { system: SystemInfo
         <BulkPicker items={bulkItems} />
       </Dialog>
 
+      {installed && !started && (
+        <Section title={tr('Gotowe')}>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <CircleCheck className="size-4 text-emerald-500" />
+            <span className="mr-auto">{tr('Zainstalowano {0}', installed)}. {tr('Formularz jest pusty, możesz zainstalować kolejną dystrybucję.')}</span>
+            <Button variant="outline" size="sm" onClick={() => window.omnitux.wsl.openTerminal(installed)}>
+              <SquareTerminal />
+              {tr('Otwórz terminal')}{' '}{installed}
+            </Button>
+            <Button variant="ghost" size="icon" title={tr('Zamknij')} onClick={() => setInstalled('')}>
+              <X />
+            </Button>
+          </div>
+        </Section>
+      )}
       {started && (
         <Section
           title={tr('Instalacja')}
@@ -377,12 +422,7 @@ export function WslPage({ system, initialIso, onIsoTaken }: { system: SystemInfo
       ) : (
         <div className="sticky bottom-0 z-10 -mx-8 mt-6 flex flex-wrap items-center justify-end gap-3 border-t bg-background/95 px-8 py-3 backdrop-blur">
           {!started && problems.length > 0 && info && <span className="mr-auto text-xs text-muted-foreground">{problems[0]}</span>}
-          {inst.result?.ok ? (
-            <Button onClick={() => window.omnitux.wsl.openTerminal(name)}>
-              <SquareTerminal />
-              {tr('Otwórz terminal')}{' '}{name}
-            </Button>
-          ) : inst.result && !inst.result.ok ? (
+          {inst.result && !inst.result.ok ? (
             <Button variant="outline" onClick={() => inst.reset()}>
               {tr('Popraw i spróbuj ponownie')}
             </Button>

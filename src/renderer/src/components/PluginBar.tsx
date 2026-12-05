@@ -32,7 +32,7 @@ function InlineData({ r, distro }: { r: Resolved; distro: string | null }) {
     const tick = () =>
       window.omnitux.plugins.runSummary(r.plugin.manifest.id, r.view.id, needsDistro ? distro : null).then((res) => alive && setText(res.ok ? res.text || '—' : tr('błąd')))
     tick()
-    const t = setInterval(tick, Math.max(5, r.view.refreshSeconds ?? 10) * 1000)
+    const t = setInterval(() => !document.hidden && tick(), Math.max(5, r.view.refreshSeconds ?? 10) * 1000)
     return () => {
       alive = false
       clearInterval(t)

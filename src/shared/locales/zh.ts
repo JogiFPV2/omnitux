@@ -920,6 +920,13 @@ const d: Record<string, string> = {
   "Nie udało się zamknąć terminali.": "无法关闭终端。",
   "Anuluj zadania i zamknij": "取消任务并关闭",
   "Nie zamykaj": "不关闭",
-  "Trwają zadania: {0}": "仍在运行的任务：{0}"
+  "Trwają zadania: {0}": "仍在运行的任务：{0}",
+  "Formularz jest pusty, możesz zainstalować kolejną dystrybucję.": "表单已清空，可以安装下一个发行版。",
+  "Otwórz OMNITUX": "打开 OMNITUX",
+  "Zakończ": "退出",
+  "Zamykaj do zasobnika": "关闭到托盘",
+  "Krzyżyk chowa okno obok zegara. Aplikację kończy „Zakończ” w menu ikony.": "关闭按钮会把窗口隐藏到时钟旁。要退出，请在图标菜单中选择“退出”。",
+  "Tryb oszczędny w zasobniku": "托盘节能模式",
+  "Schowane okno jest zwalniane, gdy nic nie trwa: mniej pamięci i procesora. Otwiera się wtedy po sekundzie.": "没有任务运行时会释放隐藏的窗口，占用更少内存和 CPU。再次打开需要约一秒。"
 }
 export default d

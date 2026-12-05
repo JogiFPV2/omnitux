@@ -9,6 +9,8 @@ const api: OmnituxApi = {
   pickFolder: () => ipcRenderer.invoke('dialog:folder'),
   pickTarFile: () => ipcRenderer.invoke('dialog:tar'),
   getLogPath: () => ipcRenderer.invoke('app:logPath'),
+  getVersion: () => ipcRenderer.invoke('app:version'),
+  tray: { get: () => ipcRenderer.invoke('tray:get'), set: (next) => ipcRenderer.invoke('tray:set', next) },
   fetchText: (url) => ipcRenderer.invoke('net:fetchText', url),
   openExternal: (url) => ipcRenderer.invoke('shell:open', url),
   setTitleBarColors: (colors) => ipcRenderer.send('window:titlebar', colors),

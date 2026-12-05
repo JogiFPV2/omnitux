@@ -145,6 +145,8 @@ export interface OmnituxApi {
   cli: CliBridgeApi
   pickTarFile(): Promise<string | null>
   getLogPath(): Promise<string>
+  getVersion(): Promise<string>
+  tray: { get(): Promise<TraySettings>; set(next: Partial<TraySettings>): Promise<TraySettings> }
   /** Jezyk komunikatow z procesu glownego. */
   setLanguage(lang: string): void
   getSystemInfo(): Promise<SystemInfo>
@@ -229,6 +231,8 @@ export interface DesktopStatus {
   desktops: DesktopEnv[]
   /** Nazwy wykrytych pulpitow (id session:...). */
   sessionLabels: Record<string, string>
+  /** Pulpit, z ktorym przyszla dystrybucja (z plikow sesji) – domyslny wybor. */
+  preferred: DesktopEnv | null
   /** Czy sa narzedzia dla trybow. */
   tools: { vnc: boolean; wslg: boolean; rdp: boolean; seamless: boolean; wayland: boolean }
   /** Czy VcXsrv jest juz w Windows. */
@@ -418,4 +422,10 @@ export interface TasksApi {
   cancel(id: number): Promise<void>
   dismiss(id: number): Promise<void>
   onUpdate(cb: (list: TaskInfo[]) => void): () => void
+}
+
+/** Zasobnik: chowanie okna przy zamknieciu i zwalnianie go, gdy jest schowane. */
+export interface TraySettings {
+  tray: boolean
+  eco: boolean
 }

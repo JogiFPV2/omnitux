@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { usePageShown } from '@/lib/page'
 import { Eraser, HardDrive, Lock, MoreHorizontal, MoveHorizontal, Paintbrush, Plus, RefreshCw, Trash2, Usb } from 'lucide-react'
 import type { DiskLayout, DiskPartition, PartitionFs } from '../../../shared/types'
 import { PageHeader } from '@/components/PageHeader'
@@ -150,6 +151,7 @@ export function PartitionsPage() {
   useEffect(() => {
     load()
   }, [load])
+  usePageShown('partitions', () => ops.every((t) => t.state !== 'running') && load())
 
   return (
     <>

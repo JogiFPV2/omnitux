@@ -394,8 +394,14 @@ export function DistrosPage({ onBulk }: { onBulk?(distro: string): void } = {}) 
   useEffect(() => {
     load()
     // Odswiezamy stan (dziala/zatrzymana) co 5 sekund.
-    const t = setInterval(load, 5000)
-    return () => clearInterval(t)
+    const t = setInterval(() => !document.hidden && load(), 5000)
+    // Po powrocie okna z zasobnika od razu swiezy stan.
+    const onVis = () => !document.hidden && load()
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      clearInterval(t)
+      document.removeEventListener('visibilitychange', onVis)
+    }
   }, [load])
 
   const toggle = (name: string) =>

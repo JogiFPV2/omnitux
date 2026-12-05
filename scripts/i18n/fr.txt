@@ -919,3 +919,10 @@
 918|Annuler les tâches et fermer
 919|Ne pas fermer
 920|Tâches en cours : {0}
+921|Le formulaire est vide, vous pouvez installer une autre distribution.
+922|Ouvrir OMNITUX
+923|Quitter
+924|Fermer dans la zone de notification
+925|Le X masque la fenêtre près de l’horloge. Pour quitter, utilisez « Quitter » dans le menu de l’icône.
+926|Mode économie dans la zone de notification
+927|La fenêtre masquée est libérée quand rien ne tourne : moins de mémoire et de CPU. Elle s’ouvre alors en une seconde.

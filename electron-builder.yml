@@ -24,3 +24,8 @@ portable:
 extraResources:
   - from: plugins
     to: plugins
+  # Ikona zasobnika (src/main/tray.ts)
+  - from: build/icon.ico
+    to: icon.ico
+  - from: build/icon.png
+    to: icon.png

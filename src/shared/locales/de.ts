@@ -920,6 +920,13 @@ const d: Record<string, string> = {
   "Nie udało się zamknąć terminali.": "Terminals konnten nicht geschlossen werden.",
   "Anuluj zadania i zamknij": "Aufgaben abbrechen und schließen",
   "Nie zamykaj": "Nicht schließen",
-  "Trwają zadania: {0}": "Laufende Aufgaben: {0}"
+  "Trwają zadania: {0}": "Laufende Aufgaben: {0}",
+  "Formularz jest pusty, możesz zainstalować kolejną dystrybucję.": "Das Formular ist leer, du kannst eine weitere Distribution installieren.",
+  "Otwórz OMNITUX": "OMNITUX öffnen",
+  "Zakończ": "Beenden",
+  "Zamykaj do zasobnika": "In den Infobereich schließen",
+  "Krzyżyk chowa okno obok zegara. Aplikację kończy „Zakończ” w menu ikony.": "Das X versteckt das Fenster neben der Uhr. Beenden über „Beenden“ im Symbolmenü.",
+  "Tryb oszczędny w zasobniku": "Sparmodus im Infobereich",
+  "Schowane okno jest zwalniane, gdy nic nie trwa: mniej pamięci i procesora. Otwiera się wtedy po sekundzie.": "Das versteckte Fenster wird freigegeben, wenn nichts läuft: weniger Speicher und CPU. Es öffnet sich dann nach einer Sekunde."
 }
 export default d

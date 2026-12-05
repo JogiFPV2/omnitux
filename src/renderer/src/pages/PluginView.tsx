@@ -81,7 +81,7 @@ export function PluginView({ plugin, view, distro: fixedDistro, onBack, onSettin
 
   useEffect(() => {
     if (!view.refreshSeconds) return
-    const t = setInterval(() => !job.running && load(), Math.max(2, view.refreshSeconds) * 1000)
+    const t = setInterval(() => !document.hidden && !job.running && load(), Math.max(2, view.refreshSeconds) * 1000)
     return () => clearInterval(t)
   }, [view.refreshSeconds, load, job.running])
 

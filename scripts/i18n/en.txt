@@ -919,3 +919,10 @@
 918|Cancel tasks and close
 919|Keep open
 920|Tasks still running: {0}
+921|The form is clear, you can install another distro.
+922|Open OMNITUX
+923|Quit
+924|Close to tray
+925|The X button hides the window next to the clock. Use “Quit” in the icon menu to exit.
+926|Power saving in tray
+927|The hidden window is released when nothing is running: less memory and CPU. It then takes a second to open.
