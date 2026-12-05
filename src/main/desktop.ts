@@ -8,6 +8,7 @@ import { net, type WebContents } from 'electron'
 import type { DesktopEnv, DesktopMode, DesktopStatus, DesktopTool, OpResult } from '../shared/types'
 import { RDP_PORT, startJob } from './gui'
 import { log } from './log'
+import { killLinux, wrapLinux } from './tasks'
 import { tr } from './i18n'
 
 /**
@@ -460,7 +461,8 @@ export async function startDesktop(name: string, mode: DesktopMode, desktop: Des
   const xmode = de.wayland ? 'wl' : mode === 'wslg' ? 'wslg' : mode === 'seamless' ? 'ext' : 'vnc'
   // W trybie "ext" drugi argument to numer ekranu VcXsrv, w trybie "wl" polecenie startu kompozytora.
   const arg2 = de.wayland ? (de.run ?? `exec ${de.cmd}`) : mode === 'seamless' ? String(VCX_DISPLAY) : String(w)
-  const child = spawn('wsl.exe', ['-d', name, '--exec', 'sh', '-c', SESSION, 'sh', xmode, arg2, String(h), de.cmd], { windowsHide: true, env: ENV })
+  // Wlasna grupa procesow (setsid): Zatrzymaj pulpit konczy cala sesje, takze kompozytor Wayland bez serwera X.
+  const child = spawn('wsl.exe', wrapLinux(['-d', name, '--exec', 'sh', '-c', SESSION, 'sh', xmode, arg2, String(h), de.cmd], 'desk'), { windowsHide: true, env: ENV })
   let out = ''
   return new Promise<OpResult>((resolve) => {
     let done = false
@@ -514,7 +516,10 @@ export async function stopDesktop(name: string): Promise<OpResult> {
   check(name)
   const s = sessions.get(name)
   if (s?.mode === 'rdp') await exec(['-d', name, '-u', 'root', '--exec', 'sh', '-c', '(command -v systemctl >/dev/null && systemctl stop xrdp xrdp-sesman) || service xrdp stop'])
-  else await exec(['-d', name, '--exec', 'sh', '-c', STOP])
+  else {
+    await exec(['-d', name, '--exec', 'sh', '-c', STOP])
+    await killLinux(name, 'desk')
+  }
   s?.child?.kill()
   sessions.delete(name)
   if (s?.mode === 'seamless' && ![...sessions.values()].some((x) => x.mode === 'seamless')) {

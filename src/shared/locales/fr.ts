@@ -917,6 +917,9 @@ const d: Record<string, string> = {
   "Zatrzymaj pulpit": "Arrêter le bureau",
   "Zatrzymaj całą dystrybucję": "Arrêter toute la distribution",
   "Zatrzymaj…": "Arrêter…",
-  "Nie udało się zamknąć terminali.": "Impossible de fermer les terminaux."
+  "Nie udało się zamknąć terminali.": "Impossible de fermer les terminaux.",
+  "Anuluj zadania i zamknij": "Annuler les tâches et fermer",
+  "Nie zamykaj": "Ne pas fermer",
+  "Trwają zadania: {0}": "Tâches en cours : {0}"
 }
 export default d

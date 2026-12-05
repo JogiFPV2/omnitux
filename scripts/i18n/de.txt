@@ -916,3 +916,6 @@
 915|Ganze Distribution stoppen
 916|Stoppen…
 917|Terminals konnten nicht geschlossen werden.
+918|Aufgaben abbrechen und schließen
+919|Nicht schließen
+920|Laufende Aufgaben: {0}

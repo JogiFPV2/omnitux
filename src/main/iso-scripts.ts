@@ -15,17 +15,28 @@ ISO=$(lp "$1")
 OUTF=""
 [ "$2" != "-" ] && OUTF=$(lp "$2")
 shift 2
-W=/tmp/omnitux-iso
+# Kazde uruchomienie ma wlasny folder: odczyt ISO w czasie innej instalacji nie odmontuje jej warstw.
+W=/tmp/omnitux-iso-$$
+umount_dir() {
+  # Odmontowanie w odwrotnej kolejnosci niz montowanie (obraz rootfs.img lezy wewnatrz warstwy).
+  for m in $(grep " $1/" /proc/mounts | awk '{print $2}' | tac); do umount "$m" 2>/dev/null || umount -l "$m" 2>/dev/null || true; done
+  for d in $(tac $1/loops 2>/dev/null); do losetup -d "$d" 2>/dev/null || true; done
+  grep -q " $1/" /proc/mounts || rm -rf "$1"
+}
 cleanup() {
   cd /
-  # Odmontowanie w odwrotnej kolejnosci niz montowanie (obraz rootfs.img lezy wewnatrz warstwy).
-  for m in $(grep " $W/" /proc/mounts | awk '{print $2}' | tac); do umount "$m" 2>/dev/null || umount -l "$m" 2>/dev/null || true; done
-  for d in $(tac $W/loops 2>/dev/null); do losetup -d "$d" 2>/dev/null || true; done
-  : > $W/loops 2>/dev/null || true
+  umount_dir $W
 }
+# Pozostalosci po przerwanych uruchomieniach (proces juz nie zyje).
+for old in /tmp/omnitux-iso /tmp/omnitux-iso-*; do
+  [ -d "$old" ] || continue
+  p=$(echo "$old" | sed -n 's/.*-\([0-9][0-9]*\)$/\1/p')
+  [ -n "$p" ] && [ -d /proc/$p ] && continue
+  umount_dir "$old"
+done
 mkdir -p $W/root
+: > $W/loops
 trap cleanup EXIT INT TERM
-cleanup
 [ -f "$ISO" ] || { echo "Nie widzę pliku ISO w WSL: $ISO" >&2; exit 3; }
 
 # Doinstalowanie narzedzia w pomocniku, gdy go brakuje (cicho; brak sieci = brak narzedzia).
@@ -260,9 +271,11 @@ if ! id "$U" >/dev/null 2>&1; then
   if [ $fam = debian ]; then grp=sudo; else grp=wheel; fi
   getent group $grp >/dev/null 2>&1 || groupadd $grp
   extra=""
-  for g in adm users; do getent group $g >/dev/null 2>&1 && extra="$extra,$g"; done
+  # video i render: dostep do GPU w WSLg (/dev/dri), bez tego Hyprland i akceleracja nie dzialaja.
+  for g in adm users video render; do getent group $g >/dev/null 2>&1 && extra="$extra,$g"; done
   useradd -m -s /bin/bash -G "$grp$extra" "$U"
 fi
+for g in video render; do getent group $g >/dev/null 2>&1 && { usermod -aG $g "$U" 2>/dev/null || true; }; done
 if [ -n "$PASS" ]; then echo "$U:$PASS" | chpasswd; fi
 if [ $fam != debian ]; then
   mkdir -p /etc/sudoers.d

@@ -916,3 +916,6 @@
 915|Arrêter toute la distribution
 916|Arrêter…
 917|Impossible de fermer les terminaux.
+918|Annuler les tâches et fermer
+919|Ne pas fermer
+920|Tâches en cours : {0}

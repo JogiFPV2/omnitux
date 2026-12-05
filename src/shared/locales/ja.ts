@@ -917,6 +917,9 @@ const d: Record<string, string> = {
   "Zatrzymaj pulpit": "デスクトップを停止",
   "Zatrzymaj całą dystrybucję": "ディストリビューション全体を停止",
   "Zatrzymaj…": "停止…",
-  "Nie udało się zamknąć terminali.": "ターミナルを閉じられませんでした。"
+  "Nie udało się zamknąć terminali.": "ターミナルを閉じられませんでした。",
+  "Anuluj zadania i zamknij": "タスクを中止して閉じる",
+  "Nie zamykaj": "閉じない",
+  "Trwają zadania: {0}": "実行中のタスク: {0}"
 }
 export default d

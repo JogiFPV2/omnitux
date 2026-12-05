@@ -136,6 +136,29 @@ function createWindow() {
     if (win && !win.isVisible()) win.show()
   }
   win.once('ready-to-show', reveal)
+
+  // Zamkniecie okna w trakcie instalacji zostawiloby procesy w WSL (albo dysk w polowie): pytamy i anulujemy.
+  let closing = false
+  win.on('close', (e) => {
+    if (closing || !win) return
+    const running = tasks.listTasks().filter((t) => t.state === 'running')
+    if (!running.length) return
+    e.preventDefault()
+    const r = dialog.showMessageBoxSync(win, {
+      type: 'warning',
+      buttons: [tr('Anuluj zadania i zamknij'), tr('Nie zamykaj')],
+      defaultId: 1,
+      cancelId: 1,
+      title: 'OMNITUX',
+      message: tr('Trwają zadania: {0}', running.length),
+      detail: running.map((t) => '• ' + t.title).join('\n')
+    })
+    if (r !== 0) return
+    closing = true
+    Promise.all(running.map((t) => tasks.cancelTask(t.id)))
+      .catch(() => {})
+      .finally(() => win?.close())
+  })
   // Gdyby "ready-to-show" nie nadeszlo (np. problem z GPU), pokazujemy okno i tak.
   setTimeout(reveal, 4000)
 

@@ -916,3 +916,6 @@
 915|Stop the whole distro
 916|Stop…
 917|Could not close the terminals.
+918|Cancel tasks and close
+919|Keep open
+920|Tasks still running: {0}

@@ -136,7 +136,8 @@ export function updatePackages(sender: WebContents, distro: string, source: Pack
       steps = [root(`apt-get install --only-upgrade -y ${all}`)]
       break
     case 'pacman':
-      steps = [root(`pacman -S --noconfirm --needed ${all}`)]
+      // Bez -Sy lokalna baza moze byc starsza niz lista z checkupdates i pacman nic by nie zrobil.
+      steps = [root(`pacman -Sy --noconfirm && pacman -S --noconfirm --needed ${all}`)]
       break
     case 'npm':
       steps = names.map((n) => user(`npm install -g ${q(n + '@latest')}`))

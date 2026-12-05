@@ -916,3 +916,6 @@
 915|Parar a distribuição inteira
 916|Parar…
 917|Não foi possível fechar os terminais.
+918|Cancelar tarefas e fechar
+919|Não fechar
+920|Tarefas em andamento: {0}

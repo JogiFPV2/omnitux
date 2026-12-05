@@ -917,6 +917,9 @@ const d: Record<string, string> = {
   "Zatrzymaj pulpit": "停止桌面",
   "Zatrzymaj całą dystrybucję": "停止整个发行版",
   "Zatrzymaj…": "停止…",
-  "Nie udało się zamknąć terminali.": "无法关闭终端。"
+  "Nie udało się zamknąć terminali.": "无法关闭终端。",
+  "Anuluj zadania i zamknij": "取消任务并关闭",
+  "Nie zamykaj": "不关闭",
+  "Trwają zadania: {0}": "仍在运行的任务：{0}"
 }
 export default d

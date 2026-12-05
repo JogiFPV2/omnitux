@@ -916,3 +916,6 @@
 915|Detener toda la distribución
 916|Detener…
 917|No se pudieron cerrar los terminales.
+918|Cancelar tareas y cerrar
+919|No cerrar
+920|Tareas en curso: {0}
