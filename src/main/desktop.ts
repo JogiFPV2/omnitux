@@ -269,6 +269,16 @@ if grep -qs " /tmp/.X11-unix " /proc/mounts; then umount /tmp/.X11-unix 2>/dev/n
 mkdir -p /tmp/.X11-unix
 chmod 1777 /tmp/.X11-unix
 [ -S /mnt/wslg/.X11-unix/X0 ] && [ ! -e /tmp/.X11-unix/X0 ] && ln -s /mnt/wslg/.X11-unix/X0 /tmp/.X11-unix/X0
+# Dostep do GPU (/dev/dri): domyslny uzytkownik w grupach video i render (np. Arch tego nie robi, a Hyprland i glamor tego wymagaja).
+U=$(sed -n 's/^default *= *//p' /etc/wsl.conf 2>/dev/null | head -n1)
+[ -n "$U" ] || U=$(getent passwd 1000 | cut -d: -f1)
+if [ -n "$U" ]; then
+  for g in video render; do
+    getent group $g >/dev/null 2>&1 || continue
+    id -nG "$U" 2>/dev/null | tr ' ' '\n' | grep -qx $g && continue
+    usermod -aG $g "$U" 2>/dev/null || gpasswd -a "$U" $g >/dev/null 2>&1 || true
+  done
+fi
 true
 `
 
