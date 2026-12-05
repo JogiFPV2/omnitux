@@ -1,0 +1,171 @@
+{
+  "id": "ports",
+  "name": "Porty i sieć LAN",
+  "version": "1.0.0",
+  "description": "Porty, na których słuchają programy w dystrybucji. Udostępnianie ich innym urządzeniom w sieci (portproxy + zapora).",
+  "author": "OMNITUX",
+  "icon": "network",
+  "permissions": [
+    "windows"
+  ],
+  "settings": [
+    {
+      "key": "listenAddress",
+      "label": "Adres nasłuchu w Windows",
+      "type": "text",
+      "default": "0.0.0.0",
+      "hint": "0.0.0.0 = wszystkie karty sieciowe."
+    },
+    {
+      "key": "firewall",
+      "label": "Otwieraj port w zaporze Windows",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "firewallProfile",
+      "label": "Profil zapory",
+      "type": "select",
+      "default": "Private",
+      "options": [
+        {
+          "value": "Private",
+          "label": "Tylko sieci prywatne (dom, praca)"
+        },
+        {
+          "value": "Any",
+          "label": "Wszystkie sieci"
+        }
+      ]
+    },
+    {
+      "key": "hideLoopback",
+      "label": "Ukryj porty tylko dla localhost",
+      "type": "boolean",
+      "default": false
+    }
+  ],
+  "views": [
+    {
+      "id": "ports",
+      "title": "Porty",
+      "description": "Porty w tej dystrybucji. Z Windows działają pod localhost; do sieci LAN udostępnij je przyciskiem.",
+      "scope": "distro",
+      "list": {
+        "runtime": "powershell",
+        "file": "ports.ps1",
+        "empty": "Żaden program nie nasłuchuje na porcie TCP.",
+        "columns": [
+          {
+            "key": "port",
+            "label": "Port",
+            "style": "mono"
+          },
+          {
+            "key": "process",
+            "label": "Program"
+          },
+          {
+            "key": "address",
+            "label": "Adres",
+            "style": "mono"
+          },
+          {
+            "key": "lan",
+            "label": "W sieci LAN",
+            "style": "badge"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "manual",
+          "label": "Przekieruj port",
+          "icon": "plus",
+          "runtime": "powershell",
+          "file": "ports.ps1",
+          "input": {
+            "label": "Port albo port_windows:port_linux",
+            "placeholder": "3000 albo 8080:80"
+          }
+        },
+        {
+          "id": "refresh",
+          "label": "Odśwież po restarcie WSL",
+          "icon": "refresh",
+          "runtime": "powershell",
+          "file": "ports.ps1"
+        },
+        {
+          "id": "show",
+          "label": "Pokaż przekierowania",
+          "icon": "list",
+          "runtime": "powershell",
+          "file": "ports.ps1"
+        },
+        {
+          "id": "remove-all",
+          "label": "Usuń wszystkie",
+          "icon": "trash",
+          "danger": true,
+          "runtime": "powershell",
+          "file": "ports.ps1",
+          "confirm": "Usunąć wszystkie przekierowania i reguły zapory dodane przez OMNITUX?"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "open",
+          "label": "Otwórz w przeglądarce",
+          "icon": "globe",
+          "runtime": "powershell",
+          "file": "ports.ps1"
+        },
+        {
+          "id": "share",
+          "label": "Udostępnij w sieci LAN",
+          "icon": "network",
+          "runtime": "powershell",
+          "file": "ports.ps1",
+          "confirm": "Udostępnić port {port} ({process}) innym urządzeniom w sieci?"
+        },
+        {
+          "id": "unshare",
+          "label": "Wyłącz udostępnianie",
+          "icon": "stop",
+          "runtime": "powershell",
+          "file": "ports.ps1"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Adres": "Address",
+      "Porty": "Ports",
+      "Porty i sieć LAN": "Ports and LAN",
+      "Porty, na których słuchają programy w dystrybucji. Udostępnianie ich innym urządzeniom w sieci (portproxy + zapora).": "Ports that programs in the distro listen on. Share them with other devices on the network (portproxy + firewall).",
+      "Adres nasłuchu w Windows": "Listen address in Windows",
+      "0.0.0.0 = wszystkie karty sieciowe.": "0.0.0.0 = all network adapters.",
+      "Otwieraj port w zaporze Windows": "Open the port in Windows Firewall",
+      "Profil zapory": "Firewall profile",
+      "Tylko sieci prywatne (dom, praca)": "Private networks only (home, work)",
+      "Wszystkie sieci": "All networks",
+      "Ukryj porty tylko dla localhost": "Hide localhost-only ports",
+      "Porty w tej dystrybucji. Z Windows działają pod localhost; do sieci LAN udostępnij je przyciskiem.": "Ports in this distro. From Windows they work on localhost; share them on the LAN with the button.",
+      "W sieci LAN": "On the LAN",
+      "Żaden program nie nasłuchuje na porcie TCP.": "No program is listening on a TCP port.",
+      "Przekieruj port": "Forward port",
+      "Port albo port_windows:port_linux": "Port or windows_port:linux_port",
+      "3000 albo 8080:80": "3000 or 8080:80",
+      "Odśwież po restarcie WSL": "Refresh after WSL restart",
+      "Pokaż przekierowania": "Show forwards",
+      "Usuń wszystkie": "Remove all",
+      "Usunąć wszystkie przekierowania i reguły zapory dodane przez OMNITUX?": "Remove all forwards and firewall rules added by OMNITUX?",
+      "Otwórz w przeglądarce": "Open in browser",
+      "Udostępnij w sieci LAN": "Share on the LAN",
+      "Udostępnić port {port} ({process}) innym urządzeniom w sieci?": "Share port {port} ({process}) with other devices on the network?",
+      "Wyłącz udostępnianie": "Stop sharing"
+    }
+  }
+}

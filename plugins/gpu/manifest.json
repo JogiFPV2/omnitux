@@ -1,0 +1,120 @@
+{
+  "id": "gpu",
+  "name": "GPU i CUDA",
+  "version": "1.0.0",
+  "description": "Karta graficzna w WSL: diagnostyka, CUDA Toolkit, GPU w kontenerach Docker i test OpenGL.",
+  "author": "OMNITUX",
+  "icon": "cpu",
+  "permissions": [
+    "wsl-root",
+    "network"
+  ],
+  "settings": [
+    {
+      "key": "cudaVersion",
+      "label": "Wersja CUDA Toolkit",
+      "type": "text",
+      "default": "",
+      "hint": "Puste = najnowsza. Np. 12-6 dla CUDA 12.6."
+    },
+    {
+      "key": "testImage",
+      "label": "Obraz do testu GPU w Dockerze",
+      "type": "text",
+      "default": "nvidia/cuda:12.6.0-base-ubuntu24.04"
+    }
+  ],
+  "views": [
+    {
+      "id": "gpu",
+      "title": "GPU i CUDA",
+      "description": "Sterownik karty instalujesz tylko w Windows. W Linuksie instaluj sam CUDA Toolkit.",
+      "scope": "distro",
+      "list": {
+        "runtime": "wsl-root",
+        "file": "gpu.sh",
+        "columns": [
+          {
+            "key": "check",
+            "label": "Element"
+          },
+          {
+            "key": "value",
+            "label": "Wynik"
+          },
+          {
+            "key": "state",
+            "label": "Stan",
+            "style": "badge"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "smi",
+          "label": "nvidia-smi",
+          "icon": "activity",
+          "runtime": "wsl-root",
+          "file": "gpu.sh"
+        },
+        {
+          "id": "cuda",
+          "label": "Zainstaluj CUDA Toolkit",
+          "icon": "download",
+          "runtime": "wsl-root",
+          "file": "gpu.sh",
+          "confirm": "Zainstalować CUDA Toolkit z repozytorium NVIDIA (kilka GB)?"
+        },
+        {
+          "id": "container",
+          "label": "GPU w Dockerze",
+          "icon": "container",
+          "runtime": "wsl-root",
+          "file": "gpu.sh",
+          "confirm": "Zainstalować NVIDIA Container Toolkit i skonfigurować Docker?"
+        },
+        {
+          "id": "docker-test",
+          "label": "Test GPU w Dockerze",
+          "icon": "play",
+          "runtime": "wsl-root",
+          "file": "gpu.sh"
+        },
+        {
+          "id": "opengl",
+          "label": "Test OpenGL",
+          "icon": "zap",
+          "runtime": "wsl-root",
+          "file": "gpu.sh"
+        },
+        {
+          "id": "torch-test",
+          "label": "Test PyTorch",
+          "icon": "code",
+          "runtime": "wsl-root",
+          "file": "gpu.sh"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Stan": "State",
+      "GPU i CUDA": "GPU and CUDA",
+      "Karta graficzna w WSL: diagnostyka, CUDA Toolkit, GPU w kontenerach Docker i test OpenGL.": "Graphics card in WSL: diagnostics, CUDA Toolkit, GPU in Docker containers and an OpenGL test.",
+      "Wersja CUDA Toolkit": "CUDA Toolkit version",
+      "Puste = najnowsza. Np. 12-6 dla CUDA 12.6.": "Empty = latest. E.g. 12-6 for CUDA 12.6.",
+      "Obraz do testu GPU w Dockerze": "Image for the Docker GPU test",
+      "Sterownik karty instalujesz tylko w Windows. W Linuksie instaluj sam CUDA Toolkit.": "Install the graphics driver only in Windows. In Linux install just the CUDA Toolkit.",
+      "Element": "Item",
+      "Wynik": "Result",
+      "Zainstaluj CUDA Toolkit": "Install CUDA Toolkit",
+      "Zainstalować CUDA Toolkit z repozytorium NVIDIA (kilka GB)?": "Install CUDA Toolkit from the NVIDIA repository (several GB)?",
+      "GPU w Dockerze": "GPU in Docker",
+      "Zainstalować NVIDIA Container Toolkit i skonfigurować Docker?": "Install NVIDIA Container Toolkit and configure Docker?",
+      "Test GPU w Dockerze": "Docker GPU test",
+      "Test OpenGL": "OpenGL test",
+      "Test PyTorch": "PyTorch test"
+    }
+  }
+}

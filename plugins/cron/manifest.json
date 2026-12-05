@@ -1,0 +1,156 @@
+{
+  "id": "cron",
+  "name": "Zadania cron",
+  "version": "1.0.0",
+  "description": "Zadania wykonywane automatycznie o ustalonych porach w dystrybucji: lista, dodawanie, włączanie i test.",
+  "author": "OMNITUX",
+  "icon": "clock",
+  "permissions": [
+    "wsl-root"
+  ],
+  "settings": [
+    {
+      "key": "owner",
+      "label": "Czyje zadania",
+      "type": "select",
+      "default": "user",
+      "options": [
+        {
+          "value": "user",
+          "label": "Mojego użytkownika"
+        },
+        {
+          "value": "root",
+          "label": "Użytkownika root"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "cron",
+      "title": "Zadania cron",
+      "description": "Cron działa tylko, gdy dystrybucja jest uruchomiona.",
+      "scope": "distro",
+      "list": {
+        "runtime": "wsl-root",
+        "file": "cron.sh",
+        "empty": "Brak zadań. Dodaj pierwsze przyciskiem „Nowe zadanie”.",
+        "columns": [
+          {
+            "key": "when",
+            "label": "Kiedy",
+            "style": "mono"
+          },
+          {
+            "key": "command",
+            "label": "Polecenie",
+            "style": "mono"
+          },
+          {
+            "key": "state",
+            "label": "Stan",
+            "style": "badge"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "add",
+          "label": "Nowe zadanie",
+          "icon": "plus",
+          "runtime": "wsl-root",
+          "file": "cron.sh",
+          "input": {
+            "label": "Czas i polecenie (min godz dzień mies dzień_tyg)",
+            "placeholder": "0 3 * * * /home/jan/kopia.sh   albo   @daily polecenie"
+          }
+        },
+        {
+          "id": "install",
+          "label": "Zainstaluj cron",
+          "icon": "download",
+          "runtime": "wsl-root",
+          "file": "cron.sh"
+        },
+        {
+          "id": "start",
+          "label": "Start",
+          "icon": "play",
+          "runtime": "wsl-root",
+          "file": "cron.sh"
+        },
+        {
+          "id": "autostart",
+          "label": "Start przy uruchomieniu",
+          "icon": "power",
+          "runtime": "wsl-root",
+          "file": "cron.sh"
+        },
+        {
+          "id": "status",
+          "label": "Stan",
+          "icon": "list",
+          "runtime": "wsl-root",
+          "file": "cron.sh"
+        },
+        {
+          "id": "logs",
+          "label": "Logi",
+          "icon": "script",
+          "runtime": "wsl-root",
+          "file": "cron.sh"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "run",
+          "label": "Uruchom teraz",
+          "icon": "play",
+          "runtime": "wsl-root",
+          "file": "cron.sh"
+        },
+        {
+          "id": "toggle",
+          "label": "Włącz / wyłącz",
+          "icon": "power",
+          "runtime": "wsl-root",
+          "file": "cron.sh"
+        },
+        {
+          "id": "delete",
+          "label": "Usuń",
+          "icon": "trash",
+          "danger": true,
+          "runtime": "wsl-root",
+          "file": "cron.sh",
+          "confirm": "Usunąć zadanie „{command}”?"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Kiedy": "When",
+      "Zadania cron": "Cron jobs",
+      "Zadania wykonywane automatycznie o ustalonych porach w dystrybucji: lista, dodawanie, włączanie i test.": "Jobs that run automatically at set times in the distro: list, add, enable and test.",
+      "Czyje zadania": "Whose jobs",
+      "Mojego użytkownika": "My user",
+      "Użytkownika root": "The root user",
+      "Cron działa tylko, gdy dystrybucja jest uruchomiona.": "Cron only works while the distro is running.",
+      "Polecenie": "Command",
+      "Stan": "State",
+      "Brak zadań. Dodaj pierwsze przyciskiem „Nowe zadanie”.": "No jobs. Add the first one with the “New job” button.",
+      "Nowe zadanie": "New job",
+      "Czas i polecenie (min godz dzień mies dzień_tyg)": "Time and command (min hour day month weekday)",
+      "0 3 * * * /home/jan/kopia.sh   albo   @daily polecenie": "0 3 * * * /home/jan/backup.sh   or   @daily command",
+      "Zainstaluj cron": "Install cron",
+      "Start przy uruchomieniu": "Start on launch",
+      "Logi": "Logs",
+      "Uruchom teraz": "Run now",
+      "Włącz / wyłącz": "Enable / disable",
+      "Usuń": "Delete",
+      "Usunąć zadanie „{command}”?": "Delete the job “{command}”?"
+    }
+  }
+}

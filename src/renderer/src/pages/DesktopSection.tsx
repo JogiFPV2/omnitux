@@ -1,0 +1,291 @@
+import { useCallback, useEffect, useState } from 'react'
+import { AppWindow, Download, LoaderCircle, Maximize, Monitor, MonitorOff, MonitorSmartphone, PanelTop, Play, ScreenShare } from 'lucide-react'
+import type { DesktopEnv, DesktopMode, DesktopStatus, DesktopTool } from '../../../shared/types'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { useToast } from '@/components/ui/toast'
+import { cn } from '@/lib/utils'
+import { tr } from '@/lib/i18n'
+
+const DESKTOPS: { id: DesktopEnv; label: string; wayland?: boolean }[] = [
+  { id: 'kde', label: 'KDE Plasma' },
+  { id: 'xfce', label: 'XFCE' },
+  { id: 'gnome', label: 'GNOME (X11)' },
+  { id: 'mate', label: 'MATE' },
+  { id: 'cinnamon', label: 'Cinnamon' },
+  { id: 'lxqt', label: 'LXQt' },
+  { id: 'budgie', label: 'Budgie' },
+  { id: 'lxde', label: 'LXDE' },
+  { id: 'i3', label: 'i3' },
+  { id: 'openbox', label: 'Openbox' },
+  { id: 'enlightenment', label: 'Enlightenment' },
+  { id: 'kde-wayland', label: 'KDE Plasma (Wayland)', wayland: true },
+  { id: 'gnome-wayland', label: 'GNOME (Wayland)', wayland: true },
+  { id: 'cosmic', label: 'COSMIC', wayland: true },
+  { id: 'niri', label: 'niri', wayland: true },
+  { id: 'hyprland', label: 'Hyprland', wayland: true },
+  { id: 'sway', label: 'Sway', wayland: true },
+  { id: 'wayfire', label: 'Wayfire', wayland: true },
+  { id: 'labwc', label: 'labwc', wayland: true },
+  { id: 'river', label: 'river', wayland: true }
+]
+const isWayland = (id: DesktopEnv | null) => !!DESKTOPS.find((d) => d.id === id)?.wayland
+
+function DesktopOptions({ ids }: { ids: DesktopEnv[] }) {
+  const x11 = DESKTOPS.filter((d) => ids.includes(d.id) && !d.wayland)
+  const wl = DESKTOPS.filter((d) => ids.includes(d.id) && d.wayland)
+  return (
+    <>
+      {x11.length > 0 && (
+        <optgroup label="X11">
+          {x11.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.label}
+            </option>
+          ))}
+        </optgroup>
+      )}
+      {wl.length > 0 && (
+        <optgroup label={tr('Wayland (okno WSLg)')}>
+          {wl.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.label}
+            </option>
+          ))}
+        </optgroup>
+      )}
+    </>
+  )
+}
+
+const MODES: { id: DesktopMode; label: string; icon: typeof Monitor; text: string; tool: DesktopTool }[] = [
+  { id: 'window', label: tr('Okno'), icon: AppWindow, text: tr('Pulpit w oknie TigerVNC (jak Win-KeX). Okno można zmieniać, pulpit dopasuje rozmiar.'), tool: 'vnc' },
+  { id: 'fullscreen', label: tr('Pełny ekran'), icon: Maximize, text: tr('To samo co Okno, ale na cały ekran. Wyjście z pełnego ekranu: klawisz F8, potem menu.'), tool: 'vnc' },
+  { id: 'seamless', label: tr('Bezszwowy'), icon: PanelTop, text: tr('Panel Linuxa nad pulpitem Windows, aplikacje w zwykłych oknach (VcXsrv, jak Win-KeX). Działa z XFCE, LXQt i MATE. Za pierwszym razem pobierze VcXsrv (ok. 40 MB) i doda regułę zapory tylko dla sieci WSL.'), tool: 'seamless' },
+  { id: 'wslg', label: 'WSLg', icon: MonitorSmartphone, text: tr('Pulpit w jednym oknie WSLg (Xwayland). Bez dodatkowych programów w Windows. Tryb eksperymentalny.'), tool: 'wslg' },
+  { id: 'rdp', label: tr('Pulpit zdalny'), icon: ScreenShare, text: tr('Pulpit zdalny Windows (xrdp). Logowanie hasłem z Linuxa. Tylko Debian i Ubuntu.'), tool: 'rdp' }
+]
+
+const TOOL_LABEL: Record<DesktopTool, string> = { vnc: tr('serwer VNC (TigerVNC)'), wslg: 'Xwayland', rdp: tr('serwer xrdp'), seamless: tr('dbus-x11 i xset'), wayland: 'dbus-x11' }
+
+const SIZES = [
+  { id: 'screen', label: tr('Jak ekran') },
+  { id: '1280x720', label: '1280 × 720' },
+  { id: '1600x900', label: '1600 × 900' },
+  { id: '1920x1080', label: '1920 × 1080' },
+  { id: '2560x1440', label: '2560 × 1440' }
+]
+
+const KEY = 'omnitux.desktop.v1'
+type Prefs = Record<string, { mode: DesktopMode; desktop: DesktopEnv; size: string }>
+function loadPrefs(): Prefs {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) ?? '{}')
+  } catch {
+    return {}
+  }
+}
+
+/** Ostatnio wybrany tryb i pulpit dla dystrybucji (przycisk GUI uruchamia je od razu). */
+export function lastDesktop(distro: string) {
+  return loadPrefs()[distro] ?? null
+}
+
+const selectCls = 'h-8 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50'
+
+/** Wybor pulpitu (KDE, XFCE…) i sposobu wyswietlania (Okno, Pelny ekran, WSLg, Pulpit zdalny). */
+export function DesktopSection({ distro, busy, startJob, reloadKey }: { distro: string; busy: boolean; startJob(title: string, start: () => Promise<number>): void; reloadKey: number }) {
+  const toast = useToast()
+  const gui = window.omnitux.gui
+  const [st, setSt] = useState<DesktopStatus | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const saved = loadPrefs()[distro]
+  const [mode, setMode] = useState<DesktopMode>(saved?.mode ?? 'window')
+  const [desktop, setDesktop] = useState<DesktopEnv | null>(saved?.desktop ?? null)
+  const [toInstall, setToInstall] = useState<DesktopEnv>('xfce')
+  const [size, setSize] = useState(saved?.size ?? 'screen')
+  const [starting, setStarting] = useState(false)
+  // Pulpit, ktory wlasnie instalujemy: po instalacji wybieramy go od razu.
+  const [installing, setInstalling] = useState<DesktopEnv | null>(null)
+  const [justInstalled, setJustInstalled] = useState<DesktopEnv | null>(null)
+
+  const load = useCallback(async () => {
+    const r = await gui.desktopStatus(distro)
+    if (r.ok) {
+      setSt(r.status)
+      setError(null)
+      setDesktop((d) => (d && r.status.desktops.includes(d) ? d : (r.status.desktops[0] ?? null)))
+      setInstalling((inst) => {
+        if (inst && r.status.desktops.includes(inst)) {
+          setDesktop(inst)
+          setJustInstalled(inst)
+          return null
+        }
+        return inst
+      })
+    } else setError(r.error)
+  }, [gui, distro])
+
+  useEffect(() => void load(), [load, reloadKey])
+
+  useEffect(() => {
+    if (!desktop) return
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ ...loadPrefs(), [distro]: { mode: isWayland(desktop) ? 'wslg' : mode, desktop, size } }))
+    } catch {
+      /* brak localStorage */
+    }
+  }, [distro, mode, desktop, size])
+
+  if (error) return <p className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{error}</p>
+  if (!st)
+    return (
+      <div className="flex items-center gap-2 py-3 text-sm text-muted-foreground">
+        <LoaderCircle className="size-4 animate-spin" />
+        {tr('Sprawdzam pulpity…')}
+      </div>
+    )
+
+  const wl = isWayland(desktop)
+  const effMode: DesktopMode = wl ? 'wslg' : mode
+  const m = MODES.find((x) => x.id === effMode)!
+  const tool: DesktopTool = wl ? 'wayland' : m.tool
+  const fam = st.family === 'other' ? null : st.family
+  const toolOk = st.tools[tool]
+  const rdpArch = tool === 'rdp' && st.family !== 'debian'
+  const wslgMissing = (tool === 'wslg' || tool === 'wayland') && !st.wslg
+  const seamlessBad = effMode === 'seamless' && !!desktop && !['xfce', 'lxqt', 'mate'].includes(desktop)
+  const running = st.running
+  const notInstalled = DESKTOPS.filter((d) => !st.desktops.includes(d.id))
+  const pickInstall = notInstalled.some((d) => d.id === toInstall) ? toInstall : (notInstalled[0]?.id ?? toInstall)
+
+  const dims = () => {
+    if (size === 'screen') return [Math.round(window.screen.width * window.devicePixelRatio), Math.round(window.screen.height * window.devicePixelRatio)]
+    return size.split('x').map(Number)
+  }
+
+  const start = async () => {
+    if (!desktop) return
+    setStarting(true)
+    const [w, h] = dims()
+    const r = await toast.run(tr('Uruchamianie pulpitu ({0})…', m.label), effMode === 'wslg' ? tr('Pulpit otwiera się w oknie WSLg') : effMode === 'rdp' ? tr('Otwieram Pulpit zdalny') : tr('Otwieram TigerVNC Viewer'), () => gui.startDesktop(distro, effMode, desktop, w, h))
+    setStarting(false)
+    if (r.ok) load()
+  }
+
+  return (
+    <div className="grid gap-3 rounded-lg border p-3">
+      {/* Tryb */}
+      <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
+        {MODES.map((x) => (
+          <button
+            key={x.id}
+            onClick={() => setMode(x.id)}
+            disabled={wl && x.id !== 'wslg'}
+            className={cn('flex flex-col items-center gap-1 rounded-md border px-2 py-2.5 text-xs disabled:pointer-events-none disabled:opacity-35', effMode === x.id ? 'border-primary bg-primary/10 text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground')}
+          >
+            <x.icon className="size-4" />
+            {x.label}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-muted-foreground">{wl ? tr('Pulpit Wayland uruchamia się jako jedno okno WSLg (kompozytor zagnieżdżony). Pozostałe tryby działają tylko z pulpitami X11. Tryb eksperymentalny.') : m.text}</p>
+
+      {/* Pulpit i rozdzielczosc */}
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-muted-foreground">{tr('Pulpit:')}</span>
+        {st.desktops.length > 0 ? (
+          <select className={selectCls} value={desktop ?? ''} onChange={(e) => setDesktop(e.target.value as DesktopEnv)}>
+            <DesktopOptions ids={st.desktops} />
+          </select>
+        ) : (
+          <Badge tone="warning">{tr('brak zainstalowanego pulpitu')}</Badge>
+        )}
+        {!wl && (mode === 'window' || mode === 'wslg' || mode === 'fullscreen') && (
+          <>
+            <span className="ml-2 text-muted-foreground">{tr('Rozmiar:')}</span>
+            <select className={selectCls} value={size} onChange={(e) => setSize(e.target.value)}>
+              {SIZES.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
+      </div>
+
+      {/* Brakujace czesci */}
+      {fam && notInstalled.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-muted-foreground">{st.desktops.length ? tr('Dodaj inny pulpit:') : tr('Zainstaluj pulpit:')}</span>
+          <select className={selectCls} value={pickInstall} onChange={(e) => setToInstall(e.target.value as DesktopEnv)}>
+            <DesktopOptions ids={notInstalled.map((d) => d.id)} />
+          </select>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            onClick={() => {
+              setInstalling(pickInstall)
+              setJustInstalled(null)
+              startJob(tr('Instalacja {0}', DESKTOPS.find((d) => d.id === pickInstall)?.label), () => gui.installDesktopParts(distro, fam, pickInstall, isWayland(pickInstall) ? 'wayland' : rdpArch ? null : m.tool))
+            }}
+          >
+            <Download />
+            {tr('Zainstaluj')}
+          </Button>
+          <span className="text-xs text-muted-foreground">{tr('ok. 0,5–2 GB, kilka minut')}</span>
+        </div>
+      )}
+      {justInstalled && desktop === justInstalled && (
+        <p className="rounded-lg bg-chart-3/30 px-3 py-2 text-sm">{tr('{0} jest zainstalowany i wybrany. Wybierz sposób wyświetlania i kliknij „Uruchom pulpit”.', DESKTOPS.find((d) => d.id === justInstalled)?.label ?? '')}</p>
+      )}
+      {seamlessBad && <p className="text-xs text-amber-600 dark:text-amber-400">{tr('Tryb bezszwowy potrzebuje panelu XFCE, LXQt albo MATE. Wybierz inny pulpit albo zainstaluj XFCE.')}</p>}
+      {rdpArch ? (
+        <p className="text-xs text-amber-600 dark:text-amber-400">{tr('Na Archu xrdp jest tylko w AUR. Wybierz Okno albo WSLg.')}</p>
+      ) : wslgMissing ? (
+        <p className="text-xs text-amber-600 dark:text-amber-400">{tr('WSLg nie działa w tej dystrybucji. Zaktualizuj WSL (niżej).')}</p>
+      ) : (
+        !toolOk &&
+        fam && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-muted-foreground">{tr('Brakuje:')}{' '}{TOOL_LABEL[tool]}.</span>
+            <Button size="sm" variant="outline" disabled={busy} onClick={() => startJob(tr('Instalacja: {0}', TOOL_LABEL[tool]), () => gui.installDesktopParts(distro, fam, null, tool))}>
+              <Download />
+              {tr('Doinstaluj')}
+            </Button>
+          </div>
+        )
+      )}
+
+      {/* Start / stop */}
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-3">
+        {running && (
+          <span className="mr-auto flex items-center gap-2 text-xs text-muted-foreground">
+            <span className="size-2 rounded-full bg-emerald-500" />
+            {tr('Działa:')}{' '}{DESKTOPS.find((d) => d.id === running.desktop)?.label}, {MODES.find((x) => x.id === running.mode)?.label}
+            {running.port > 0 && running.mode !== 'rdp' && tr(' (VNC localhost:{0})', running.port)}
+          </span>
+        )}
+        {running && (
+          <Button size="sm" variant="ghost" onClick={() => toast.run(tr('Zatrzymywanie pulpitu…'), tr('Pulpit zatrzymany'), () => gui.stopSession(distro)).then(load)}>
+            <MonitorOff />
+            {tr('Zatrzymaj')}
+          </Button>
+        )}
+        <Button size="sm" disabled={busy || starting || !desktop || !toolOk || rdpArch || wslgMissing || seamlessBad} onClick={start}>
+          {starting ? <LoaderCircle className="animate-spin" /> : running && (effMode === 'window' || effMode === 'fullscreen') && (running.mode === 'window' || running.mode === 'fullscreen') ? <Monitor /> : <Play />}
+          {running && (running.mode === 'window' || running.mode === 'fullscreen') && (effMode === 'window' || effMode === 'fullscreen') ? tr('Otwórz okno') : tr('Uruchom pulpit')}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+/** Czytelna nazwa pulpitu i trybu, np. „KDE Plasma · Okno”. */
+export function desktopLabel(distro: string): { desktop: string; mode: string } | null {
+  const p = lastDesktop(distro)
+  if (!p) return null
+  return { desktop: DESKTOPS.find((d) => d.id === p.desktop)?.label ?? p.desktop, mode: MODES.find((m) => m.id === p.mode)?.label ?? p.mode }
+}

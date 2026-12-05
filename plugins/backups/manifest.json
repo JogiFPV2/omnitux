@@ -1,0 +1,232 @@
+{
+  "id": "backups",
+  "name": "Kopie zapasowe",
+  "version": "1.0.0",
+  "description": "Automatyczne kopie dystrybucji według harmonogramu Windows, z usuwaniem najstarszych.",
+  "author": "OMNITUX",
+  "icon": "archive",
+  "permissions": [
+    "windows"
+  ],
+  "settings": [
+    {
+      "key": "dir",
+      "label": "Folder kopii (Windows)",
+      "type": "text",
+      "default": "",
+      "hint": "Puste = %USERPROFILE%\\WSL-kopie. Najlepiej inny dysk albo dysk sieciowy."
+    },
+    {
+      "key": "distros",
+      "label": "Które dystrybucje",
+      "type": "text",
+      "default": "*",
+      "hint": "* = wszystkie, albo nazwy po przecinku."
+    },
+    {
+      "key": "skip",
+      "label": "Pomijaj",
+      "type": "text",
+      "default": "docker-desktop, docker-desktop-data"
+    },
+    {
+      "key": "schedule",
+      "label": "Kiedy",
+      "type": "select",
+      "default": "daily",
+      "options": [
+        {
+          "value": "daily",
+          "label": "Codziennie"
+        },
+        {
+          "value": "weekly",
+          "label": "Co tydzień (niedziela)"
+        },
+        {
+          "value": "logon",
+          "label": "Po zalogowaniu do Windows"
+        }
+      ]
+    },
+    {
+      "key": "time",
+      "label": "Godzina",
+      "type": "text",
+      "default": "02:00",
+      "hint": "Gdy komputer był wyłączony, kopia zrobi się po włączeniu."
+    },
+    {
+      "key": "keep",
+      "label": "Ile kopii trzymać na dystrybucję",
+      "type": "number",
+      "default": 7
+    },
+    {
+      "key": "format",
+      "label": "Format",
+      "type": "select",
+      "default": "tar",
+      "options": [
+        {
+          "value": "tar",
+          "label": "tar (mniejszy)"
+        },
+        {
+          "value": "vhdx",
+          "label": "vhdx (szybszy)"
+        }
+      ]
+    },
+    {
+      "key": "distroDir",
+      "label": "Folder przywracanych dystrybucji",
+      "type": "text",
+      "default": "",
+      "hint": "Puste = %LOCALAPPDATA%\\OMNITUX\\distros."
+    }
+  ],
+  "views": [
+    {
+      "id": "backups",
+      "title": "Kopie zapasowe",
+      "description": "Ustaw harmonogram w ustawieniach pluginu i kliknij „Zapisz harmonogram”.",
+      "scope": "global",
+      "list": {
+        "runtime": "powershell",
+        "file": "backups.ps1",
+        "empty": "Brak kopii.",
+        "columns": [
+          {
+            "key": "distro",
+            "label": "Dystrybucja",
+            "style": "mono"
+          },
+          {
+            "key": "date",
+            "label": "Data"
+          },
+          {
+            "key": "size",
+            "label": "Rozmiar"
+          },
+          {
+            "key": "file",
+            "label": "Plik",
+            "style": "mono"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "schedule",
+          "label": "Zapisz harmonogram",
+          "icon": "clock",
+          "runtime": "powershell",
+          "file": "backups.ps1"
+        },
+        {
+          "id": "run-now",
+          "label": "Zrób kopię teraz",
+          "icon": "save",
+          "runtime": "powershell",
+          "file": "backups.ps1",
+          "confirm": "Zrobić kopię teraz? To może potrwać kilkanaście minut."
+        },
+        {
+          "id": "status",
+          "label": "Stan i dziennik",
+          "icon": "list",
+          "runtime": "powershell",
+          "file": "backups.ps1"
+        },
+        {
+          "id": "folder",
+          "label": "Otwórz folder",
+          "icon": "hard-drive",
+          "runtime": "powershell",
+          "file": "backups.ps1"
+        },
+        {
+          "id": "unschedule",
+          "label": "Wyłącz harmonogram",
+          "icon": "stop",
+          "danger": true,
+          "runtime": "powershell",
+          "file": "backups.ps1",
+          "confirm": "Wyłączyć automatyczne kopie?"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "restore-new",
+          "label": "Przywróć jako nową dystrybucję",
+          "icon": "reset",
+          "runtime": "powershell",
+          "file": "backups.ps1",
+          "input": {
+            "label": "Nazwa przywróconej dystrybucji",
+            "placeholder": "Ubuntu-z-kopii"
+          }
+        },
+        {
+          "id": "reveal",
+          "label": "Pokaż plik",
+          "icon": "hard-drive",
+          "runtime": "powershell",
+          "file": "backups.ps1"
+        },
+        {
+          "id": "delete",
+          "label": "Usuń kopię",
+          "icon": "trash",
+          "danger": true,
+          "runtime": "powershell",
+          "file": "backups.ps1",
+          "confirm": "Usunąć kopię {distro} z {date}?"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Kopie zapasowe": "Backups",
+      "Automatyczne kopie dystrybucji według harmonogramu Windows, z usuwaniem najstarszych.": "Automatic distro backups on a Windows schedule, with the oldest ones removed.",
+      "Folder kopii (Windows)": "Backup folder (Windows)",
+      "Puste = %USERPROFILE%\\WSL-kopie. Najlepiej inny dysk albo dysk sieciowy.": "Empty = %USERPROFILE%\\WSL-backups. Ideally another disk or a network drive.",
+      "Które dystrybucje": "Which distros",
+      "* = wszystkie, albo nazwy po przecinku.": "* = all, or names separated by commas.",
+      "Pomijaj": "Skip",
+      "Kiedy": "When",
+      "Codziennie": "Daily",
+      "Co tydzień (niedziela)": "Weekly (Sunday)",
+      "Po zalogowaniu do Windows": "After signing in to Windows",
+      "Godzina": "Time",
+      "Gdy komputer był wyłączony, kopia zrobi się po włączeniu.": "If the computer was off, the backup runs after it starts.",
+      "Ile kopii trzymać na dystrybucję": "How many backups to keep per distro",
+      "tar (mniejszy)": "tar (smaller)",
+      "vhdx (szybszy)": "vhdx (faster)",
+      "Folder przywracanych dystrybucji": "Folder for restored distros",
+      "Puste = %LOCALAPPDATA%\\OMNITUX\\distros.": "Empty = %LOCALAPPDATA%\\OMNITUX\\distros.",
+      "Ustaw harmonogram w ustawieniach pluginu i kliknij „Zapisz harmonogram”.": "Set the schedule in the plugin settings and click “Save schedule”.",
+      "Dystrybucja": "Distro",
+      "Data": "Date",
+      "Rozmiar": "Size",
+      "Plik": "File",
+      "Brak kopii.": "No backups.",
+      "Zapisz harmonogram": "Save schedule",
+      "Zrób kopię teraz": "Back up now",
+      "Zrobić kopię teraz? To może potrwać kilkanaście minut.": "Back up now? This may take ten minutes or more.",
+      "Stan i dziennik": "Status and log",
+      "Otwórz folder": "Open folder",
+      "Wyłącz harmonogram": "Turn off schedule",
+      "Wyłączyć automatyczne kopie?": "Turn off automatic backups?",
+      "Przywróć jako nową dystrybucję": "Restore as a new distro",
+      "Nazwa przywróconej dystrybucji": "Name of the restored distro",
+      "Ubuntu-z-kopii": "Ubuntu-from-backup",
+      "Pokaż plik": "Show file",
+      "Usuń kopię": "Delete backup",
+      "Usunąć kopię {distro} z {date}?": "Delete the backup of {distro} from {date}?"
+    }
+  }
+}

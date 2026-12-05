@@ -1,0 +1,907 @@
+0|Esta pantalla ha encontrado un error.
+1|Intentar de nuevo
+2|Error desconocido
+3|Inicio
+4|Descargar distribución
+5|Instalar en WSL
+6|Instalar en disco
+7|Particiones
+8|Distribuciones WSL
+9|Puente CLI
+10|Plugins
+11|Temas
+12|Ajustes
+13|pronto
+14|Instalación
+15|Gestión
+16|error
+17|Cerrar
+18|Modo claro
+19|Modo oscuro
+20|Este plugin está desactivado o se ha eliminado.
+21|Neutro
+22|Índigo
+23|Océano
+24|Verde azulado
+25|Esmeralda
+26|Ámbar
+27|Rosa
+28|Violeta
+29|Al tema le faltan variables: {0}
+30|Tema de tweakcn
+31|Pega el CSS o JSON del tema.
+32|No es un JSON válido.
+33|No reconozco este enlace. Pega un enlace a un tema de tweakcn.com o su código CSS.
+34|Disco
+35|Seleccionado
+36|Esquema de particiones
+37|Esquema propuesto. Se borrará todo el disco seleccionado.
+38|EFI · FAT32 ·
+39|Sistema · ext4 ·
+40|Instalación completa de Linux en un disco físico aparte.
+41|Instalar en disco requiere WSL de Microsoft Store (función «wsl --mount»). Ejecuta «wsl --update».
+42|Disco de destino
+43|El disco de Windows está bloqueado.
+44|Actualizar
+45|No se encontró ningún disco aparte del de sistema. Conecta otro disco o un pendrive.
+46|Cuenta y ajustes del sistema
+47|Idioma
+48|Zona horaria
+49|Distribución del teclado
+50|La instalación se añadirá en una próxima etapa
+51|Borrar disco e instalar
+52|usuario: {0}
+53|predeterminada
+54|en marcha
+55|Abriendo terminal…
+56|Terminal {0} abierta
+57|Terminal
+58|Abrir escritorio gráfico
+59|Abriendo escritorio {0}…
+60|Escritorio iniciado
+61|Paquetes
+62|Archivos
+63|Detener
+64|Deteniendo {0}…
+65|{0} detenida
+66|Más
+67|Abrir en el Explorador
+68|Ajustes de GUI y aplicaciones…
+69|Establecer como predeterminada
+70|Estableciendo…
+71|{0} es ahora la predeterminada
+72|Cambiar a WSL 1
+73|Cambiar a WSL 2
+74|Cambiando la versión de {0}, puede tardar unos minutos…
+75|Versión cambiada
+76|Exportar a archivo…
+77|Exportando {0}, puede tardar unos minutos…
+78|{0} exportada
+79|Clonar…
+80|Eliminar distribución…
+81|¿Eliminar {0}?
+82|La distribución y todos sus archivos se borrarán para siempre. No se puede deshacer. Si quieres conservar los datos, expórtala primero.
+83|Cancelar
+84|Eliminando {0}…
+85|{0} eliminada
+86|Eliminar para siempre
+87|Escribe «{0}» para confirmar
+88|Solo letras, dígitos, «.», «-» y «_».
+89|Ese nombre ya existe.
+90|Clonar {0}
+91|Importar distribución
+92|Se creará una copia independiente con los mismos archivos y cuentas.
+93|Añade una distribución desde un archivo .tar (p. ej. de una exportación).
+94|Clonando {0}, puede tardar unos minutos…
+95|{0} creada
+96|Importando {0}, puede tardar unos minutos…
+97|{0} importada
+98|Clonar
+99|Importar
+100|Archivo comprimido
+101|Nombre de la nueva distribución
+102|Carpeta para el disco virtual
+103|Sistemas Linux instalados en WSL.
+104|Apagando WSL…
+105|WSL apagado
+106|Apagar todas
+107|No hay distribuciones WSL
+108|Instala la primera desde un archivo ISO o importa un archivo .tar.
+109|Listo
+110|La acción ha fallado, mira el registro
+111|Ventana abierta: {0}
+112|Atrás
+113|Ajustes del plugin
+114|Distribución:
+115|sin distribuciones
+116|Cargando…
+117|Sin elementos.
+118|Acciones
+119|Registro
+120|Ocultar
+121|Sí, ejecutar
+122|Ejecutar
+123|Instala Linux desde un archivo ISO
+124|Elige una imagen ISO y decide dónde irá el sistema.
+125|Ejecuta Linux dentro de Windows, sin reiniciar y sin cambios en los discos.
+126|Instalación completa en un disco físico aparte, con cuentas y gestor de arranque.
+127|Inicia, copia, exporta y explora archivos de los sistemas instalados.
+128|Estado del sistema
+129|Estas condiciones son necesarias para instalar.
+130|Comprobar de nuevo
+131|Sistema Windows
+132|comprobando…
+133|Permisos de administrador
+134|Montaje de discos en WSL
+135|disponible
+136|Sistemas compatibles
+137|En primer lugar
+138|Distribuciones basadas en Ubuntu, Debian y Arch. Más familias llegarán después.
+139|Volver a la lista
+140|Archivos ·
+141|Explora y copia datos entre Windows y la distribución.
+142|Subir de carpeta
+143|Subir
+144|Archivos desde Windows…
+145|Copiando…
+146|Copiado
+147|Carpeta desde Windows…
+148|Copiando a Windows…
+149|Copiado a Windows
+150|Descargar
+151|Nueva carpeta
+152|Nombre
+153|Tamaño
+154|Modificado
+155|Carpeta vacía
+156|Haz clic para seleccionar. Doble clic en una carpeta para abrirla.
+157|Creando…
+158|Crear
+159|En la carpeta {0}
+160|GUI ·
+161|Un escritorio Linux completo o aplicaciones sueltas en ventanas de Windows.
+162|Comprobando la distribución…
+163|Escritorio completo
+164|Aplicaciones GUI (WSLg)
+165|Las aplicaciones de Linux se abren en ventanas normales de Windows.
+166|No hay WSLg. Actualiza WSL y luego reinícialo con el botón «Apagar todas».
+167|Actualización de WSL
+168|Actualizar WSL
+169|Buscar en {0} aplicaciones
+170|Iniciando {0}…
+171|{0} iniciada
+172|No hay aplicaciones gráficas
+173|Instala un conjunto básico: editor, gestor de archivos y terminal.
+174|Instalación de aplicaciones
+175|Instalar
+176|{0}… no cierres la ventana
+177|Registro de la última operación
+178|Las imágenes live más recientes de los servidores oficiales. Cada archivo se verifica con la suma SHA-256 de la distribución.
+179|Guardar en:
+180|Cambiar
+181|Detener
+182|Conectando con el servidor…
+183|La suma SHA-256 coincide.
+184|Instalar en WSL
+185|Detalles
+186|Web del proyecto
+187|Ventana
+188|Escritorio en una ventana de TigerVNC (como Win-KeX). Puedes cambiar el tamaño de la ventana y el escritorio se ajusta.
+189|Pantalla completa
+190|Igual que Ventana, pero a pantalla completa. Para salir: tecla F8 y luego el menú.
+191|Integrado
+192|Panel de Linux sobre el escritorio de Windows, aplicaciones en ventanas normales (VcXsrv, como Win-KeX). Funciona con XFCE, LXQt y MATE. La primera vez descarga VcXsrv (unos 40 MB) y añade una regla de firewall solo para la red de WSL.
+193|Escritorio en una sola ventana de WSLg (Xwayland). Sin programas adicionales en Windows. Modo experimental.
+194|Escritorio remoto
+195|Escritorio remoto de Windows (xrdp). Inicio de sesión con la contraseña de Linux. Solo Debian y Ubuntu.
+196|Como la pantalla
+197|Comprobando escritorios…
+198|Iniciando escritorio ({0})…
+199|El escritorio se abre en una ventana de WSLg
+200|Abriendo Escritorio remoto
+201|Abriendo TigerVNC Viewer
+202|Escritorio:
+203|ningún escritorio instalado
+204|Tamaño:
+205|Añadir otro escritorio:
+206|Instalar escritorio:
+207|Instalación de {0}
+208|unos 0,5–2 GB, unos minutos
+209|El modo integrado necesita un panel XFCE, LXQt o MATE. Elige otro escritorio o instala XFCE.
+210|En Arch, xrdp solo está en AUR. Elige Ventana o WSLg.
+211|WSLg no funciona en esta distribución. Actualiza WSL (abajo).
+212|Falta:
+213|Instalación: {0}
+214|Instalar lo que falta
+215|En marcha:
+216| (VNC localhost:{0})
+217|Deteniendo escritorio…
+218|Escritorio detenido
+219|Abrir ventana
+220|Iniciar escritorio
+221|Ver, crear y formatear particiones.
+222|El gestor de particiones llegará en una próxima etapa
+223|Por ahora, la instalación en disco prepara sola las particiones EFI y ext4 en el disco elegido.
+224|Imagen ISO
+225|Archivo ISO con la versión live de una distribución Linux.
+226|Ningún archivo seleccionado
+227|Elegir ISO
+228|No reconocido
+229|reconocido por el nombre del archivo, la detección exacta por el contenido de la ISO llegará pronto
+230|Nombre de usuario
+231|Minúsculas, dígitos, «-» y «_».
+232|Nombre del equipo (hostname)
+233|Contraseña
+234|Repetir contraseña
+235|Ayudante y lectura de la ISO
+236|Extracción del sistema de la ISO
+237|Importación a WSL
+238|Cuenta, systemd y nombre del equipo
+239|Limpieza y primer inicio
+240|Elige una ISO y espera a que se lea.
+241|Nombre de la distribución: letras, dígitos, «.», «-», «_».
+242|Elige una carpeta de instalación.
+243|Escribe un nombre de usuario.
+244|Escribe un nombre de equipo.
+245|Escribe una contraseña.
+246|Las contraseñas no coinciden.
+247|La contraseña no puede contener dos puntos.
+248|{0} instalada
+249|Leyendo la ISO…
+250|aprox.
+251|tras extraer
+252|Convierte una imagen ISO (versión live) en una distribución WSL con una cuenta de usuario lista.
+253|WSL no está instalado o es demasiado antiguo. Ejecuta «wsl --install» o «wsl --update» en una terminal.
+254|Ocultar detalles
+255|Mostrar detalles de la lectura
+256|Distribución
+257|Nombre en WSL y carpeta del disco virtual (ext4.vhdx).
+258|Nombre de la distribución en WSL
+259|Carpeta principal
+260|El disco irá a {0}
+261|P. ej. C:\WSL. Dentro se creará una carpeta con el nombre de la distribución.
+262|Elegir carpeta
+263|Cuenta y ajustes
+264|La contraseña se necesita para sudo. La aplicación no la guarda.
+265|Activar systemd
+266|Los servicios funcionan como en un Linux normal.
+267|El comando «wsl» iniciará esta distribución.
+268|No cierres la aplicación hasta que termine la instalación.
+269|{0} de {1}
+270|Abrir terminal
+271|Corregir e intentar de nuevo
+272|Instalando…
+273|Ventana desplegable
+274|Ir a la vista
+275|Datos en la barra
+276|Barra de plugins
+277|Iconos de plugins encima o debajo del contenido. Para cada uno, elige qué hace un clic.
+278|Mostrar barra
+279|Posición
+280|Arriba
+281|Abajo
+282|No hay plugins activados. Actívalos en la página Plugins.
+283| · con elección de distribución (datos en la barra: predeterminada)
+284|General
+285|Idioma de la interfaz
+286|Automático (idioma del sistema)
+287|Versión de la aplicación
+288|Archivo de registro
+289|Sistema
+290|Administrador
+291|Sistema (apt)
+292|Sistema (pacman)
+293|Iniciando…
+294|Aquí aparecerá el resultado.
+295|Actualizado
+296|Paquete eliminado
+297|Algunas actualizaciones han fallado, mira el registro
+298|La eliminación ha fallado, mira el registro
+299|Buscar paquete
+300|Descarga de internet la lista actual de versiones
+301|Buscar actualizaciones
+302|No se encontró ningún gestor de paquetes.
+303|· solo instalados manualmente
+304| · buscando actualizaciones…
+305|por actualizar
+306|Actualizar todo
+307|No hay paquetes
+308|Nueva versión {0}
+309|Dónde
+310|Eliminar
+311|Actualizando…
+312|Eliminando…
+313|Dónde: {0}
+314|Comprobando…
+315|Es un paquete del sistema. Eliminarlo puede romper programas que lo usan.
+316|El paquete se desinstalará de la distribución.
+317|Todos los comandos ejecutados
+318|Algunos comandos terminaron con error
+319|Cargar .txt
+320|Archivo guardado
+321|Guardar .txt
+322|Detener al fallar
+323|# Un comando por línea. Las líneas con # se omiten.\nsudo apt-get install -y htop\nnpm install -g typescript\npipx install httpie
+324|Los comandos que empiezan con «sudo» se ejecutan como root (sin pedir contraseña). El resto, como tu usuario. Añade «-y» a apt, porque no se puede escribir nada durante la ejecución.
+325|Ejecutando…
+326|Ejecutar comandos: {0}
+327|Aquí verás el progreso de cada comando.
+328|Paquetes ·
+329|Programas instalados e instalación desde una lista de comandos.
+330|Instalados
+331|Comandos
+332|acceso a la red
+333|Ajustes: {0}
+334|Los cambios se aplican desde la próxima ejecución de una acción.
+335|Rellena los valores predeterminados del plugin
+336|Restaurar predeterminados
+337|Ajustes guardados
+338|Guardar
+339|Este plugin no tiene ajustes.
+340|¿Instalar «{0}»?
+341|Archivos: {0}
+342|Instalando plugin…
+343|El plugin podrá ejecutar:
+344|Instala solo plugins de fuentes de confianza. Este plugin tiene permisos amplios.
+345|Ya existe un plugin con este id. La instalación lo reemplazará, los ajustes se conservan.
+346|· por distribución:
+347|Restaurar configuración predeterminada
+348|Ajustes predeterminados restaurados
+349|Exportar a .zip…
+350|Archivo .zip guardado
+351|Desinstalar
+352|Desinstalando…
+353|{0} desinstalado
+354|Extensiones para WSL. Activados: {0} de {1}.
+355|Importar .zip
+356|Buscar plugin…
+357|No hay plugins. Importa un archivo .zip.
+358|Compartiendo {0}…
+359|{0} ya funciona en Windows
+360|Desactivando {0}…
+361|{0} quitado de Windows
+362|Escribe solo el nombre del comando, p. ej. «mytool».
+363|Las herramientas instaladas en WSL (claude, codex, gemini…) funcionan en Windows como comandos normales: en cmd, PowerShell, VS Code y otros programas.
+364|Buscar de nuevo
+365|La carpeta del puente está en el PATH
+366|La carpeta del puente aún no está en el PATH
+367|Sin ella, Windows no encontrará los comandos. Después, reinicia los programas abiertos.
+368|Añadiendo al PATH…
+369|Añadido. Reinicia las terminales y editores.
+370|Añadir al PATH
+371|Otro comando, p. ej. mytool
+372|Añadir
+373|Buscando herramientas en
+374|No se encontraron herramientas conocidas en
+375|. Añade un nombre de comando arriba.
+376|en Windows
+377|compartido desde
+378|también está en Windows
+379|El comando se ejecuta en WSL en la carpeta actual de Windows (p. ej. C:\proyecto pasa a ser /mnt/c/proyecto). Si el mismo comando existe también en Windows, gana el que aparece antes en el PATH.
+380|Eliminar tema
+381|Tema «{0}» añadido y activado.
+382|No se pudo descargar el tema: {0}
+383|Importar de tweakcn
+384|Crea un tema en tweakcn.com y añádelo con un enlace o pegando su código CSS.
+385|Abrir tweakcn
+386|Enlace
+387|Código CSS
+388|Descargando…
+389|Nombre del tema (opcional)
+390|Apariencia de la aplicación. Los temas son compatibles con tweakcn.com.
+391|Claro
+392|Oscuro
+393|Del sistema
+394|No es una imagen ISO9660.
+395|El archivo {0} de la ISO no es contiguo.
+396|No encontré la capa del sistema en la carpeta casper.
+397|Esta imagen de Arch usa EROFS en lugar de squashfs. Este formato aún no es compatible.
+398|Esta ISO no contiene un sistema listo (p. ej. Debian netinst o DVD). Usa una imagen live.
+399|No reconozco la estructura de esta ISO. Imágenes live compatibles: Ubuntu y derivadas, Debian live, Arch, Manjaro.
+400|Manifiesto no válido: {0}
+401|{0}: runtime debe ser wsl, wsl-root o powershell
+402|{0}: file debe ser una ruta dentro del plugin
+403|id: minúsculas, dígitos, «.», «-», «_» (2–64 caracteres)
+404|permissions debe ser un array
+405|views debe ser un array
+406|ajuste «{0}»: la clave solo admite letras, dígitos y _
+407|ajuste «{0}»: tipo incorrecto
+408|vista «{0}»: se requieren id, title y scope
+409|falta el permiso «{0}» en permissions
+410|Plugin no encontrado.
+411|Demasiados archivos en el archivo comprimido.
+412|El archivo comprimido es demasiado grande al extraerlo (más de 50 MB).
+413|El archivo comprimido no tiene manifest.json.
+414|Ruta peligrosa en el archivo comprimido: {0}
+415|La importación ha caducado. Elige el archivo de nuevo.
+416|Un plugin integrado no se puede eliminar, pero puedes desactivarlo.
+417|Archivo de script fuera de la carpeta del plugin.
+418|Esta acción necesita una distribución seleccionada.
+419|Vista del plugin no encontrada.
+420|El script terminó con código {0}
+421|El plugin está desactivado.
+422|Acción no encontrada.
+423|La acción terminó con código {0}
+424|OMNITUX: error
+425|{0}\n\nDetalles en el archivo:\n{1}
+426|Acceso denegado.
+427|Elige una imagen ISO
+428|Elige un archivo de distribución
+429|Archivo WSL
+430|La dirección debe empezar por https://
+431|El servidor devolvió el código {0}
+432|La respuesta es demasiado grande.
+433|Exportar {0}
+434|Archivo TAR
+435|Copiar a {0}:{1}
+436|Guardar en carpeta
+437|Cargar comandos
+438|Archivo de texto
+439|Guardar comandos
+440|Importar plugin
+441|Plugin de OMNITUX
+442|Exportar plugin
+443|Nombre de distribución no válido.
+444|No se pudo comprobar la distribución.
+445|El comando terminó con código {0}
+446|Nombre de usuario no válido.
+447|No se pudo iniciar el servidor xrdp.
+448|Comando vacío.
+449|Nombre no válido.
+450|No se pudo cambiar el PATH.
+451|Nombre de paquete no válido.
+452|Origen de paquetes desconocido.
+453|No se pudo leer la lista de paquetes.
+454|No se pudieron buscar actualizaciones.
+455|No hay paquetes por actualizar.
+456|Este origen no se puede actualizar.
+457|No se pudieron leer los detalles.
+458|Sin datos.
+459|!!! Error (código {0})\n
+460|Errores en los comandos: {0}
+461|Ruta de caché de npx no válida.
+462|No encontré la imagen en el servidor. Inténtalo más tarde.
+463|No encontré ninguna versión en el servidor.
+464|El servidor de Pop!_OS devolvió datos inesperados.
+465|Distribución desconocida.
+466|Nombre de archivo del servidor no válido.
+467|Elige una carpeta existente.
+468|Comprobando la última versión en el servidor oficial…\n
+469|Archivo: {0}\nOrigen: {1}\nSuma SHA-256 (de {2}): {3}\n
+470|El archivo ya existe, comprobando la suma…\n
+471|La suma coincide, no hace falta descargar.\n
+472|La suma no coincide, descargando de nuevo.\n
+473|El servidor devolvió el código {0}.
+474|La suma SHA-256 no coincide (archivo dañado o manipulado). Se esperaba {0}, se obtuvo {1}.
+475|Listo, la suma SHA-256 coincide.\n{0}\n
+476|Descarga cancelada.
+477|La descarga ha fallado ({0}): {1}
+478|El ayudante está listo.\n
+479|Descargando la lista de versiones de Alpine…\n
+480|No encontré Alpine minirootfs en latest-releases.yaml.
+481|Descargando {0}…\n
+482|La suma SHA-256 del Alpine descargado no coincide. Inténtalo de nuevo.
+483|Importando el ayudante en WSL…\n
+484|La importación del ayudante en WSL ha fallado.
+485|Instalando herramientas en el ayudante (tar, coreutils, util-linux)…\n
+486|No se pudieron instalar herramientas en el ayudante (WSL necesita internet).
+487|El ayudante no funciona correctamente.
+488|No se pudo eliminar el ayudante.
+489|No existe ese archivo ISO.
+490|Leyendo la estructura de la ISO…\n
+491|La compresión {0} no es compatible con el kernel de WSL. Compatibles: xz, gzip, lzo, lz4.
+492|Leyendo el sistema de la ISO…\n
+493|No se pudo leer la ISO.
+494|Encontrado: {0}, unos {1} GB tras extraer\n
+495|Nombre de la distribución: solo letras, dígitos, punto, «-» y «_».
+496|Este nombre está reservado.
+497|Nombre del equipo: letras, dígitos y «-», hasta 63 caracteres.
+498|Escribe una contraseña (sin dos puntos ni saltos de línea).
+499|La distribución «{0}» ya existe.
+500|Esta carpeta ya tiene un disco ext4.vhdx de otra distribución. Elige otra carpeta.
+501|Tamaño del sistema: {0} GB, espacio libre: {1} GB\n
+502|No hay espacio suficiente. Se necesitan unos {0} GB (archivo temporal y disco WSL).
+503|La extracción ha fallado (detalles en el registro).
+504|wsl --import ha fallado.
+505|La configuración de la nueva distribución ha fallado.
+506|«{0}» establecida como predeterminada.\n
+507|La nueva distribución no está en la lista de WSL.
+508|Primer inicio (comprobación)…\n
+509|Atención: el primer inicio devolvió un error. Prueba a abrir la terminal de la distribución.\n
+510|\nListo. La distribución «{0}» está instalada.\n
+511|La lista de discos solo está disponible en Windows.
+512|No se pudo leer la lista de discos.
+513|Respuesta no válida de PowerShell.
+514|Código de salida {0}
+515|WSL solo está disponible en Windows.
+516|No se pudo leer la lista de distribuciones WSL.
+517|No se pudo leer la información.
+518|No se pudo detener la distribución.
+519|No se pudo apagar WSL.
+520|No se pudo establecer la distribución predeterminada.
+521|No se pudo eliminar la distribución.
+522|Escritorio desconocido.
+523|En Arch, xrdp solo está en AUR. Usa el modo Ventana o WSLg.
+524|Nada que instalar.
+525|No se pudo descargar {0} ({1}).
+526|El servidor devolvió una página en lugar del archivo {0}. Inténtalo de nuevo en un momento.
+527|La suma SHA-256 de {0} descargado no coincide.
+528|La instalación de VcXsrv ha fallado.
+529|No se pudo guardar ~/.xsession.
+530|El escritorio ya está en marcha. Detenlo primero.
+531|El modo integrado funciona con un panel XFCE, LXQt o MATE.
+532|El escritorio ya está en marcha en otro modo. Detenlo primero.
+533|El servidor X no respondió en 30 s.\n
+534|La sesión terminó con código {0}
+535|El Linux más popular, versión LTS con GNOME.
+536|Ubuntu con el escritorio KDE Plasma.
+537|Ubuntu con el ligero escritorio XFCE.
+538|Amigable para quien viene de Windows, basado en Ubuntu.
+539|Estable y probado, versión live.
+540|Herramientas para pruebas de seguridad, versión live.
+541|De System76, con el escritorio COSMIC.
+542|Minimalista, siempre los paquetes más nuevos.
+543|Más reciente
+544|resto del disco
+545|detenida
+546|disco {0}
+547|{0}-copia
+548|p. ej. Ubuntu-test
+549| · compilación {0}
+550|sí
+551|ejecuta como administrador
+552|versión {0}
+553|falta o es antiguo
+554|requiere WSL de Microsoft Store
+555|{0}: listo
+556|sin elegir
+557|servidor VNC (TigerVNC)
+558|servidor xrdp
+559|dbus-x11 y xset
+560|p. ej. juan
+561|familia Arch
+562|familia Debian/Ubuntu
+563|otra familia
+564|p. ej. Debian-KDE
+565|no
+566|ninguno
+567|comandos en WSL
+568|comandos como root en WSL
+569|comandos de PowerShell en Windows
+570|integrado
+571|desde un archivo .zip
+572|Pastel
+573|Debian/Ubuntu
+574|Leyendo la ISO y comprobando el equipo
+575|Preparando el disco (EFI + ext4)
+576|Copiando el sistema desde la ISO
+577|Entrada en el menú de arranque
+578|Por ahora, en disco solo instalo sistemas de las familias Debian/Ubuntu y Arch.
+579|Elige el disco de destino.
+580|Idioma en formato, p. ej., es_ES.UTF-8.
+581|Zona horaria en formato, p. ej., Europe/Madrid.
+582|Distribución de teclado, p. ej., es.
+583|Escribe el número de disco para confirmar.
+584|{0} instalado en el disco {1}
+585|familia {0}
+586|Por ahora este sistema solo se puede instalar en WSL.
+587|La contraseña sirve para iniciar sesión y para sudo. La aplicación no la guarda.
+588|Confirma el borrado del disco {0}
+589|Se borrará todo lo que hay en el disco «{0}» ({1}). Windows y su disco no se tocan, y Windows sigue siendo el sistema predeterminado al arrancar.
+590|Escribe el número de disco ({0})
+591|No cierres la aplicación ni desconectes el disco hasta que termine la instalación.
+592|Listo. Reinicia el equipo y elige «{0}» en el menú de arranque (normalmente F12, F11, F8 o Esc al encender). Si no eliges nada, arranca Windows.
+593|Todas
+594|EFI
+595|Reservada (MSR)
+596|Datos
+597|Recuperación
+598|Linux
+599|Swap
+600|Otra
+601|Espacio libre
+602|Windows
+603|Arranque
+604|{0} % usado
+605|Crear partición
+606|Acciones
+607|Formatear…
+608|Cambiar tamaño…
+609|Eliminar partición…
+610|sin tabla de particiones
+611|Disco de Windows
+612|sin conexión
+613|Preparar disco (GPT)
+614|Borrar disco
+615|El disco está vacío.
+616|Discos y particiones. El disco de Windows solo se puede ver; los demás se pueden cambiar.
+617|Leyendo discos…
+618|Preparar disco {0}
+619|Borrar disco {0}
+620|Se eliminarán todas las particiones y datos del disco «{0}». Se creará una tabla GPT vacía.
+621|Escribe el número de disco ({0}) para confirmar
+622|Nueva partición en el disco {0}
+623|Espacio libre: {0}
+624|Tamaño (GB)
+625|Como máximo {0} GB
+626|Sistema de archivos
+627|Etiqueta
+628|Hasta 32 caracteres: letras, cifras, espacio, «.», «-», «_».
+629|p. ej., Datos
+630|Formatear partición {0}
+631|Se borrarán todos los datos de esta partición.
+632|Formatear
+633|Cambiar tamaño de la partición {0}
+634|Los datos se conservan. Aun así, haz una copia de los archivos importantes.
+635|Cambiar tamaño
+636|Comprobando tamaños posibles…
+637|Nuevo tamaño (GB)
+638|De {0} a {1} GB
+639|Eliminar partición {0}
+640|Se eliminarán la partición y todos sus datos. No se puede deshacer.
+641|En curso…
+642|Listo.
+643|No reconozco la estructura de esta ISO. Se admiten imágenes live de Ubuntu, Debian, MX Linux, Arch, Manjaro, Fedora, openSUSE, Void y Gentoo, y sus derivadas.
+644|{0} no es una imagen squashfs ni erofs.
+645|Parámetro no válido: {0}
+646|Etiqueta: letras, cifras, espacio, punto, «-» y «_», hasta 32 caracteres.
+647|El comando de PowerShell ha fallado.
+648|Los sistemas de archivos de Linux solo se pueden formatear en discos GPT.
+649|Conectando el disco a WSL…\n
+650|wsl --mount ha fallado. Cierra los programas que usan este disco.
+651|El formateo ha fallado (detalles en el registro).
+652|Instalando herramientas de disco en el asistente (e2fsprogs, dosfstools, btrfs-progs, xfsprogs)…\n
+653|Listo.\n
+654|Borrando el disco {0} y creando una tabla GPT vacía…\n
+655|Sistema de archivos desconocido.
+656|Creando una partición en el disco {0}…\n
+657|No se pudo leer la nueva partición.
+658|Partición #{0} creada.\n
+659|Eliminando la partición #{0} del disco {1}…\n
+660|Formateando la partición #{0} del disco {1}…\n
+661|Cambiando el tamaño de la partición #{0}…\n
+662|No se pudieron leer los tamaños posibles.
+663|Confirma el número de disco.
+664|Por ahora, en disco solo instalo las familias Debian/Ubuntu y Arch. Este sistema ({0}) se puede instalar en WSL.
+665|No se encontró ningún kernel de Linux en esta ISO.
+666|Paquetes de arranque en la ISO: {0}\n
+667|Kernel: {0}\n
+668|Este equipo no arranca en modo UEFI. La instalación en disco requiere UEFI.
+669|Secure Boot está activado y este sistema no tiene un cargador de arranque firmado. Desactiva Secure Boot en la BIOS o elige Ubuntu o Debian.
+670|Secure Boot está activado. Usaré el cargador firmado (shim) si la imagen lo incluye.\n
+671|Borrando el disco {0}…\n
+672|No se pudieron crear las particiones.
+673|Particiones: EFI #{0}, sistema #{1}\n
+674|La instalación del sistema en el disco ha fallado (detalles en el registro).
+675|No sé qué archivo EFI arrancar.
+676|No se pudo añadir la entrada al menú de arranque.
+677|Se añadió la entrada Boot{0} «{1}» al final del orden de arranque. Windows sigue siendo el predeterminado.\n
+678|\nListo. Reinicia el equipo y elige «{0}» en el menú de arranque (normalmente F12, F11 o F8).\n
+679|No se encontró el archivo de sumas de verificación en el servidor.
+680|No se pudieron leer las particiones.
+681|Wayland (ventana WSLg)
+682|Un escritorio Wayland se abre como una sola ventana WSLg (compositor anidado). Los demás modos solo funcionan con escritorios X11. Experimental.
+683|{0} está instalado y seleccionado. Elige cómo mostrarlo y pulsa «Iniciar escritorio».
+684|{0} es un escritorio Wayland. Solo funciona en modo WSLg.
+685|Conjuntos de paquetes
+686|Herramientas básicas
+687|Terminal y shell
+688|Programación
+689|Herramientas de IA
+690|Contenedores
+691|Bases de datos
+692|Red
+693|Multimedia
+694|Aplicaciones con ventanas
+695|Míos
+696|Sistema de control de versiones
+697|Descargar archivos de la red
+698|Archivos comprimidos
+699|Compiladores C/C++ y make
+700|Visor de procesos
+701|Procesos y recursos
+702|JSON en la terminal
+703|Árbol de carpetas
+704|Copiar y sincronizar archivos
+705|Qué ocupa el disco
+706|Páginas de manual
+707|Shell
+708|Shell con sugerencias
+709|Varias terminales en una ventana
+710|Editor de texto
+711|Editor de texto sencillo
+712|Búsqueda rápida
+713|Buscar texto en archivos
+714|Buscar archivos
+715|Visor de archivos con colores
+716|Un ls mejor
+717|Saltar rápido entre carpetas
+718|Prompt bonito
+719|Información del sistema
+720|Git en la terminal
+721|Programas Python en entornos aislados
+722|Gestor de paquetes Python rápido
+723|Entorno JavaScript rápido
+724|Entorno JavaScript y TypeScript
+725|Lenguaje Go
+726|Rust con el instalador oficial
+727|Java para programar
+728|Lenguaje PHP
+729|Lenguaje Ruby
+730|Compilar proyectos C/C++
+731|Compilador LLVM
+732|Asistente de código en la terminal
+733|Modelos de lenguaje locales
+734|Motor de contenedores y Compose
+735|Contenedores sin demonio
+736|Otras distribuciones en contenedores
+737|Servidor de base de datos
+738|Servidor de base de datos (MySQL)
+739|Almacén clave-valor en memoria
+740|Base de datos en un archivo
+741|Cliente y servidor SSH
+742|Escáner de red
+743|Herramientas DNS
+744|Rastrear la ruta de paquetes
+745|Prueba de velocidad de red
+746|Ver el tráfico de red
+747|Herramientas VPN
+748|Información de dominios
+749|Convertir audio y vídeo
+750|Procesar imágenes en la terminal
+751|Descargar vídeos
+752|Reproductor de vídeo
+753|Reproductor multimedia
+754|Editor de imágenes
+755|Gráficos vectoriales
+756|Pintura digital
+757|Suite ofimática
+758|Editor de vídeo
+759|Editor de audio
+760|Grabación de pantalla
+761|Comparar archivos
+762|Cliente FTP
+763|Editor de código (VS Code abierto)
+764|Instalar un conjunto de paquetes…
+765|Buscar paquetes o aplicaciones
+766|Añadir propio
+767|Quitar selección
+768|Quitar de la lista
+769|Añade un comando o un enlace a un archivo. Quedará en la lista.
+770|Elemento propio
+771|Escribe un comando o pega un enlace a un archivo. Irá al grupo «Míos».
+772|Añadir a la lista
+773|p. ej. Mi programa
+774|Comando o enlace
+775|Enlace: .deb y .pkg.tar.zst los instala el gestor de paquetes, .sh se ejecuta, .AppImage va a ~/Applications y el resto a ~/Downloads.
+776|Un comando bash. Si contiene «sudo», todo se ejecuta como root.
+777|Nombre del programa a comprobar (opcional)
+778|Si este programa ya existe, el elemento se marca como instalado.
+779|Todavía no hay distribuciones WSL.
+780|por instalar
+781|al día
+782|hay actualización
+783|instalado
+784|no disponible
+785|Algunos elementos ya están. Decide en cada uno si actualizarlo o usa los botones.
+786|Omitir actualizaciones
+787|Gestor de paquetes no compatible
+788|reinstalar
+789|actualizar
+790|Cancelado
+791|Terminado con errores: {0} de {1}
+792|Velocidad de descarga
+793|Completado {0} de {1}
+794|actualización
+795|Mostrar detalles
+796|Distribuciones
+797|Comprobación
+798|Marca programas, elige distribuciones e instala todo a la vez.
+799|Comprobando qué está instalado y actualizando listas de paquetes…
+800|Seleccionados: {0}
+801|Siguiente
+802|Atrás
+803|Comprobar
+804|Por instalar: {0}, actualizaciones: {1}
+805|Todo está ya instalado.
+806|Instalar ({0})
+807|Nueva instalación
+808|Paquetes tras la instalación
+809|Los programas marcados se instalan justo después de crear la distribución.
+810|Cambiar selección ({0})
+811|Elegir paquetes
+812|Listo ({0})
+813|Instalando paquetes
+814|Nombre de paquete no válido: {0}
+815|Enlace no válido: {0}
+816|El paquete {0} no está en los repositorios
+817|No se pudieron comprobar los paquetes.
+818|También se instalará Node.js
+819|Este archivo no es para esta distribución
+820|No disponible en esta familia
+821|Dependencias
+822|Configuración
+823|Ya hay una instalación en curso.
+824|{0}: preparando
+825|{0}: actualizando listas de paquetes
+826|Actualización
+827|No hay forma de instalarlo en esta distribución.
+828|Instalando Node.js
+829|El paquete no está en los repositorios.
+830|Falta Node.js (npm).
+831|Este paso no se puede detener
+832|¿Detener «{0}»?
+833|Detenerlo a mitad puede dejar el disco o el sistema a medio cambiar. Habrá que limpiarlo a mano.
+834|Seguir
+835|Terminado
+836|Error
+837|Ocultar registro
+838|Mostrar registro
+839|Cancelado.
+840|Cambiar o añadir escritorio
+841|Iniciar en segundo plano
+842|Escritorio: {0}
+843|Escritorio
+844|en disco
+845|versión
+846|escritorio · {0}
+847|escritorio
+848|usuario
+849|sistema
+850|carpeta
+851|Inicio
+852|elegir
+853|Cambiar o añadir escritorio…
+854|Explorador de Windows
+855|Software
+856|Paquetes y actualizaciones
+857|Exportar a .tar
+858|Predeterminada
+859|establecer
+860|Eliminar borra el disco virtual y todos los archivos de esta distribución.
+861|Eliminar {0}…
+862|{0} instaladas · {1} en marcha · total {2}
+863|En marcha
+864|Detenidas
+865|Sistema WSL
+866|Apagar todas las distribuciones
+867|Detiene WSL junto con su máquina virtual. Libera memoria.
+868|Apagar
+869|Actualizar WSL
+870|Descarga el WSL más reciente de Microsoft.
+871|Actualizar
+872|Tareas en curso
+873|Registro: {0}
+874|Discos
+875|En curso. Esta operación no se puede detener a mitad.
+876|Activados
+877|Desactivados
+878|Herramientas
+879|Deteniendo…
+880|Paso {0} de {1}
+881|Borrando disco {0}
+882|Eliminando partición {0}
+883|Formateando partición {0}
+884|Redimensionando partición {0}
+885|Instalación en disco {0}
+886|Cancelado. El disco puede tener una instalación a medias: bórralo en Particiones o vuelve a instalar.
+887|Instalando escritorio XFCE
+888|Actualizando paquetes ({0})
+889|!!! Cancelado\n
+890|Comandos ({0})
+891|Eliminando {0}
+892|Descargando {0}
+893|Conjunto de paquetes ({0})
+894|Errores: {0}
+895|Eliminando la distribución incompleta {0}…\n
+896|{0} escritos
+897|La distribución no arrancó en 20 segundos.
+898|Cambiando {0} a WSL {1}
+899|Exportar {0}
+900|importando archivo {0}
+901|Importar {0}
+902|Clonando {0} → {1}
+903|Paso 1 de 2 · Exportar
+904|Paso 2 de 2 · Importar
+905|Instalando escritorio {0}
+906|Instalando componentes del escritorio

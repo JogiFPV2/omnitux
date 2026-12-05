@@ -1,0 +1,41 @@
+# Buduje OMNITUX na Windows i publikuje wydanie na GitHubie.
+# Uruchamia się po wypchnięciu taga v* (np. v1.0.0-beta) albo ręcznie z zakładki Actions.
+name: Wydanie
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag wydania (np. v1.0.0-beta)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx electron-vite build
+      - name: Budowa exe (instalator NSIS i wersja przenośna)
+        run: npx electron-builder --win --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Publikacja wydania
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          # Zwykłe wydanie (nie "pre-release"), żeby link releases/latest zawsze na nie wskazywał.
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "OMNITUX $TAG" --notes-file .github/RELEASE_NOTES.md --target "$GITHUB_SHA"
+          gh release upload "$TAG" dist/OMNITUX-Setup.exe dist/OMNITUX-portable.exe --clobber

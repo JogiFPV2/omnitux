@@ -1,0 +1,44 @@
+{
+  "name": "omnitux",
+  "productName": "OMNITUX",
+  "version": "1.0.0-beta",
+  "description": "Instalator Linuxa z pliku ISO dla Windows: na osobny dysk lub do WSL",
+  "main": "./out/main/index.js",
+  "author": "Pawel",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "dist": "node scripts/dist.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/adm-zip": "^0.6.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.86.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
+  },
+  "homepage": "https://jogifpv2.github.io/omnitux/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JogiFPV2/omnitux.git"
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "id": "vhdx",
+  "name": "Kompaktowanie dysków",
+  "version": "1.0.0",
+  "description": "Pliki ext4.vhdx rosną i same nie maleją. Ten plugin odzyskuje wolne miejsce na dysku Windows.",
+  "author": "OMNITUX",
+  "icon": "hard-drive",
+  "permissions": [
+    "windows",
+    "wsl-root"
+  ],
+  "settings": [
+    {
+      "key": "method",
+      "label": "Metoda",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Automatycznie (Optimize-VHD, a gdy go brak: diskpart)"
+        },
+        {
+          "value": "optimize",
+          "label": "Optimize-VHD (wymaga Hyper-V)"
+        },
+        {
+          "value": "diskpart",
+          "label": "diskpart (działa też w Windows Home)"
+        }
+      ]
+    },
+    {
+      "key": "fstrim",
+      "label": "Najpierw fstrim w Linuksie",
+      "type": "boolean",
+      "default": true,
+      "hint": "Zaznacza wolne miejsce, dzięki czemu kompaktowanie odzyskuje więcej."
+    }
+  ],
+  "views": [
+    {
+      "id": "vhdx",
+      "title": "Kompaktowanie dysków",
+      "description": "Kompaktowanie zatrzymuje WSL na czas operacji.",
+      "scope": "global",
+      "list": {
+        "runtime": "powershell",
+        "file": "vhdx.ps1",
+        "empty": "Brak dystrybucji WSL 2.",
+        "columns": [
+          {
+            "key": "distro",
+            "label": "Dystrybucja",
+            "style": "mono"
+          },
+          {
+            "key": "size",
+            "label": "Rozmiar pliku"
+          },
+          {
+            "key": "sparse",
+            "label": "Sparse",
+            "style": "badge"
+          },
+          {
+            "key": "path",
+            "label": "Plik",
+            "style": "mono"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "compact-all",
+          "label": "Kompaktuj wszystkie",
+          "icon": "archive",
+          "danger": true,
+          "runtime": "powershell",
+          "file": "vhdx.ps1",
+          "confirm": "Zatrzymać WSL i skompaktować dyski wszystkich dystrybucji? To może potrwać kilka minut."
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "compact",
+          "label": "Kompaktuj",
+          "icon": "archive",
+          "runtime": "powershell",
+          "file": "vhdx.ps1",
+          "confirm": "Zatrzymać WSL i skompaktować dysk {distro} ({size})?"
+        },
+        {
+          "id": "sparse",
+          "label": "Włącz tryb sparse",
+          "icon": "zap",
+          "runtime": "powershell",
+          "file": "vhdx.ps1",
+          "confirm": "Zatrzymać WSL i włączyć sparse dla {distro}? Plik będzie oddawał wolne miejsce sam."
+        },
+        {
+          "id": "reveal",
+          "label": "Pokaż w Eksploratorze",
+          "icon": "hard-drive",
+          "runtime": "powershell",
+          "file": "vhdx.ps1"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Dystrybucja": "Distro",
+      "Plik": "File",
+      "Kompaktowanie dysków": "Disk compaction",
+      "Pliki ext4.vhdx rosną i same nie maleją. Ten plugin odzyskuje wolne miejsce na dysku Windows.": "ext4.vhdx files grow and never shrink by themselves. This plugin reclaims free space on the Windows disk.",
+      "Metoda": "Method",
+      "Automatycznie (Optimize-VHD, a gdy go brak: diskpart)": "Automatic (Optimize-VHD, or diskpart if missing)",
+      "Optimize-VHD (wymaga Hyper-V)": "Optimize-VHD (needs Hyper-V)",
+      "diskpart (działa też w Windows Home)": "diskpart (also works on Windows Home)",
+      "Najpierw fstrim w Linuksie": "fstrim in Linux first",
+      "Zaznacza wolne miejsce, dzięki czemu kompaktowanie odzyskuje więcej.": "Marks free space so compaction reclaims more.",
+      "Kompaktowanie zatrzymuje WSL na czas operacji.": "Compaction stops WSL during the operation.",
+      "Rozmiar pliku": "File size",
+      "Brak dystrybucji WSL 2.": "No WSL 2 distros.",
+      "Kompaktuj wszystkie": "Compact all",
+      "Zatrzymać WSL i skompaktować dyski wszystkich dystrybucji? To może potrwać kilka minut.": "Stop WSL and compact the disks of all distros? This may take a few minutes.",
+      "Kompaktuj": "Compact",
+      "Zatrzymać WSL i skompaktować dysk {distro} ({size})?": "Stop WSL and compact the disk of {distro} ({size})?",
+      "Włącz tryb sparse": "Enable sparse mode",
+      "Zatrzymać WSL i włączyć sparse dla {distro}? Plik będzie oddawał wolne miejsce sam.": "Stop WSL and enable sparse for {distro}? The file will release free space by itself.",
+      "Pokaż w Eksploratorze": "Show in Explorer"
+    }
+  }
+}

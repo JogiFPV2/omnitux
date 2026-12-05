@@ -1,0 +1,207 @@
+{
+  "id": "dotfiles",
+  "name": "Dotfiles z git",
+  "version": "1.0.0",
+  "description": "Twoje pliki konfiguracyjne (.bashrc, .gitconfig, .config/…) z repozytorium git: pobieranie, linkowanie i wysyłanie zmian.",
+  "author": "OMNITUX",
+  "icon": "folder-git",
+  "permissions": [
+    "wsl",
+    "network"
+  ],
+  "settings": [
+    {
+      "key": "repo",
+      "label": "Adres repozytorium",
+      "type": "text",
+      "default": "",
+      "hint": "Np. git@github.com:jan/dotfiles.git (prywatne repo wymaga klucza SSH)."
+    },
+    {
+      "key": "branch",
+      "label": "Gałąź",
+      "type": "text",
+      "default": "main"
+    },
+    {
+      "key": "dir",
+      "label": "Folder repozytorium w Linuksie",
+      "type": "text",
+      "default": "~/.dotfiles"
+    },
+    {
+      "key": "method",
+      "label": "Sposób instalacji",
+      "type": "select",
+      "default": "symlink",
+      "options": [
+        {
+          "value": "symlink",
+          "label": "Linki do plików (każdy plik osobno)"
+        },
+        {
+          "value": "stow",
+          "label": "GNU stow (folder = pakiet)"
+        },
+        {
+          "value": "script",
+          "label": "Skrypt z repo (install.sh / bootstrap.sh)"
+        }
+      ]
+    },
+    {
+      "key": "ignore",
+      "label": "Pomijaj w korzeniu repo",
+      "type": "text",
+      "default": "",
+      "hint": "Dodatkowe nazwy po przecinku. Zawsze pomijane: .git, README, LICENSE, install.sh."
+    },
+    {
+      "key": "gitName",
+      "label": "Autor commitów: imię",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "gitEmail",
+      "label": "Autor commitów: e-mail",
+      "type": "text",
+      "default": ""
+    }
+  ],
+  "views": [
+    {
+      "id": "dotfiles",
+      "title": "Dotfiles",
+      "description": "Stare pliki przed podmianą trafiają do ~/.dotfiles-backup.",
+      "scope": "distro",
+      "list": {
+        "runtime": "wsl",
+        "file": "dotfiles.sh",
+        "empty": "Brak repozytorium. Wpisz adres w ustawieniach i kliknij „Pobierz”.",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Plik",
+            "style": "mono"
+          },
+          {
+            "key": "state",
+            "label": "W katalogu domowym",
+            "style": "badge"
+          },
+          {
+            "key": "git",
+            "label": "Zmiany"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "clone",
+          "label": "Pobierz / aktualizuj",
+          "icon": "download",
+          "runtime": "wsl",
+          "file": "dotfiles.sh"
+        },
+        {
+          "id": "apply",
+          "label": "Zastosuj wszystkie",
+          "icon": "play",
+          "runtime": "wsl",
+          "file": "dotfiles.sh",
+          "confirm": "Podlinkować pliki z repozytorium do katalogu domowego? Istniejące pliki zostaną przeniesione do ~/.dotfiles-backup."
+        },
+        {
+          "id": "adopt",
+          "label": "Dodaj plik do repo",
+          "icon": "plus",
+          "runtime": "wsl",
+          "file": "dotfiles.sh",
+          "input": {
+            "label": "Plik z katalogu domowego",
+            "placeholder": ".bashrc albo .config/starship.toml"
+          }
+        },
+        {
+          "id": "push",
+          "label": "Wyślij zmiany",
+          "icon": "upload",
+          "runtime": "wsl",
+          "file": "dotfiles.sh",
+          "input": {
+            "label": "Opis zmian",
+            "default": "Aktualizacja dotfiles"
+          }
+        },
+        {
+          "id": "status",
+          "label": "Stan git",
+          "icon": "git",
+          "runtime": "wsl",
+          "file": "dotfiles.sh"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "link",
+          "label": "Podlinkuj",
+          "icon": "plug",
+          "runtime": "wsl",
+          "file": "dotfiles.sh"
+        },
+        {
+          "id": "diff",
+          "label": "Pokaż zmiany",
+          "icon": "file-code",
+          "runtime": "wsl",
+          "file": "dotfiles.sh"
+        },
+        {
+          "id": "unlink",
+          "label": "Zamień link na kopię",
+          "icon": "copy",
+          "runtime": "wsl",
+          "file": "dotfiles.sh",
+          "confirm": "Zastąpić link ~/{name} zwykłą kopią pliku?"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Plik": "File",
+      "Dotfiles z git": "Dotfiles from git",
+      "Twoje pliki konfiguracyjne (.bashrc, .gitconfig, .config/…) z repozytorium git: pobieranie, linkowanie i wysyłanie zmian.": "Your config files (.bashrc, .gitconfig, .config/…) from a git repository: pull, link and push changes.",
+      "Adres repozytorium": "Repository address",
+      "Np. git@github.com:jan/dotfiles.git (prywatne repo wymaga klucza SSH).": "E.g. git@github.com:jan/dotfiles.git (a private repo needs an SSH key).",
+      "Gałąź": "Branch",
+      "Folder repozytorium w Linuksie": "Repository folder in Linux",
+      "Sposób instalacji": "Install method",
+      "Linki do plików (każdy plik osobno)": "Links to files (each file separately)",
+      "GNU stow (folder = pakiet)": "GNU stow (folder = package)",
+      "Skrypt z repo (install.sh / bootstrap.sh)": "Script from the repo (install.sh / bootstrap.sh)",
+      "Pomijaj w korzeniu repo": "Skip in the repo root",
+      "Dodatkowe nazwy po przecinku. Zawsze pomijane: .git, README, LICENSE, install.sh.": "Extra names separated by commas. Always skipped: .git, README, LICENSE, install.sh.",
+      "Autor commitów: imię": "Commit author: name",
+      "Autor commitów: e-mail": "Commit author: e-mail",
+      "Stare pliki przed podmianą trafiają do ~/.dotfiles-backup.": "Old files are moved to ~/.dotfiles-backup before being replaced.",
+      "W katalogu domowym": "In home folder",
+      "Zmiany": "Changes",
+      "Brak repozytorium. Wpisz adres w ustawieniach i kliknij „Pobierz”.": "No repository. Enter the address in the settings and click “Pull”.",
+      "Pobierz / aktualizuj": "Pull / update",
+      "Zastosuj wszystkie": "Apply all",
+      "Podlinkować pliki z repozytorium do katalogu domowego? Istniejące pliki zostaną przeniesione do ~/.dotfiles-backup.": "Link files from the repository into the home folder? Existing files will be moved to ~/.dotfiles-backup.",
+      "Dodaj plik do repo": "Add file to repo",
+      "Plik z katalogu domowego": "File from the home folder",
+      ".bashrc albo .config/starship.toml": ".bashrc or .config/starship.toml",
+      "Wyślij zmiany": "Push changes",
+      "Opis zmian": "Change description",
+      "Stan git": "Git status",
+      "Podlinkuj": "Link",
+      "Pokaż zmiany": "Show changes",
+      "Zamień link na kopię": "Replace link with a copy",
+      "Zastąpić link ~/{name} zwykłą kopią pliku?": "Replace the link ~/{name} with a regular copy of the file?"
+    }
+  }
+}

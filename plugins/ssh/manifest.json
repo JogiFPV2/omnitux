@@ -1,0 +1,227 @@
+{
+  "id": "ssh",
+  "name": "Klucze SSH",
+  "version": "1.0.0",
+  "description": "Klucze SSH w dystrybucji: tworzenie, schowek, kopiowanie między Windows i Linuksem, hosty w ~/.ssh/config.",
+  "author": "OMNITUX",
+  "icon": "key",
+  "permissions": [
+    "wsl",
+    "network"
+  ],
+  "settings": [
+    {
+      "key": "keyType",
+      "label": "Typ nowego klucza",
+      "type": "select",
+      "default": "ed25519",
+      "options": [
+        {
+          "value": "ed25519",
+          "label": "Ed25519 (zalecany)"
+        },
+        {
+          "value": "rsa",
+          "label": "RSA 4096"
+        },
+        {
+          "value": "ecdsa",
+          "label": "ECDSA"
+        }
+      ]
+    },
+    {
+      "key": "keyName",
+      "label": "Nazwa pliku nowego klucza",
+      "type": "text",
+      "default": "",
+      "hint": "Puste = id_<typ>, np. id_ed25519."
+    },
+    {
+      "key": "passphrase",
+      "label": "Hasło do nowego klucza",
+      "type": "password",
+      "default": "",
+      "hint": "Puste = bez hasła."
+    },
+    {
+      "key": "defaultKey",
+      "label": "Klucz dla nowych hostów w config",
+      "type": "text",
+      "default": "",
+      "hint": "Np. id_ed25519. Puste = domyślny klucz SSH."
+    }
+  ],
+  "views": [
+    {
+      "id": "keys",
+      "title": "Klucze SSH",
+      "description": "Pliki z ~/.ssh w tej dystrybucji.",
+      "scope": "distro",
+      "list": {
+        "runtime": "wsl",
+        "file": "ssh.sh",
+        "empty": "Brak kluczy. Utwórz nowy albo zaimportuj z Windows.",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Plik",
+            "style": "mono"
+          },
+          {
+            "key": "type",
+            "label": "Typ",
+            "style": "badge"
+          },
+          {
+            "key": "comment",
+            "label": "Komentarz"
+          },
+          {
+            "key": "fingerprint",
+            "label": "Odcisk",
+            "style": "mono"
+          },
+          {
+            "key": "private",
+            "label": "Prywatny"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "generate",
+          "label": "Nowy klucz",
+          "icon": "plus",
+          "runtime": "wsl",
+          "file": "ssh.sh",
+          "input": {
+            "label": "Komentarz (zwykle e-mail)",
+            "placeholder": "jan@example.com"
+          }
+        },
+        {
+          "id": "from-windows",
+          "label": "Importuj z Windows",
+          "icon": "download",
+          "runtime": "wsl",
+          "file": "ssh.sh",
+          "confirm": "Skopiować klucze z C:\\Users\\…\\.ssh do Linuksa? Istniejące pliki nie zostaną nadpisane."
+        },
+        {
+          "id": "test",
+          "label": "Test połączenia",
+          "icon": "plug",
+          "runtime": "wsl",
+          "file": "ssh.sh",
+          "input": {
+            "label": "Adres",
+            "default": "git@github.com"
+          }
+        },
+        {
+          "id": "add-host",
+          "label": "Dodaj host",
+          "icon": "server",
+          "runtime": "wsl",
+          "file": "ssh.sh",
+          "input": {
+            "label": "alias użytkownik@host[:port]",
+            "placeholder": "serwer jan@10.0.0.5:22"
+          }
+        },
+        {
+          "id": "config",
+          "label": "Pokaż ~/.ssh/config",
+          "icon": "file-code",
+          "runtime": "wsl",
+          "file": "ssh.sh"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "clip",
+          "label": "Kopiuj klucz publiczny do schowka",
+          "icon": "copy",
+          "runtime": "wsl",
+          "file": "ssh.sh"
+        },
+        {
+          "id": "show",
+          "label": "Pokaż klucz publiczny",
+          "icon": "file-code",
+          "runtime": "wsl",
+          "file": "ssh.sh"
+        },
+        {
+          "id": "to-windows",
+          "label": "Kopiuj do Windows",
+          "icon": "upload",
+          "runtime": "wsl",
+          "file": "ssh.sh",
+          "confirm": "Skopiować {name} do C:\\Users\\…\\.ssh? Plik o tej nazwie zostanie nadpisany."
+        },
+        {
+          "id": "copy-id",
+          "label": "Wyślij na serwer (ssh-copy-id)",
+          "icon": "server",
+          "runtime": "wsl",
+          "file": "ssh.sh",
+          "terminal": true,
+          "input": {
+            "label": "użytkownik@host",
+            "placeholder": "jan@10.0.0.5"
+          }
+        },
+        {
+          "id": "delete",
+          "label": "Usuń klucz",
+          "icon": "trash",
+          "danger": true,
+          "runtime": "wsl",
+          "file": "ssh.sh",
+          "confirm": "Usunąć klucz {name}? Bez kopii nie da się go odzyskać."
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Plik": "File",
+      "Puste = bez hasła.": "Empty = no password.",
+      "Adres": "Address",
+      "Klucze SSH": "SSH keys",
+      "Klucze SSH w dystrybucji: tworzenie, schowek, kopiowanie między Windows i Linuksem, hosty w ~/.ssh/config.": "SSH keys in the distro: create, clipboard, copy between Windows and Linux, hosts in ~/.ssh/config.",
+      "Typ nowego klucza": "New key type",
+      "Ed25519 (zalecany)": "Ed25519 (recommended)",
+      "Nazwa pliku nowego klucza": "New key file name",
+      "Puste = id_<typ>, np. id_ed25519.": "Empty = id_<type>, e.g. id_ed25519.",
+      "Hasło do nowego klucza": "New key passphrase",
+      "Klucz dla nowych hostów w config": "Key for new hosts in config",
+      "Np. id_ed25519. Puste = domyślny klucz SSH.": "E.g. id_ed25519. Empty = default SSH key.",
+      "Pliki z ~/.ssh w tej dystrybucji.": "Files in ~/.ssh in this distro.",
+      "Typ": "Type",
+      "Komentarz": "Comment",
+      "Odcisk": "Fingerprint",
+      "Prywatny": "Private",
+      "Brak kluczy. Utwórz nowy albo zaimportuj z Windows.": "No keys. Create a new one or import from Windows.",
+      "Nowy klucz": "New key",
+      "Komentarz (zwykle e-mail)": "Comment (usually an e-mail)",
+      "Importuj z Windows": "Import from Windows",
+      "Skopiować klucze z C:\\Users\\…\\.ssh do Linuksa? Istniejące pliki nie zostaną nadpisane.": "Copy keys from C:\\Users\\…\\.ssh to Linux? Existing files won't be overwritten.",
+      "Test połączenia": "Connection test",
+      "Dodaj host": "Add host",
+      "alias użytkownik@host[:port]": "alias user@host[:port]",
+      "serwer jan@10.0.0.5:22": "server jan@10.0.0.5:22",
+      "Pokaż ~/.ssh/config": "Show ~/.ssh/config",
+      "Kopiuj klucz publiczny do schowka": "Copy public key to clipboard",
+      "Pokaż klucz publiczny": "Show public key",
+      "Kopiuj do Windows": "Copy to Windows",
+      "Skopiować {name} do C:\\Users\\…\\.ssh? Plik o tej nazwie zostanie nadpisany.": "Copy {name} to C:\\Users\\…\\.ssh? A file with this name will be overwritten.",
+      "Wyślij na serwer (ssh-copy-id)": "Send to server (ssh-copy-id)",
+      "użytkownik@host": "user@host",
+      "Usuń klucz": "Delete key",
+      "Usunąć klucz {name}? Bez kopii nie da się go odzyskać.": "Delete key {name}? Without a backup it can't be recovered."
+    }
+  }
+}

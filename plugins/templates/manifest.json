@@ -1,0 +1,165 @@
+{
+  "id": "templates",
+  "name": "Szablony dystrybucji",
+  "version": "1.0.0",
+  "description": "Skonfiguruj dystrybucję raz, zapisz jako szablon i twórz z niego nowe w kilka sekund.",
+  "author": "OMNITUX",
+  "icon": "boxes",
+  "permissions": [
+    "windows"
+  ],
+  "settings": [
+    {
+      "key": "dir",
+      "label": "Folder szablonów (Windows)",
+      "type": "text",
+      "default": "",
+      "hint": "Puste = %USERPROFILE%\\WSL-szablony."
+    },
+    {
+      "key": "format",
+      "label": "Format",
+      "type": "select",
+      "default": "tar",
+      "options": [
+        {
+          "value": "tar",
+          "label": "tar (mniejszy)"
+        },
+        {
+          "value": "vhdx",
+          "label": "vhdx (szybszy)"
+        }
+      ]
+    },
+    {
+      "key": "clean",
+      "label": "Sprzątaj przed zapisem (cache, pliki tymczasowe)",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "setHostname",
+      "label": "Nowa dystrybucja dostaje własną nazwę hosta",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "distroDir",
+      "label": "Folder nowych dystrybucji",
+      "type": "text",
+      "default": "",
+      "hint": "Puste = %LOCALAPPDATA%\\OMNITUX\\distros."
+    }
+  ],
+  "views": [
+    {
+      "id": "templates",
+      "title": "Szablony",
+      "description": "Wybierz dystrybucję u góry, aby zapisać ją jako szablon.",
+      "scope": "global",
+      "distroPicker": true,
+      "list": {
+        "runtime": "powershell",
+        "file": "templates.ps1",
+        "empty": "Brak szablonów.",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Szablon",
+            "style": "mono"
+          },
+          {
+            "key": "source",
+            "label": "Z dystrybucji"
+          },
+          {
+            "key": "description",
+            "label": "Opis"
+          },
+          {
+            "key": "size",
+            "label": "Rozmiar"
+          },
+          {
+            "key": "date",
+            "label": "Data"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "save",
+          "label": "Zapisz wybraną jako szablon",
+          "icon": "save",
+          "runtime": "powershell",
+          "file": "templates.ps1",
+          "input": {
+            "label": "Nazwa: opis",
+            "placeholder": "node-dev: Ubuntu z Node, Dockerem i zsh"
+          }
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "create",
+          "label": "Nowa dystrybucja z szablonu",
+          "icon": "plus",
+          "runtime": "powershell",
+          "file": "templates.ps1",
+          "input": {
+            "label": "Nazwa nowej dystrybucji",
+            "placeholder": "projekt-klient"
+          }
+        },
+        {
+          "id": "reveal",
+          "label": "Pokaż plik",
+          "icon": "hard-drive",
+          "runtime": "powershell",
+          "file": "templates.ps1"
+        },
+        {
+          "id": "delete",
+          "label": "Usuń szablon",
+          "icon": "trash",
+          "danger": true,
+          "runtime": "powershell",
+          "file": "templates.ps1",
+          "confirm": "Usunąć szablon {name}?"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "tar (mniejszy)": "tar (smaller)",
+      "vhdx (szybszy)": "vhdx (faster)",
+      "Puste = %LOCALAPPDATA%\\OMNITUX\\distros.": "Empty = %LOCALAPPDATA%\\OMNITUX\\distros.",
+      "Data": "Date",
+      "Rozmiar": "Size",
+      "Pokaż plik": "Show file",
+      "Opis": "Description",
+      "Folder nowych dystrybucji": "Folder for new distros",
+      "Nazwa nowej dystrybucji": "New distro name",
+      "Szablony dystrybucji": "Distro templates",
+      "Skonfiguruj dystrybucję raz, zapisz jako szablon i twórz z niego nowe w kilka sekund.": "Set up a distro once, save it as a template and create new ones from it in seconds.",
+      "Folder szablonów (Windows)": "Templates folder (Windows)",
+      "Puste = %USERPROFILE%\\WSL-szablony.": "Empty = %USERPROFILE%\\WSL-templates.",
+      "Sprzątaj przed zapisem (cache, pliki tymczasowe)": "Clean up before saving (cache, temporary files)",
+      "Nowa dystrybucja dostaje własną nazwę hosta": "A new distro gets its own hostname",
+      "Szablony": "Templates",
+      "Wybierz dystrybucję u góry, aby zapisać ją jako szablon.": "Choose a distro at the top to save it as a template.",
+      "Szablon": "Template",
+      "Z dystrybucji": "From distro",
+      "Brak szablonów.": "No templates.",
+      "Zapisz wybraną jako szablon": "Save selected as template",
+      "Nazwa: opis": "Name: description",
+      "node-dev: Ubuntu z Node, Dockerem i zsh": "node-dev: Ubuntu with Node, Docker and zsh",
+      "Nowa dystrybucja z szablonu": "New distro from template",
+      "projekt-klient": "client-project",
+      "Usuń szablon": "Delete template",
+      "Usunąć szablon {name}?": "Delete template {name}?"
+    }
+  }
+}

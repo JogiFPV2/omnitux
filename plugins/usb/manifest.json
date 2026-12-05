@@ -1,0 +1,116 @@
+{
+  "id": "usb",
+  "name": "USB w WSL",
+  "version": "1.0.0",
+  "description": "Pendrive'y, Arduino, czytniki i inne urządzenia USB w Linuksie, przez usbipd-win.",
+  "author": "OMNITUX",
+  "icon": "usb",
+  "permissions": [
+    "windows",
+    "network"
+  ],
+  "views": [
+    {
+      "id": "usb",
+      "title": "USB w WSL",
+      "description": "Podłączone urządzenie znika z Windows, dopóki go nie odłączysz.",
+      "scope": "global",
+      "refreshSeconds": 5,
+      "list": {
+        "runtime": "powershell",
+        "file": "usb.ps1",
+        "empty": "Brak urządzeń USB.",
+        "columns": [
+          {
+            "key": "busid",
+            "label": "BUSID",
+            "style": "mono"
+          },
+          {
+            "key": "device",
+            "label": "Urządzenie"
+          },
+          {
+            "key": "vidpid",
+            "label": "VID:PID",
+            "style": "mono"
+          },
+          {
+            "key": "state",
+            "label": "Stan",
+            "style": "badge"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "install",
+          "label": "Zainstaluj usbipd",
+          "icon": "download",
+          "runtime": "powershell",
+          "file": "usb.ps1"
+        },
+        {
+          "id": "detach-all",
+          "label": "Odłącz wszystkie",
+          "icon": "stop",
+          "runtime": "powershell",
+          "file": "usb.ps1"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "attach",
+          "label": "Podłącz do WSL",
+          "icon": "plug",
+          "runtime": "powershell",
+          "file": "usb.ps1",
+          "confirm": "Podłączyć „{device}” do WSL? W Windows przestanie być widoczne."
+        },
+        {
+          "id": "auto",
+          "label": "Podłączaj automatycznie",
+          "icon": "refresh",
+          "runtime": "powershell",
+          "file": "usb.ps1",
+          "terminal": true
+        },
+        {
+          "id": "detach",
+          "label": "Odłącz od WSL",
+          "icon": "stop",
+          "runtime": "powershell",
+          "file": "usb.ps1"
+        },
+        {
+          "id": "unbind",
+          "label": "Przestań udostępniać",
+          "icon": "trash",
+          "runtime": "powershell",
+          "file": "usb.ps1"
+        }
+      ],
+      "summary": {
+        "runtime": "powershell",
+        "file": "usb.ps1"
+      }
+    }
+  ],
+  "locales": {
+    "en": {
+      "Stan": "State",
+      "USB w WSL": "USB in WSL",
+      "Pendrive'y, Arduino, czytniki i inne urządzenia USB w Linuksie, przez usbipd-win.": "USB sticks, Arduino, card readers and other USB devices in Linux, via usbipd-win.",
+      "Podłączone urządzenie znika z Windows, dopóki go nie odłączysz.": "An attached device disappears from Windows until you detach it.",
+      "Urządzenie": "Device",
+      "Brak urządzeń USB.": "No USB devices.",
+      "Zainstaluj usbipd": "Install usbipd",
+      "Odłącz wszystkie": "Detach all",
+      "Podłącz do WSL": "Attach to WSL",
+      "Podłączyć „{device}” do WSL? W Windows przestanie być widoczne.": "Attach “{device}” to WSL? It will no longer be visible in Windows.",
+      "Podłączaj automatycznie": "Attach automatically",
+      "Odłącz od WSL": "Detach from WSL",
+      "Przestań udostępniać": "Stop sharing"
+    }
+  }
+}

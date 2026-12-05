@@ -1,0 +1,170 @@
+{
+  "id": "snapshots",
+  "name": "Snapshoty",
+  "version": "1.0.0",
+  "description": "Zapisz stan dystrybucji przed ryzykowną zmianą i wróć do niego jednym kliknięciem.",
+  "author": "OMNITUX",
+  "icon": "layers",
+  "permissions": [
+    "windows"
+  ],
+  "settings": [
+    {
+      "key": "dir",
+      "label": "Folder snapshotów (Windows)",
+      "type": "text",
+      "default": "",
+      "hint": "Puste = %USERPROFILE%\\WSL-snapshoty."
+    },
+    {
+      "key": "format",
+      "label": "Format",
+      "type": "select",
+      "default": "tar",
+      "options": [
+        {
+          "value": "tar",
+          "label": "tar (mniejszy, wolniejszy)"
+        },
+        {
+          "value": "vhdx",
+          "label": "vhdx (szybki, większy, WSL 2)"
+        }
+      ]
+    },
+    {
+      "key": "keep",
+      "label": "Ile snapshotów trzymać na dystrybucję",
+      "type": "number",
+      "default": 5,
+      "hint": "0 = bez limitu. Najstarsze są usuwane."
+    },
+    {
+      "key": "distroDir",
+      "label": "Folder nowych dystrybucji",
+      "type": "text",
+      "default": "",
+      "hint": "Puste = %LOCALAPPDATA%\\OMNITUX\\distros."
+    }
+  ],
+  "views": [
+    {
+      "id": "snapshots",
+      "title": "Snapshoty",
+      "description": "Snapshot to pełna kopia dystrybucji w pliku.",
+      "scope": "distro",
+      "list": {
+        "runtime": "powershell",
+        "file": "snapshots.ps1",
+        "empty": "Brak snapshotów tej dystrybucji.",
+        "columns": [
+          {
+            "key": "date",
+            "label": "Data"
+          },
+          {
+            "key": "label",
+            "label": "Opis"
+          },
+          {
+            "key": "size",
+            "label": "Rozmiar"
+          },
+          {
+            "key": "format",
+            "label": "Format",
+            "style": "badge"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "create",
+          "label": "Zrób snapshot",
+          "icon": "save",
+          "runtime": "powershell",
+          "file": "snapshots.ps1",
+          "input": {
+            "label": "Krótki opis (opcjonalnie)",
+            "placeholder": "przed-aktualizacja"
+          }
+        },
+        {
+          "id": "folder",
+          "label": "Otwórz folder",
+          "icon": "hard-drive",
+          "runtime": "powershell",
+          "file": "snapshots.ps1"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "restore",
+          "label": "Przywróć ten stan",
+          "icon": "reset",
+          "danger": true,
+          "runtime": "powershell",
+          "file": "snapshots.ps1",
+          "confirm": "Przywrócić stan z {date}? Wszystkie zmiany po tej dacie przepadną. WSL zostanie zatrzymany."
+        },
+        {
+          "id": "new-from",
+          "label": "Nowa dystrybucja z tego stanu",
+          "icon": "copy",
+          "runtime": "powershell",
+          "file": "snapshots.ps1",
+          "input": {
+            "label": "Nazwa nowej dystrybucji",
+            "placeholder": "Ubuntu-test"
+          }
+        },
+        {
+          "id": "reveal",
+          "label": "Pokaż plik",
+          "icon": "hard-drive",
+          "runtime": "powershell",
+          "file": "snapshots.ps1"
+        },
+        {
+          "id": "delete",
+          "label": "Usuń snapshot",
+          "icon": "trash",
+          "danger": true,
+          "runtime": "powershell",
+          "file": "snapshots.ps1",
+          "confirm": "Usunąć snapshot z {date}?"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Puste = %LOCALAPPDATA%\\OMNITUX\\distros.": "Empty = %LOCALAPPDATA%\\OMNITUX\\distros.",
+      "Data": "Date",
+      "Rozmiar": "Size",
+      "Otwórz folder": "Open folder",
+      "Pokaż plik": "Show file",
+      "Opis": "Description",
+      "Snapshoty": "Snapshots",
+      "Zapisz stan dystrybucji przed ryzykowną zmianą i wróć do niego jednym kliknięciem.": "Save the distro state before a risky change and go back to it in one click.",
+      "Folder snapshotów (Windows)": "Snapshot folder (Windows)",
+      "Puste = %USERPROFILE%\\WSL-snapshoty.": "Empty = %USERPROFILE%\\WSL-snapshots.",
+      "tar (mniejszy, wolniejszy)": "tar (smaller, slower)",
+      "vhdx (szybki, większy, WSL 2)": "vhdx (fast, larger, WSL 2)",
+      "Ile snapshotów trzymać na dystrybucję": "How many snapshots to keep per distro",
+      "0 = bez limitu. Najstarsze są usuwane.": "0 = no limit. The oldest are removed.",
+      "Folder nowych dystrybucji": "Folder for new distros",
+      "Snapshot to pełna kopia dystrybucji w pliku.": "A snapshot is a full copy of the distro in a file.",
+      "Brak snapshotów tej dystrybucji.": "No snapshots of this distro.",
+      "Zrób snapshot": "Take snapshot",
+      "Krótki opis (opcjonalnie)": "Short description (optional)",
+      "przed-aktualizacja": "before-update",
+      "Przywróć ten stan": "Restore this state",
+      "Przywrócić stan z {date}? Wszystkie zmiany po tej dacie przepadną. WSL zostanie zatrzymany.": "Restore the state from {date}? All changes after that date will be lost. WSL will be stopped.",
+      "Nowa dystrybucja z tego stanu": "New distro from this state",
+      "Nazwa nowej dystrybucji": "New distro name",
+      "Usuń snapshot": "Delete snapshot",
+      "Usunąć snapshot z {date}?": "Delete the snapshot from {date}?"
+    }
+  }
+}

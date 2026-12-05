@@ -1,0 +1,144 @@
+{
+  "id": "updates",
+  "name": "Aktualizacje",
+  "version": "1.0.0",
+  "description": "Aktualizacja systemu we wszystkich dystrybucjach jednym kliknięciem (apt, pacman, dnf, zypper, apk).",
+  "author": "OMNITUX",
+  "icon": "refresh",
+  "permissions": [
+    "wsl-root",
+    "windows",
+    "network"
+  ],
+  "settings": [
+    {
+      "key": "mode",
+      "label": "Rodzaj aktualizacji (apt)",
+      "type": "select",
+      "default": "upgrade",
+      "options": [
+        {
+          "value": "upgrade",
+          "label": "upgrade (bezpieczna)"
+        },
+        {
+          "value": "full",
+          "label": "full-upgrade (też zmiany zależności)"
+        }
+      ]
+    },
+    {
+      "key": "autoremove",
+      "label": "Usuwaj niepotrzebne pakiety po aktualizacji",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "onlyRunning",
+      "label": "Tylko działające dystrybucje",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "key": "stopAfter",
+      "label": "Zatrzymaj dystrybucję po aktualizacji, jeśli była wyłączona",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "skip",
+      "label": "Pomijaj dystrybucje",
+      "type": "text",
+      "default": "docker-desktop, docker-desktop-data",
+      "hint": "Nazwy oddzielone przecinkami."
+    }
+  ],
+  "views": [
+    {
+      "id": "updates",
+      "title": "Aktualizacje",
+      "description": "Aktualizuj wszystkie dystrybucje albo wybraną.",
+      "scope": "global",
+      "list": {
+        "runtime": "powershell",
+        "file": "updates.ps1",
+        "empty": "Brak dystrybucji.",
+        "columns": [
+          {
+            "key": "distro",
+            "label": "Dystrybucja",
+            "style": "mono"
+          },
+          {
+            "key": "state",
+            "label": "Stan",
+            "style": "badge"
+          },
+          {
+            "key": "note",
+            "label": "Uwagi"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "update-all",
+          "label": "Aktualizuj wszystkie",
+          "icon": "download",
+          "runtime": "powershell",
+          "file": "updates.ps1",
+          "confirm": "Zaktualizować system we wszystkich dystrybucjach? To może potrwać kilka minut."
+        },
+        {
+          "id": "update-wsl",
+          "label": "Aktualizuj samo WSL",
+          "icon": "refresh",
+          "runtime": "powershell",
+          "file": "updates.ps1"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "check",
+          "label": "Co jest do aktualizacji",
+          "icon": "list",
+          "runtime": "wsl-root",
+          "file": "update.sh"
+        },
+        {
+          "id": "update",
+          "label": "Aktualizuj",
+          "icon": "download",
+          "runtime": "wsl-root",
+          "file": "update.sh",
+          "confirm": "Zaktualizować system w {distro}?"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Dystrybucja": "Distro",
+      "Stan": "State",
+      "Aktualizuj": "Update",
+      "Aktualizacje": "Updates",
+      "Aktualizacja systemu we wszystkich dystrybucjach jednym kliknięciem (apt, pacman, dnf, zypper, apk).": "System update in all distros with one click (apt, pacman, dnf, zypper, apk).",
+      "Rodzaj aktualizacji (apt)": "Update type (apt)",
+      "upgrade (bezpieczna)": "upgrade (safe)",
+      "full-upgrade (też zmiany zależności)": "full-upgrade (also dependency changes)",
+      "Usuwaj niepotrzebne pakiety po aktualizacji": "Remove unneeded packages after updating",
+      "Tylko działające dystrybucje": "Running distros only",
+      "Zatrzymaj dystrybucję po aktualizacji, jeśli była wyłączona": "Stop the distro after updating if it was off",
+      "Pomijaj dystrybucje": "Skip distros",
+      "Nazwy oddzielone przecinkami.": "Names separated by commas.",
+      "Aktualizuj wszystkie dystrybucje albo wybraną.": "Update all distros or the selected one.",
+      "Uwagi": "Notes",
+      "Brak dystrybucji.": "No distros.",
+      "Aktualizuj wszystkie": "Update all",
+      "Zaktualizować system we wszystkich dystrybucjach? To może potrwać kilka minut.": "Update the system in all distros? This may take a few minutes.",
+      "Aktualizuj samo WSL": "Update WSL itself",
+      "Co jest do aktualizacji": "What can be updated",
+      "Zaktualizować system w {distro}?": "Update the system in {distro}?"
+    }
+  }
+}

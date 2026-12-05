@@ -1,0 +1,551 @@
+{
+  "id": "databases",
+  "name": "Bazy danych",
+  "version": "1.0.0",
+  "description": "PostgreSQL, MySQL (MariaDB) i Redis w dystrybucji oraz Supabase lokalnie (CLI + Docker) i online.",
+  "author": "OMNITUX",
+  "icon": "database",
+  "permissions": [
+    "wsl",
+    "wsl-root",
+    "windows",
+    "network"
+  ],
+  "settings": [
+    {
+      "key": "pgPort",
+      "label": "PostgreSQL: port",
+      "type": "number",
+      "default": 5432
+    },
+    {
+      "key": "pgPassword",
+      "label": "PostgreSQL: hasło użytkownika postgres",
+      "type": "password",
+      "default": "postgres",
+      "hint": "Ustawiane przy instalacji i „Zastosuj ustawienia”."
+    },
+    {
+      "key": "mysqlPort",
+      "label": "MySQL: port",
+      "type": "number",
+      "default": 3306
+    },
+    {
+      "key": "mysqlPassword",
+      "label": "MySQL: hasło root (dla połączeń TCP)",
+      "type": "password",
+      "default": "root"
+    },
+    {
+      "key": "redisPort",
+      "label": "Redis: port",
+      "type": "number",
+      "default": 6379
+    },
+    {
+      "key": "redisPassword",
+      "label": "Redis: hasło",
+      "type": "password",
+      "default": "",
+      "hint": "Puste = bez hasła."
+    },
+    {
+      "key": "exposeLan",
+      "label": "Dostęp z sieci LAN",
+      "type": "boolean",
+      "default": false,
+      "hint": "Bazy słuchają na 0.0.0.0. Do LAN potrzebne jest też przekierowanie portu (plugin Porty)."
+    },
+    {
+      "key": "backupDir",
+      "label": "Folder kopii zapasowych (w Linuksie)",
+      "type": "text",
+      "default": "/root/omnitux-backup"
+    },
+    {
+      "key": "projectDir",
+      "label": "Supabase: folder projektu lokalnego",
+      "type": "text",
+      "default": "~/supabase-projekt"
+    },
+    {
+      "key": "exclude",
+      "label": "Supabase lokalnie: pomiń usługi",
+      "type": "text",
+      "default": "",
+      "hint": "Np. imgproxy,vector,logflare – szybszy start, mniej RAM."
+    },
+    {
+      "key": "supabaseToken",
+      "label": "Supabase online: token dostępu",
+      "type": "password",
+      "default": "",
+      "hint": "supabase.com → Account → Access Tokens. Zapisany lokalnie w ustawieniach aplikacji."
+    },
+    {
+      "key": "orgId",
+      "label": "Supabase online: id organizacji",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "region",
+      "label": "Supabase online: region nowych projektów",
+      "type": "select",
+      "default": "eu-central-1",
+      "options": [
+        {
+          "value": "eu-central-1",
+          "label": "Frankfurt (eu-central-1)"
+        },
+        {
+          "value": "eu-west-1",
+          "label": "Irlandia (eu-west-1)"
+        },
+        {
+          "value": "eu-west-2",
+          "label": "Londyn (eu-west-2)"
+        },
+        {
+          "value": "eu-west-3",
+          "label": "Paryż (eu-west-3)"
+        },
+        {
+          "value": "eu-north-1",
+          "label": "Sztokholm (eu-north-1)"
+        },
+        {
+          "value": "us-east-1",
+          "label": "Wirginia (us-east-1)"
+        },
+        {
+          "value": "us-west-1",
+          "label": "Kalifornia (us-west-1)"
+        },
+        {
+          "value": "ap-southeast-1",
+          "label": "Singapur (ap-southeast-1)"
+        }
+      ]
+    },
+    {
+      "key": "dbPassword",
+      "label": "Supabase online: hasło bazy",
+      "type": "password",
+      "default": "",
+      "hint": "Dla nowych projektów i łączenia (link)."
+    },
+    {
+      "key": "projectRef",
+      "label": "Supabase online: domyślny projekt (ref)",
+      "type": "text",
+      "default": ""
+    }
+  ],
+  "views": [
+    {
+      "id": "db",
+      "title": "Bazy danych",
+      "description": "PostgreSQL, MySQL i Redis w tej dystrybucji.",
+      "scope": "distro",
+      "list": {
+        "runtime": "wsl-root",
+        "file": "db.sh",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Baza"
+          },
+          {
+            "key": "status",
+            "label": "Stan",
+            "style": "badge"
+          },
+          {
+            "key": "version",
+            "label": "Wersja"
+          },
+          {
+            "key": "port",
+            "label": "Port",
+            "style": "mono"
+          },
+          {
+            "key": "url",
+            "label": "Adres",
+            "style": "mono"
+          }
+        ]
+      },
+      "rowActions": [
+        {
+          "id": "install",
+          "label": "Zainstaluj",
+          "icon": "download",
+          "runtime": "wsl-root",
+          "file": "db.sh",
+          "confirm": "Zainstalować {name} w tej dystrybucji?"
+        },
+        {
+          "id": "start",
+          "label": "Start",
+          "icon": "play",
+          "runtime": "wsl-root",
+          "file": "db.sh"
+        },
+        {
+          "id": "stop",
+          "label": "Stop",
+          "icon": "stop",
+          "runtime": "wsl-root",
+          "file": "db.sh"
+        },
+        {
+          "id": "console",
+          "label": "Konsola",
+          "icon": "terminal",
+          "runtime": "wsl-root",
+          "file": "db.sh",
+          "terminal": true
+        },
+        {
+          "id": "createdb",
+          "label": "Nowa baza",
+          "icon": "plus",
+          "runtime": "wsl-root",
+          "file": "db.sh",
+          "input": {
+            "label": "Nazwa bazy",
+            "placeholder": "moja_aplikacja"
+          }
+        },
+        {
+          "id": "listdb",
+          "label": "Pokaż bazy",
+          "icon": "list",
+          "runtime": "wsl-root",
+          "file": "db.sh"
+        },
+        {
+          "id": "connection",
+          "label": "Dane połączenia",
+          "icon": "plug",
+          "runtime": "wsl-root",
+          "file": "db.sh"
+        },
+        {
+          "id": "apply",
+          "label": "Zastosuj ustawienia (port, hasło, LAN)",
+          "icon": "settings",
+          "runtime": "wsl-root",
+          "file": "db.sh"
+        },
+        {
+          "id": "backup",
+          "label": "Kopia zapasowa",
+          "icon": "save",
+          "runtime": "wsl-root",
+          "file": "db.sh"
+        },
+        {
+          "id": "uninstall",
+          "label": "Odinstaluj",
+          "icon": "trash",
+          "danger": true,
+          "runtime": "wsl-root",
+          "file": "db.sh",
+          "confirm": "Odinstalować {name}? Pakiety zostaną usunięte (apt purge), dane mogą przepaść. Najpierw zrób kopię."
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "title": "Supabase lokalnie",
+      "description": "Pełny Supabase na Dockerze w tej dystrybucji. Wymaga pluginu Docker.",
+      "scope": "distro",
+      "list": {
+        "runtime": "wsl",
+        "file": "supabase.sh",
+        "empty": "Supabase lokalnie nie działa. Utwórz projekt i kliknij Start.",
+        "columns": [
+          {
+            "key": "key",
+            "label": "Klucz",
+            "style": "mono"
+          },
+          {
+            "key": "value",
+            "label": "Wartość",
+            "style": "mono"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "install-cli",
+          "label": "Zainstaluj CLI",
+          "icon": "download",
+          "runtime": "wsl-root",
+          "file": "supabase.sh"
+        },
+        {
+          "id": "init",
+          "label": "Nowy projekt lokalny",
+          "icon": "plus",
+          "runtime": "wsl",
+          "file": "supabase.sh"
+        },
+        {
+          "id": "start",
+          "label": "Start",
+          "icon": "play",
+          "runtime": "wsl",
+          "file": "supabase.sh"
+        },
+        {
+          "id": "stop",
+          "label": "Stop",
+          "icon": "stop",
+          "runtime": "wsl",
+          "file": "supabase.sh"
+        },
+        {
+          "id": "studio",
+          "label": "Otwórz Studio",
+          "icon": "globe",
+          "runtime": "powershell",
+          "script": "Start-Process 'http://localhost:54323'"
+        },
+        {
+          "id": "migration",
+          "label": "Nowa migracja",
+          "icon": "file-code",
+          "runtime": "wsl",
+          "file": "supabase.sh",
+          "input": {
+            "label": "Nazwa migracji",
+            "placeholder": "dodaj_tabele_klienci"
+          }
+        },
+        {
+          "id": "diff",
+          "label": "Różnice schematu",
+          "icon": "git",
+          "runtime": "wsl",
+          "file": "supabase.sh"
+        },
+        {
+          "id": "types",
+          "label": "Typy TypeScript",
+          "icon": "code",
+          "runtime": "wsl",
+          "file": "supabase.sh"
+        },
+        {
+          "id": "reset",
+          "label": "Reset bazy",
+          "icon": "reset",
+          "danger": true,
+          "runtime": "wsl",
+          "file": "supabase.sh",
+          "confirm": "Wyczyścić lokalną bazę i wykonać migracje od nowa? Dane lokalne przepadną."
+        }
+      ]
+    },
+    {
+      "id": "online",
+      "title": "Supabase online",
+      "description": "Projekty na supabase.com. Wpisz token w ustawieniach pluginu.",
+      "scope": "distro",
+      "list": {
+        "runtime": "wsl",
+        "file": "supabase.sh",
+        "empty": "Brak projektów na koncie.",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Projekt"
+          },
+          {
+            "key": "ref",
+            "label": "Ref",
+            "style": "mono"
+          },
+          {
+            "key": "region",
+            "label": "Region"
+          },
+          {
+            "key": "status",
+            "label": "Stan",
+            "style": "badge"
+          },
+          {
+            "key": "created",
+            "label": "Utworzony"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "install-cli",
+          "label": "Zainstaluj CLI",
+          "icon": "download",
+          "runtime": "wsl-root",
+          "file": "supabase.sh"
+        },
+        {
+          "id": "create",
+          "label": "Nowy projekt",
+          "icon": "plus",
+          "runtime": "wsl",
+          "file": "supabase.sh",
+          "input": {
+            "label": "Nazwa projektu",
+            "placeholder": "moja-aplikacja"
+          }
+        },
+        {
+          "id": "orgs",
+          "label": "Organizacje",
+          "icon": "list",
+          "runtime": "wsl",
+          "file": "supabase.sh"
+        },
+        {
+          "id": "push",
+          "label": "Wypchnij migracje",
+          "icon": "upload",
+          "runtime": "wsl",
+          "file": "supabase.sh",
+          "confirm": "Wysłać lokalne migracje do połączonego projektu online?"
+        },
+        {
+          "id": "pull",
+          "label": "Pobierz schemat",
+          "icon": "download",
+          "runtime": "wsl",
+          "file": "supabase.sh"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "dashboard",
+          "label": "Otwórz panel",
+          "icon": "globe",
+          "runtime": "powershell",
+          "script": "if ($env:OMNITUX_ROW_REF -match '^[a-z0-9]+$') { Start-Process \"https://supabase.com/dashboard/project/$env:OMNITUX_ROW_REF\" }"
+        },
+        {
+          "id": "link",
+          "label": "Połącz z projektem lokalnym",
+          "icon": "plug",
+          "runtime": "wsl",
+          "file": "supabase.sh"
+        },
+        {
+          "id": "types",
+          "label": "Typy TypeScript",
+          "icon": "code",
+          "runtime": "wsl",
+          "file": "supabase.sh"
+        },
+        {
+          "id": "keys",
+          "label": "Klucze API",
+          "icon": "key",
+          "runtime": "wsl",
+          "file": "supabase.sh"
+        },
+        {
+          "id": "functions",
+          "label": "Wdróż funkcje Edge",
+          "icon": "zap",
+          "runtime": "wsl",
+          "file": "supabase.sh",
+          "confirm": "Wdrożyć wszystkie funkcje z projektu lokalnego do {name}?"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Stan": "State",
+      "Bazy danych": "Databases",
+      "PostgreSQL, MySQL (MariaDB) i Redis w dystrybucji oraz Supabase lokalnie (CLI + Docker) i online.": "PostgreSQL, MySQL (MariaDB) and Redis in the distro, plus Supabase locally (CLI + Docker) and online.",
+      "PostgreSQL: hasło użytkownika postgres": "PostgreSQL: password of the postgres user",
+      "Ustawiane przy instalacji i „Zastosuj ustawienia”.": "Set during installation and “Apply settings”.",
+      "MySQL: hasło root (dla połączeń TCP)": "MySQL: root password (for TCP connections)",
+      "Redis: hasło": "Redis: password",
+      "Puste = bez hasła.": "Empty = no password.",
+      "Dostęp z sieci LAN": "Access from the LAN",
+      "Bazy słuchają na 0.0.0.0. Do LAN potrzebne jest też przekierowanie portu (plugin Porty).": "Databases listen on 0.0.0.0. The LAN also needs port forwarding (Ports plugin).",
+      "Folder kopii zapasowych (w Linuksie)": "Backup folder (in Linux)",
+      "Supabase: folder projektu lokalnego": "Supabase: local project folder",
+      "Supabase lokalnie: pomiń usługi": "Supabase local: skip services",
+      "Np. imgproxy,vector,logflare – szybszy start, mniej RAM.": "E.g. imgproxy,vector,logflare – faster start, less RAM.",
+      "Supabase online: token dostępu": "Supabase online: access token",
+      "supabase.com → Account → Access Tokens. Zapisany lokalnie w ustawieniach aplikacji.": "supabase.com → Account → Access Tokens. Stored locally in the app settings.",
+      "Supabase online: id organizacji": "Supabase online: organization id",
+      "Supabase online: region nowych projektów": "Supabase online: region for new projects",
+      "Irlandia (eu-west-1)": "Ireland (eu-west-1)",
+      "Londyn (eu-west-2)": "London (eu-west-2)",
+      "Paryż (eu-west-3)": "Paris (eu-west-3)",
+      "Sztokholm (eu-north-1)": "Stockholm (eu-north-1)",
+      "Wirginia (us-east-1)": "Virginia (us-east-1)",
+      "Kalifornia (us-west-1)": "California (us-west-1)",
+      "Singapur (ap-southeast-1)": "Singapore (ap-southeast-1)",
+      "Supabase online: hasło bazy": "Supabase online: database password",
+      "Dla nowych projektów i łączenia (link).": "For new projects and linking.",
+      "Supabase online: domyślny projekt (ref)": "Supabase online: default project (ref)",
+      "PostgreSQL, MySQL i Redis w tej dystrybucji.": "PostgreSQL, MySQL and Redis in this distro.",
+      "Baza": "Database",
+      "Wersja": "Version",
+      "Adres": "Address",
+      "Zainstaluj": "Install",
+      "Zainstalować {name} w tej dystrybucji?": "Install {name} in this distro?",
+      "Konsola": "Console",
+      "Nowa baza": "New database",
+      "Nazwa bazy": "Database name",
+      "moja_aplikacja": "my_app",
+      "Pokaż bazy": "Show databases",
+      "Dane połączenia": "Connection details",
+      "Zastosuj ustawienia (port, hasło, LAN)": "Apply settings (port, password, LAN)",
+      "Kopia zapasowa": "Backup",
+      "Odinstaluj": "Uninstall",
+      "Odinstalować {name}? Pakiety zostaną usunięte (apt purge), dane mogą przepaść. Najpierw zrób kopię.": "Uninstall {name}? Packages will be removed (apt purge) and data may be lost. Make a backup first.",
+      "Supabase lokalnie": "Supabase local",
+      "Pełny Supabase na Dockerze w tej dystrybucji. Wymaga pluginu Docker.": "Full Supabase on Docker in this distro. Requires the Docker plugin.",
+      "Klucz": "Key",
+      "Wartość": "Value",
+      "Supabase lokalnie nie działa. Utwórz projekt i kliknij Start.": "Supabase local is not running. Create a project and click Start.",
+      "Zainstaluj CLI": "Install CLI",
+      "Nowy projekt lokalny": "New local project",
+      "Otwórz Studio": "Open Studio",
+      "Nowa migracja": "New migration",
+      "Nazwa migracji": "Migration name",
+      "dodaj_tabele_klienci": "add_customers_table",
+      "Różnice schematu": "Schema diff",
+      "Typy TypeScript": "TypeScript types",
+      "Reset bazy": "Reset database",
+      "Wyczyścić lokalną bazę i wykonać migracje od nowa? Dane lokalne przepadną.": "Wipe the local database and run migrations again? Local data will be lost.",
+      "Projekty na supabase.com. Wpisz token w ustawieniach pluginu.": "Projects on supabase.com. Enter a token in the plugin settings.",
+      "Projekt": "Project",
+      "Utworzony": "Created",
+      "Brak projektów na koncie.": "No projects in the account.",
+      "Nowy projekt": "New project",
+      "Nazwa projektu": "Project name",
+      "moja-aplikacja": "my-app",
+      "Organizacje": "Organizations",
+      "Wypchnij migracje": "Push migrations",
+      "Wysłać lokalne migracje do połączonego projektu online?": "Send local migrations to the linked online project?",
+      "Pobierz schemat": "Pull schema",
+      "Otwórz panel": "Open dashboard",
+      "Połącz z projektem lokalnym": "Link to local project",
+      "Klucze API": "API keys",
+      "Wdróż funkcje Edge": "Deploy Edge Functions",
+      "Wdrożyć wszystkie funkcje z projektu lokalnego do {name}?": "Deploy all functions from the local project to {name}?"
+    }
+  }
+}

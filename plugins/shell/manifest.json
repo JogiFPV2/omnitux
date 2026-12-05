@@ -1,0 +1,201 @@
+{
+  "id": "shell",
+  "name": "Powłoka: zsh i starship",
+  "version": "1.0.0",
+  "description": "zsh, oh-my-zsh, starship, podpowiedzi, kolorowanie i fzf. Ładny i wygodny terminal w kilka kliknięć.",
+  "author": "OMNITUX",
+  "icon": "shell",
+  "permissions": [
+    "wsl-root",
+    "network"
+  ],
+  "settings": [
+    {
+      "key": "omzTheme",
+      "label": "Motyw oh-my-zsh",
+      "type": "select",
+      "default": "robbyrussell",
+      "options": [
+        {
+          "value": "robbyrussell",
+          "label": "robbyrussell (domyślny)"
+        },
+        {
+          "value": "agnoster",
+          "label": "agnoster (wymaga Nerd Font)"
+        },
+        {
+          "value": "af-magic",
+          "label": "af-magic"
+        },
+        {
+          "value": "bira",
+          "label": "bira"
+        },
+        {
+          "value": "candy",
+          "label": "candy"
+        },
+        {
+          "value": "ys",
+          "label": "ys"
+        },
+        {
+          "value": "half-life",
+          "label": "half-life"
+        },
+        {
+          "value": "minimal",
+          "label": "minimal"
+        }
+      ],
+      "hint": "Gdy używasz starship, motyw oh-my-zsh jest zastępowany."
+    },
+    {
+      "key": "starshipPreset",
+      "label": "Motyw starship",
+      "type": "select",
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": "Domyślny"
+        },
+        {
+          "value": "plain-text-symbols",
+          "label": "Zwykły tekst (bez specjalnej czcionki)"
+        },
+        {
+          "value": "no-nerd-font",
+          "label": "Bez Nerd Font"
+        },
+        {
+          "value": "nerd-font-symbols",
+          "label": "Symbole Nerd Font"
+        },
+        {
+          "value": "bracketed-segments",
+          "label": "Segmenty w nawiasach"
+        },
+        {
+          "value": "pure-preset",
+          "label": "Pure"
+        },
+        {
+          "value": "pastel-powerline",
+          "label": "Pastel Powerline"
+        },
+        {
+          "value": "tokyo-night",
+          "label": "Tokyo Night"
+        },
+        {
+          "value": "gruvbox-rainbow",
+          "label": "Gruvbox Rainbow"
+        },
+        {
+          "value": "jetpack",
+          "label": "Jetpack"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "shell",
+      "title": "Powłoka",
+      "description": "Zmiany widać w nowym oknie terminala.",
+      "scope": "distro",
+      "list": {
+        "runtime": "wsl-root",
+        "file": "shell.sh",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Składnik",
+            "style": "mono"
+          },
+          {
+            "key": "status",
+            "label": "Stan",
+            "style": "badge"
+          },
+          {
+            "key": "info",
+            "label": "Informacje"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "all",
+          "label": "Zainstaluj wszystko",
+          "icon": "download",
+          "runtime": "wsl-root",
+          "file": "shell.sh",
+          "confirm": "Zainstalować zsh, oh-my-zsh, wtyczki, starship i fzf?"
+        },
+        {
+          "id": "apply-theme",
+          "label": "Zastosuj motywy z ustawień",
+          "icon": "palette",
+          "runtime": "wsl-root",
+          "file": "shell.sh"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "install",
+          "label": "Zainstaluj",
+          "icon": "download",
+          "runtime": "wsl-root",
+          "file": "shell.sh"
+        },
+        {
+          "id": "default",
+          "label": "Ustaw jako domyślną powłokę",
+          "icon": "terminal",
+          "runtime": "wsl-root",
+          "file": "shell.sh"
+        },
+        {
+          "id": "uninstall",
+          "label": "Odinstaluj",
+          "icon": "trash",
+          "danger": true,
+          "runtime": "wsl-root",
+          "file": "shell.sh",
+          "confirm": "Odinstalować {name}?"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Stan": "State",
+      "Zainstaluj": "Install",
+      "Odinstaluj": "Uninstall",
+      "Powłoka: zsh i starship": "Shell: zsh and starship",
+      "zsh, oh-my-zsh, starship, podpowiedzi, kolorowanie i fzf. Ładny i wygodny terminal w kilka kliknięć.": "zsh, oh-my-zsh, starship, suggestions, highlighting and fzf. A nice, handy terminal in a few clicks.",
+      "Motyw oh-my-zsh": "oh-my-zsh theme",
+      "Gdy używasz starship, motyw oh-my-zsh jest zastępowany.": "When you use starship, the oh-my-zsh theme is replaced.",
+      "robbyrussell (domyślny)": "robbyrussell (default)",
+      "agnoster (wymaga Nerd Font)": "agnoster (needs a Nerd Font)",
+      "Motyw starship": "starship theme",
+      "Domyślny": "Default",
+      "Zwykły tekst (bez specjalnej czcionki)": "Plain text (no special font)",
+      "Bez Nerd Font": "No Nerd Font",
+      "Symbole Nerd Font": "Nerd Font symbols",
+      "Segmenty w nawiasach": "Bracketed segments",
+      "Powłoka": "Shell",
+      "Zmiany widać w nowym oknie terminala.": "Changes show up in a new terminal window.",
+      "Składnik": "Component",
+      "Informacje": "Information",
+      "Zainstaluj wszystko": "Install everything",
+      "Zainstalować zsh, oh-my-zsh, wtyczki, starship i fzf?": "Install zsh, oh-my-zsh, plugins, starship and fzf?",
+      "Zastosuj motywy z ustawień": "Apply themes from settings",
+      "Ustaw jako domyślną powłokę": "Set as default shell",
+      "Odinstalować {name}?": "Uninstall {name}?"
+    }
+  }
+}

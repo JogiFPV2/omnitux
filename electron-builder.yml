@@ -1,0 +1,26 @@
+appId: app.omnitux
+productName: OMNITUX
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/**
+  - package.json
+win:
+  target:
+    - nsis
+    - portable
+  # asInvoker: z "requireAdministrator" Chromium nie moze uruchomic procesu GPU (blad 740) i aplikacja sie zamyka.
+  # Uprawnienia administratora aplikacja zdobywa sama przy starcie (src/main/index.ts).
+  requestedExecutionLevel: asInvoker
+# Stale nazwy plikow: landing pobiera zawsze releases/latest/download/OMNITUX-Setup.exe
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: OMNITUX-Setup.${ext}
+portable:
+  artifactName: OMNITUX-portable.${ext}
+# Pluginy wbudowane trafiaja do resources/plugins (czytane przez src/main/plugins.ts).
+extraResources:
+  - from: plugins
+    to: plugins

@@ -1,0 +1,300 @@
+{
+  "id": "docker",
+  "name": "Docker / Podman",
+  "version": "1.0.0",
+  "description": "Kontenery i obrazy w dystrybucji: instalacja silnika, start, stop, logi, powłoka, czyszczenie.",
+  "author": "OMNITUX",
+  "icon": "container",
+  "permissions": [
+    "wsl-root",
+    "network"
+  ],
+  "settings": [
+    {
+      "key": "engine",
+      "label": "Silnik",
+      "type": "select",
+      "default": "docker",
+      "options": [
+        {
+          "value": "docker",
+          "label": "Docker"
+        },
+        {
+          "value": "podman",
+          "label": "Podman"
+        }
+      ],
+      "hint": "Podman działa tu jako root."
+    },
+    {
+      "key": "showAll",
+      "label": "Pokazuj zatrzymane kontenery",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "logLines",
+      "label": "Ile linii logu na start",
+      "type": "number",
+      "default": 200
+    },
+    {
+      "key": "pruneVolumes",
+      "label": "Czyszczenie usuwa też wolumeny",
+      "type": "boolean",
+      "default": false,
+      "hint": "Uwaga: wolumeny mogą mieć dane baz."
+    }
+  ],
+  "views": [
+    {
+      "id": "containers",
+      "title": "Kontenery",
+      "description": "Kontenery Docker/Podman w tej dystrybucji.",
+      "scope": "distro",
+      "refreshSeconds": 10,
+      "list": {
+        "runtime": "wsl-root",
+        "file": "docker.sh",
+        "empty": "Brak kontenerów.",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Nazwa",
+            "style": "mono"
+          },
+          {
+            "key": "image",
+            "label": "Obraz"
+          },
+          {
+            "key": "state",
+            "label": "Stan",
+            "style": "badge"
+          },
+          {
+            "key": "status",
+            "label": "Status"
+          },
+          {
+            "key": "ports",
+            "label": "Porty",
+            "style": "mono"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "install",
+          "label": "Zainstaluj silnik",
+          "icon": "download",
+          "runtime": "wsl-root",
+          "file": "docker.sh",
+          "confirm": "Zainstalować wybrany silnik (Docker albo Podman) w tej dystrybucji?"
+        },
+        {
+          "id": "start-engine",
+          "label": "Uruchom silnik",
+          "icon": "power",
+          "runtime": "wsl-root",
+          "file": "docker.sh"
+        },
+        {
+          "id": "run",
+          "label": "Nowy kontener",
+          "icon": "plus",
+          "runtime": "wsl-root",
+          "file": "docker.sh",
+          "input": {
+            "label": "Obraz i parametry",
+            "placeholder": "-p 8080:80 --name web nginx"
+          }
+        },
+        {
+          "id": "compose-up",
+          "label": "Compose up",
+          "icon": "layers",
+          "runtime": "wsl-root",
+          "file": "docker.sh",
+          "input": {
+            "label": "Folder z compose.yaml (ścieżka w Linuksie)",
+            "placeholder": "/home/user/projekt"
+          }
+        },
+        {
+          "id": "prune",
+          "label": "Wyczyść nieużywane",
+          "icon": "trash",
+          "runtime": "wsl-root",
+          "file": "docker.sh",
+          "confirm": "Usunąć zatrzymane kontenery, nieużywane sieci i obrazy?"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "start",
+          "label": "Start",
+          "icon": "play",
+          "runtime": "wsl-root",
+          "file": "docker.sh"
+        },
+        {
+          "id": "stop",
+          "label": "Stop",
+          "icon": "stop",
+          "runtime": "wsl-root",
+          "file": "docker.sh"
+        },
+        {
+          "id": "restart",
+          "label": "Restart",
+          "icon": "refresh",
+          "runtime": "wsl-root",
+          "file": "docker.sh"
+        },
+        {
+          "id": "logs",
+          "label": "Logi na żywo",
+          "icon": "script",
+          "runtime": "wsl-root",
+          "file": "docker.sh",
+          "terminal": true
+        },
+        {
+          "id": "shell",
+          "label": "Powłoka w kontenerze",
+          "icon": "terminal",
+          "runtime": "wsl-root",
+          "file": "docker.sh",
+          "terminal": true
+        },
+        {
+          "id": "remove",
+          "label": "Usuń kontener",
+          "icon": "trash",
+          "danger": true,
+          "runtime": "wsl-root",
+          "file": "docker.sh",
+          "confirm": "Usunąć kontener {name}? Dane spoza wolumenów przepadną."
+        }
+      ],
+      "summary": {
+        "runtime": "wsl-root",
+        "file": "docker.sh"
+      }
+    },
+    {
+      "id": "images",
+      "title": "Obrazy",
+      "description": "Pobrane obrazy kontenerów.",
+      "scope": "distro",
+      "list": {
+        "runtime": "wsl-root",
+        "file": "docker.sh",
+        "empty": "Brak obrazów.",
+        "columns": [
+          {
+            "key": "repository",
+            "label": "Obraz",
+            "style": "mono"
+          },
+          {
+            "key": "tag",
+            "label": "Tag",
+            "style": "badge"
+          },
+          {
+            "key": "size",
+            "label": "Rozmiar"
+          },
+          {
+            "key": "created",
+            "label": "Utworzony"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "pull",
+          "label": "Pobierz obraz",
+          "icon": "download",
+          "runtime": "wsl-root",
+          "file": "docker.sh",
+          "input": {
+            "label": "Nazwa obrazu",
+            "placeholder": "postgres:17"
+          }
+        },
+        {
+          "id": "prune",
+          "label": "Wyczyść nieużywane",
+          "icon": "trash",
+          "runtime": "wsl-root",
+          "file": "docker.sh",
+          "confirm": "Usunąć nieużywane obrazy i zatrzymane kontenery?"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "run-image",
+          "label": "Uruchom kontener",
+          "icon": "play",
+          "runtime": "wsl-root",
+          "file": "docker.sh"
+        },
+        {
+          "id": "remove-image",
+          "label": "Usuń obraz",
+          "icon": "trash",
+          "danger": true,
+          "runtime": "wsl-root",
+          "file": "docker.sh",
+          "confirm": "Usunąć obraz {repository}:{tag}?"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Rozmiar": "Size",
+      "Stan": "State",
+      "Utworzony": "Created",
+      "Kontenery i obrazy w dystrybucji: instalacja silnika, start, stop, logi, powłoka, czyszczenie.": "Containers and images in the distro: engine install, start, stop, logs, shell, cleanup.",
+      "Silnik": "Engine",
+      "Podman działa tu jako root.": "Podman runs as root here.",
+      "Pokazuj zatrzymane kontenery": "Show stopped containers",
+      "Ile linii logu na start": "Log lines on start",
+      "Czyszczenie usuwa też wolumeny": "Cleanup also removes volumes",
+      "Uwaga: wolumeny mogą mieć dane baz.": "Warning: volumes may contain database data.",
+      "Kontenery": "Containers",
+      "Kontenery Docker/Podman w tej dystrybucji.": "Docker/Podman containers in this distro.",
+      "Nazwa": "Name",
+      "Obraz": "Image",
+      "Porty": "Ports",
+      "Brak kontenerów.": "No containers.",
+      "Zainstaluj silnik": "Install engine",
+      "Zainstalować wybrany silnik (Docker albo Podman) w tej dystrybucji?": "Install the chosen engine (Docker or Podman) in this distro?",
+      "Uruchom silnik": "Start engine",
+      "Nowy kontener": "New container",
+      "Obraz i parametry": "Image and parameters",
+      "Folder z compose.yaml (ścieżka w Linuksie)": "Folder with compose.yaml (Linux path)",
+      "/home/user/projekt": "/home/user/project",
+      "Wyczyść nieużywane": "Clean up unused",
+      "Usunąć zatrzymane kontenery, nieużywane sieci i obrazy?": "Remove stopped containers, unused networks and images?",
+      "Logi na żywo": "Live logs",
+      "Powłoka w kontenerze": "Shell in container",
+      "Usuń kontener": "Remove container",
+      "Usunąć kontener {name}? Dane spoza wolumenów przepadną.": "Remove container {name}? Data outside volumes will be lost.",
+      "Obrazy": "Images",
+      "Pobrane obrazy kontenerów.": "Downloaded container images.",
+      "Brak obrazów.": "No images.",
+      "Pobierz obraz": "Pull image",
+      "Nazwa obrazu": "Image name",
+      "Usunąć nieużywane obrazy i zatrzymane kontenery?": "Remove unused images and stopped containers?",
+      "Uruchom kontener": "Run container",
+      "Usuń obraz": "Remove image",
+      "Usunąć obraz {repository}:{tag}?": "Remove image {repository}:{tag}?"
+    }
+  }
+}

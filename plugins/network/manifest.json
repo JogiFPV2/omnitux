@@ -1,0 +1,169 @@
+{
+  "id": "network",
+  "name": "Sieć i DNS",
+  "version": "1.0.0",
+  "description": "Diagnostyka internetu w dystrybucji, naprawa DNS, MTU dla VPN i tryb sieci mirrored.",
+  "author": "OMNITUX",
+  "icon": "globe",
+  "permissions": [
+    "wsl-root",
+    "windows"
+  ],
+  "settings": [
+    {
+      "key": "dns",
+      "label": "Stałe serwery DNS",
+      "type": "text",
+      "default": "1.1.1.1, 8.8.8.8"
+    },
+    {
+      "key": "lockResolv",
+      "label": "Blokuj /etc/resolv.conf przed zmianami",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "key": "mtu",
+      "label": "MTU (gdy VPN psuje połączenie)",
+      "type": "number",
+      "default": 1400
+    },
+    {
+      "key": "mtuPersist",
+      "label": "Ustawiaj MTU przy każdym starcie",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "dnsTunneling",
+      "label": "Tryb mirrored: tunel DNS",
+      "type": "boolean",
+      "default": true,
+      "hint": "Pomaga z VPN."
+    },
+    {
+      "key": "autoProxy",
+      "label": "Tryb mirrored: proxy z Windows",
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "views": [
+    {
+      "id": "network",
+      "title": "Sieć i DNS",
+      "description": "Mirrored (Windows 11 22H2+) daje tę samą sieć co Windows: porty i LAN działają bez przekierowań.",
+      "scope": "distro",
+      "list": {
+        "runtime": "wsl-root",
+        "file": "net.sh",
+        "columns": [
+          {
+            "key": "check",
+            "label": "Sprawdzenie"
+          },
+          {
+            "key": "value",
+            "label": "Wynik",
+            "style": "mono"
+          },
+          {
+            "key": "state",
+            "label": "Stan",
+            "style": "badge"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "test",
+          "label": "Pełny test",
+          "icon": "activity",
+          "runtime": "wsl-root",
+          "file": "net.sh"
+        },
+        {
+          "id": "dns-fixed",
+          "label": "Stały DNS",
+          "icon": "shield",
+          "runtime": "wsl-root",
+          "file": "net.sh",
+          "confirm": "Ustawić stałe serwery DNS z ustawień pluginu?"
+        },
+        {
+          "id": "dns-auto",
+          "label": "Automatyczny DNS",
+          "icon": "reset",
+          "runtime": "wsl-root",
+          "file": "net.sh"
+        },
+        {
+          "id": "mtu",
+          "label": "Ustaw MTU",
+          "icon": "wrench",
+          "runtime": "wsl-root",
+          "file": "net.sh"
+        },
+        {
+          "id": "mirrored",
+          "label": "Tryb mirrored",
+          "icon": "network",
+          "runtime": "powershell",
+          "file": "wslconfig.ps1",
+          "confirm": "Przełączyć sieć WSL na tryb mirrored? Zadziała po ponownym uruchomieniu WSL."
+        },
+        {
+          "id": "nat",
+          "label": "Tryb NAT",
+          "icon": "network",
+          "runtime": "powershell",
+          "file": "wslconfig.ps1"
+        },
+        {
+          "id": "show",
+          "label": "Pokaż .wslconfig",
+          "icon": "file-code",
+          "runtime": "powershell",
+          "file": "wslconfig.ps1"
+        },
+        {
+          "id": "shutdown",
+          "label": "Uruchom ponownie WSL",
+          "icon": "power",
+          "danger": true,
+          "runtime": "powershell",
+          "file": "wslconfig.ps1",
+          "confirm": "Zatrzymać wszystkie dystrybucje WSL?"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Stan": "State",
+      "Wynik": "Result",
+      "Pokaż .wslconfig": "Show .wslconfig",
+      "Uruchom ponownie WSL": "Restart WSL",
+      "Sieć i DNS": "Network and DNS",
+      "Diagnostyka internetu w dystrybucji, naprawa DNS, MTU dla VPN i tryb sieci mirrored.": "Internet diagnostics in the distro, DNS repair, MTU for VPN and mirrored network mode.",
+      "Stałe serwery DNS": "Fixed DNS servers",
+      "Blokuj /etc/resolv.conf przed zmianami": "Lock /etc/resolv.conf against changes",
+      "MTU (gdy VPN psuje połączenie)": "MTU (when a VPN breaks the connection)",
+      "Ustawiaj MTU przy każdym starcie": "Set MTU on every start",
+      "Tryb mirrored: tunel DNS": "Mirrored mode: DNS tunneling",
+      "Pomaga z VPN.": "Helps with VPN.",
+      "Tryb mirrored: proxy z Windows": "Mirrored mode: proxy from Windows",
+      "Mirrored (Windows 11 22H2+) daje tę samą sieć co Windows: porty i LAN działają bez przekierowań.": "Mirrored (Windows 11 22H2+) gives the same network as Windows: ports and LAN work without forwarding.",
+      "Sprawdzenie": "Check",
+      "Pełny test": "Full test",
+      "Stały DNS": "Fixed DNS",
+      "Ustawić stałe serwery DNS z ustawień pluginu?": "Set fixed DNS servers from the plugin settings?",
+      "Automatyczny DNS": "Automatic DNS",
+      "Ustaw MTU": "Set MTU",
+      "Tryb mirrored": "Mirrored mode",
+      "Przełączyć sieć WSL na tryb mirrored? Zadziała po ponownym uruchomieniu WSL.": "Switch WSL networking to mirrored mode? It takes effect after WSL restarts.",
+      "Tryb NAT": "NAT mode",
+      "Zatrzymać wszystkie dystrybucje WSL?": "Stop all WSL distros?"
+    }
+  }
+}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OMNITUX · Linux z jednego pliku ISO</title>
+<meta name="description" content="OMNITUX instaluje dowolną dystrybucję Linuxa z pliku ISO do WSL albo na osobny dysk. Darmowy, dla Windows 10 i 11.">
+<meta name="theme-color" content="#141413">
+<meta property="og:title" content="OMNITUX · Linux z jednego pliku ISO">
+<meta property="og:description" content="Instalator Linuxa z pliku ISO dla Windows: do WSL albo na osobny dysk.">
+<meta property="og:image" content="assets/og.png">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="fonts.css" as="style">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">Przejdź do treści</a>
+<div class="wrap">
+  <nav class="nav">
+    <a class="logo" href="#top" aria-label="OMNITUX"><img src="assets/logo.svg" alt="" width="30" height="30">OMNITUX</a>
+    <ul>
+      <li><a href="#dwie-drogi" data-t="nav1">Jak działa</a></li>
+      <li><a href="#funkcje" data-t="nav2">Funkcje</a></li>
+      <li><a href="#pobierz" data-t="nav3">Pobierz</a></li>
+      <li><a href="https://github.com/JogiFPV2/omnitux">GitHub</a></li>
+    </ul>
+    <div class="nav-r"><button class="pill" type="button" data-lang-toggle aria-label="Zmień język">EN</button></div>
+  </nav>
+
+  <main id="main">
+  <section class="hero" id="top">
+    <h1 class="headline" aria-label="Linux z jednego pliku ISO.">
+      <span class="w w-linux" aria-hidden="true" data-split>Linux</span>
+      <span class="w w-it" aria-hidden="true" data-t="h1b">z jednego</span><br>
+      <span class="w w-b" aria-hidden="true" data-split data-t="h1c">pliku</span>
+      <span class="w w-b neon" aria-hidden="true" data-neon><span>I</span><span>S</span><span>O</span></span><span class="w w-b dot" aria-hidden="true">.</span>
+    </h1>
+    <div class="side">
+      <p><b>OMNITUX</b> <span data-t="lede">instaluje dowolną dystrybucję z obrazu ISO do WSL albo na osobny dysk. Potem pomaga nią zarządzać.</span></p>
+      <div class="cta"><a class="btn" href="#pobierz" data-dl="setup"><span data-t="cta">Pobierz dla Windows</span></a></div>
+      <p class="meta"><span data-ver>v1.0 beta</span> · <span data-t="win">Windows 10 i 11</span> · <span data-t="free">darmowy</span></p>
+    </div>
+    <svg class="string" viewBox="0 0 1248 160" preserveAspectRatio="none" aria-hidden="true"><path id="s1" fill="none" stroke="#e4ee6b" stroke-width="1.4"/><path id="s2" fill="none" stroke="#c3b8e6" stroke-width=".8" opacity=".6"/></svg>
+    <figure class="shot"><img src="assets/1-dystrybucje.webp" width="2360" height="1520" alt="Lista dystrybucji WSL w aplikacji OMNITUX" data-t-alt="alt1"></figure>
+    <div class="cap"><span data-t="cap1">Dystrybucje WSL. Zwinięte karty, akcje pod ręką.</span><span>Ubuntu · Debian · Arch · Fedora · openSUSE · 20+</span></div>
+  </section>
+
+  <section class="poster" aria-label="ISO do WSL" data-poster>
+    <div class="big p1" data-tube>ISO</div>
+    <div class="big p2" data-tube>WSL</div>
+    <div class="slash"></div>
+    <svg class="branch" viewBox="0 0 420 520" aria-hidden="true"><g class="boil" fill="none" stroke="#e4ee6b" stroke-width="1.6" stroke-linecap="round">
+      <path d="M60 500 C140 380 200 300 360 40"/>
+      <path d="M150 360 C110 330 90 290 96 250 C130 270 152 310 150 360Z"/><path d="M190 300 C240 290 280 260 300 220 C260 216 214 246 190 300Z"/>
+      <path d="M240 210 C210 180 200 140 210 104 C240 126 252 168 240 210Z"/><path d="M300 120 C330 110 356 86 368 56"/></g>
+      <g opacity=".35"><path fill="#c3b8e6" d="M150 360 C110 330 90 290 96 250 C130 270 152 310 150 360Z" transform="translate(8 6)"/><path fill="#a8d5c2" d="M240 210 C210 180 200 140 210 104 C240 126 252 168 240 210Z" transform="translate(8 6)"/></g>
+      <g fill="#c3b8e6"><circle cx="300" cy="300" r="6"/><circle cx="120" cy="190" r="4"/><circle cx="360" cy="170" r="5"/></g></svg>
+    <div class="sp" data-t="inver">w&nbsp;tej wersji</div>
+    <div class="small s1"><b data-t="p1h">Obraz ISO, a potem wybór</b><span data-t="p1">dystrybucja WSL obok Windowsa albo cały osobny dysk</span></div>
+    <div class="small s2"><b data-t="p2h">Pulpity</b><span data-t="p2">KDE Plasma, GNOME, Hyprland, niri, Sway, XFCE i inne</span></div>
+    <div class="small s3"><b data-t="p3h">Zarządzanie</b><span data-t="p3">pakiety, pluginy, pliki, kopie i Most CLI</span></div>
+    <div class="vert" data-t="vert">INSTALATOR LINUXA DLA WINDOWS</div>
+  </section>
+
+  <section class="two" id="dwie-drogi">
+    <div><div class="k">WSL</div><h2><span data-t="wslh">Obok Windowsa.</span><em data-t="wsle">W kilka minut.</em></h2><p data-t="wslp">Wskazujesz ISO, wpisujesz użytkownika i hasło. OMNITUX rozpakowuje system, zakłada konto i włącza systemd.</p>
+      <figure class="mini"><img src="assets/3-instalacja-wsl-postep.webp" loading="lazy" width="2360" height="1520" alt="Instalacja z ISO do WSL, krok 2 z 5" data-t-alt="alt2"></figure></div>
+    <div class="rule"></div>
+    <div><div class="k" data-t="diskk">Osobny dysk</div><h2><span data-t="diskh">Na własnym dysku.</span><em data-t="diske">Z menu startowym.</em></h2><p data-t="diskp">Czyści wybrany dysk, tworzy partycje EFI i ext4 i dodaje Linuxa do menu startowego komputera. Dysk z Windowsem zostaje nietknięty.</p>
+      <figure class="mini"><img src="assets/6-instalacja-na-dysk.webp" loading="lazy" width="2360" height="1520" alt="Instalacja Linuxa na osobny dysk" data-t-alt="alt3"></figure></div>
+  </section>
+
+  <section class="index" id="funkcje">
+    <div class="row"><h3><span data-t="f1">Pulpity</span><sup>13</sup></h3><p data-t="f1p">KDE, GNOME, Hyprland, niri i inne. W oknie, na pełnym ekranie albo bezszwowo.</p></div>
+    <div class="row"><h3 data-t="f2">Pakiety</h3><p data-t="f2p">Zestawy popularnych programów dla kilku dystrybucji naraz, z postępem i anulowaniem.</p></div>
+    <div class="row"><h3><span data-t="f3">Pluginy</span><sup>20</sup></h3><p data-t="f3p">Bazy danych, Supabase, kopie zapasowe, monitor zasobów. Każdy z własnymi ustawieniami.</p></div>
+    <div class="row"><h3>most-cli</h3><p data-t="f4p">claude, codex i inne narzędzia z WSL dostępne prosto z terminala Windows.</p></div>
+    <div class="row"><h3 data-t="f5">10 języków</h3><p data-t="f5p">Polski, angielski, niemiecki, hiszpański, francuski, portugalski, ukraiński, rosyjski, chiński, japoński.</p></div>
+  </section>
+
+  <section class="get" id="pobierz">
+    <div class="get-h"><div class="big2"><span data-t="geth">Włącz</span> <span class="neon" data-neon data-tube-late><span>L</span><span>i</span><span>n</span><span>u</span><span>x</span></span></div></div>
+    <div class="get-b">
+      <div class="dl">
+        <a class="btn" href="https://github.com/JogiFPV2/omnitux/releases/latest/download/OMNITUX-Setup.exe" data-dl="setup"><span data-t="getBtn">Instalator dla Windows</span></a>
+        <a class="ghost" href="https://github.com/JogiFPV2/omnitux/releases/latest/download/OMNITUX-portable.exe" data-dl="portable"><span data-t="getPortable">Wersja przenośna</span></a>
+      </div>
+      <p class="meta"><span data-t="latest">Zawsze najnowsza wersja</span>: <a href="https://github.com/JogiFPV2/omnitux/releases/latest" data-ver>v1.0 beta</a></p>
+      <ul class="req">
+        <li data-t="r1">Windows 10 (19041+) albo Windows 11</li>
+        <li data-t="r2">WSL 2. Brak? Wpisz „wsl --install”.</li>
+        <li data-t="r3">Aplikacja nie ma jeszcze płatnego podpisu, więc SmartScreen może zapytać. Kliknij „Więcej informacji”, a potem „Uruchom mimo to”.</li>
+      </ul>
+    </div>
+  </section>
+  </main>
+
+  <footer class="foot"><span>OMNITUX</span><span data-t="foot">Linux i Windows na jednym komputerze.</span><a href="https://github.com/JogiFPV2/omnitux">GitHub</a></footer>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="boil"><feTurbulence id="turb" type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg>
+<script src="main.js"></script>
+</body>
+</html>

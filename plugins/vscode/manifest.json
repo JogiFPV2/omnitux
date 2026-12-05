@@ -1,0 +1,186 @@
+{
+  "id": "vscode",
+  "name": "VS Code / Cursor",
+  "version": "1.0.0",
+  "description": "Projekty w dystrybucji jednym kliknięciem w VS Code, Cursor albo Windsurf (tryb Remote WSL).",
+  "author": "OMNITUX",
+  "icon": "code",
+  "permissions": [
+    "wsl",
+    "windows",
+    "network"
+  ],
+  "settings": [
+    {
+      "key": "editor",
+      "label": "Edytor",
+      "type": "select",
+      "default": "vscode",
+      "options": [
+        {
+          "value": "vscode",
+          "label": "VS Code"
+        },
+        {
+          "value": "vscode-insiders",
+          "label": "VS Code Insiders"
+        },
+        {
+          "value": "cursor",
+          "label": "Cursor"
+        },
+        {
+          "value": "windsurf",
+          "label": "Windsurf"
+        }
+      ]
+    },
+    {
+      "key": "projectsDir",
+      "label": "Folder projektów w Linuksie",
+      "type": "text",
+      "default": "~/projekty"
+    },
+    {
+      "key": "openAfter",
+      "label": "Otwieraj nowy projekt w edytorze",
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "views": [
+    {
+      "id": "projects",
+      "title": "Projekty",
+      "description": "Foldery z folderu projektów. Edytor działa w Windows, a kod i narzędzia w Linuksie.",
+      "scope": "distro",
+      "list": {
+        "runtime": "wsl",
+        "file": "projects.sh",
+        "empty": "Brak projektów. Utwórz nowy albo sklonuj repozytorium.",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Projekt"
+          },
+          {
+            "key": "lang",
+            "label": "Język",
+            "style": "badge"
+          },
+          {
+            "key": "branch",
+            "label": "Gałąź",
+            "style": "mono"
+          },
+          {
+            "key": "modified",
+            "label": "Zmieniony"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "new",
+          "label": "Nowy projekt",
+          "icon": "plus",
+          "runtime": "wsl",
+          "file": "projects.sh",
+          "input": {
+            "label": "Nazwa folderu",
+            "placeholder": "moja-aplikacja"
+          }
+        },
+        {
+          "id": "clone",
+          "label": "Klonuj repozytorium",
+          "icon": "git",
+          "runtime": "wsl",
+          "file": "projects.sh",
+          "input": {
+            "label": "Adres repozytorium",
+            "placeholder": "https://github.com/jan/projekt.git"
+          }
+        },
+        {
+          "id": "open-home",
+          "label": "Otwórz katalog domowy",
+          "icon": "code",
+          "runtime": "wsl",
+          "file": "projects.sh"
+        },
+        {
+          "id": "extension",
+          "label": "Zainstaluj rozszerzenie WSL",
+          "icon": "download",
+          "runtime": "powershell",
+          "file": "editor.ps1"
+        },
+        {
+          "id": "detect",
+          "label": "Wykryj edytory",
+          "icon": "list",
+          "runtime": "powershell",
+          "file": "editor.ps1"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "open",
+          "label": "Otwórz w edytorze",
+          "icon": "code",
+          "runtime": "wsl",
+          "file": "projects.sh"
+        },
+        {
+          "id": "terminal",
+          "label": "Terminal w folderze",
+          "icon": "terminal",
+          "runtime": "powershell",
+          "file": "editor.ps1"
+        },
+        {
+          "id": "explorer",
+          "label": "Pokaż w Eksploratorze",
+          "icon": "hard-drive",
+          "runtime": "powershell",
+          "file": "editor.ps1"
+        },
+        {
+          "id": "pull",
+          "label": "git pull",
+          "icon": "download",
+          "runtime": "wsl",
+          "file": "projects.sh"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Projekt": "Project",
+      "Nowy projekt": "New project",
+      "moja-aplikacja": "my-app",
+      "Język": "Language",
+      "Adres repozytorium": "Repository address",
+      "Gałąź": "Branch",
+      "Pokaż w Eksploratorze": "Show in Explorer",
+      "Projekty w dystrybucji jednym kliknięciem w VS Code, Cursor albo Windsurf (tryb Remote WSL).": "Projects in the distro in one click in VS Code, Cursor or Windsurf (Remote WSL mode).",
+      "Edytor": "Editor",
+      "Folder projektów w Linuksie": "Projects folder in Linux",
+      "Otwieraj nowy projekt w edytorze": "Open a new project in the editor",
+      "Projekty": "Projects",
+      "Foldery z folderu projektów. Edytor działa w Windows, a kod i narzędzia w Linuksie.": "Folders from the projects folder. The editor runs in Windows, the code and tools in Linux.",
+      "Zmieniony": "Modified",
+      "Brak projektów. Utwórz nowy albo sklonuj repozytorium.": "No projects. Create a new one or clone a repository.",
+      "Nazwa folderu": "Folder name",
+      "Klonuj repozytorium": "Clone repository",
+      "https://github.com/jan/projekt.git": "https://github.com/jan/project.git",
+      "Otwórz katalog domowy": "Open home folder",
+      "Zainstaluj rozszerzenie WSL": "Install WSL extension",
+      "Wykryj edytory": "Detect editors",
+      "Otwórz w edytorze": "Open in editor",
+      "Terminal w folderze": "Terminal in folder"
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "id": "scripts",
+  "name": "Galeria skryptów",
+  "version": "1.0.0",
+  "description": "Gotowe skrypty do typowych zadań (język polski, git, DNS, sprzątanie…) i miejsce na Twoje własne.",
+  "author": "OMNITUX",
+  "icon": "script",
+  "permissions": [
+    "wsl-root",
+    "network"
+  ],
+  "settings": [
+    {
+      "key": "userDir",
+      "label": "Folder Twoich skryptów (w Linuksie)",
+      "type": "text",
+      "default": "~/omnitux-skrypty"
+    },
+    {
+      "key": "timezone",
+      "label": "Strefa czasowa",
+      "type": "text",
+      "default": "Europe/Warsaw"
+    },
+    {
+      "key": "gitName",
+      "label": "git: imię i nazwisko",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "gitEmail",
+      "label": "git: e-mail",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "dns",
+      "label": "Serwery DNS",
+      "type": "text",
+      "default": "1.1.1.1, 8.8.8.8"
+    }
+  ],
+  "views": [
+    {
+      "id": "gallery",
+      "title": "Galeria skryptów",
+      "description": "Kliknij „…” przy skrypcie, aby go uruchomić albo podejrzeć.",
+      "scope": "distro",
+      "list": {
+        "runtime": "wsl-root",
+        "file": "gallery.sh",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Skrypt"
+          },
+          {
+            "key": "category",
+            "label": "Kategoria",
+            "style": "badge"
+          },
+          {
+            "key": "who",
+            "label": "Jako"
+          },
+          {
+            "key": "description",
+            "label": "Opis"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "new",
+          "label": "Nowy skrypt",
+          "icon": "plus",
+          "runtime": "wsl-root",
+          "file": "gallery.sh",
+          "input": {
+            "label": "Nazwa pliku",
+            "placeholder": "moj-skrypt.sh"
+          }
+        },
+        {
+          "id": "folder",
+          "label": "Otwórz folder skryptów",
+          "icon": "hard-drive",
+          "runtime": "wsl-root",
+          "file": "gallery.sh"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "run",
+          "label": "Uruchom",
+          "icon": "play",
+          "runtime": "wsl-root",
+          "file": "gallery.sh",
+          "confirm": "Uruchomić „{name}”? {description}"
+        },
+        {
+          "id": "show",
+          "label": "Pokaż kod",
+          "icon": "file-code",
+          "runtime": "wsl-root",
+          "file": "gallery.sh"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Galeria skryptów": "Script gallery",
+      "Gotowe skrypty do typowych zadań (język polski, git, DNS, sprzątanie…) i miejsce na Twoje własne.": "Ready scripts for common tasks (language, git, DNS, cleanup…) and a place for your own.",
+      "Folder Twoich skryptów (w Linuksie)": "Your scripts folder (in Linux)",
+      "Strefa czasowa": "Time zone",
+      "git: imię i nazwisko": "git: full name",
+      "Serwery DNS": "DNS servers",
+      "Kliknij „…” przy skrypcie, aby go uruchomić albo podejrzeć.": "Click “…” next to a script to run or view it.",
+      "Skrypt": "Script",
+      "Kategoria": "Category",
+      "Jako": "As",
+      "Opis": "Description",
+      "Nowy skrypt": "New script",
+      "Nazwa pliku": "File name",
+      "moj-skrypt.sh": "my-script.sh",
+      "Otwórz folder skryptów": "Open scripts folder",
+      "Uruchom": "Run",
+      "Uruchomić „{name}”? {description}": "Run “{name}”? {description}",
+      "Pokaż kod": "Show code"
+    }
+  }
+}

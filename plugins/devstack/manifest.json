@@ -1,0 +1,195 @@
+{
+  "id": "devstack",
+  "name": "Środowiska programistyczne",
+  "version": "1.0.0",
+  "description": "Node, Python, Go, Rust, Java i Bun jednym kliknięciem. Instalacja w katalogu domowym, bez psucia pakietów systemu.",
+  "author": "OMNITUX",
+  "icon": "code",
+  "permissions": [
+    "wsl",
+    "wsl-root",
+    "network"
+  ],
+  "settings": [
+    {
+      "key": "nodeVersion",
+      "label": "Node.js: wersja",
+      "type": "text",
+      "default": "lts",
+      "hint": "lts albo numer, np. 22."
+    },
+    {
+      "key": "corepack",
+      "label": "Node.js: włącz corepack (pnpm, yarn)",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "pythonVersion",
+      "label": "Python: wersja",
+      "type": "text",
+      "default": "3.13"
+    },
+    {
+      "key": "goVersion",
+      "label": "Go: wersja",
+      "type": "text",
+      "default": "latest",
+      "hint": "latest albo np. 1.24.2."
+    },
+    {
+      "key": "rustToolchain",
+      "label": "Rust: toolchain",
+      "type": "select",
+      "default": "stable",
+      "options": [
+        {
+          "value": "stable",
+          "label": "stable"
+        },
+        {
+          "value": "beta",
+          "label": "beta"
+        },
+        {
+          "value": "nightly",
+          "label": "nightly"
+        }
+      ]
+    },
+    {
+      "key": "javaVersion",
+      "label": "Java: wersja główna (Temurin)",
+      "type": "select",
+      "default": "21",
+      "options": [
+        {
+          "value": "25",
+          "label": "25 LTS"
+        },
+        {
+          "value": "21",
+          "label": "21 LTS"
+        },
+        {
+          "value": "17",
+          "label": "17 LTS"
+        },
+        {
+          "value": "11",
+          "label": "11 LTS"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "stack",
+      "title": "Środowiska programistyczne",
+      "description": "Najpierw użyj „Wymagane pakiety” (curl, git, kompilator).",
+      "scope": "distro",
+      "list": {
+        "runtime": "wsl",
+        "file": "devstack.sh",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Język"
+          },
+          {
+            "key": "status",
+            "label": "Stan",
+            "style": "badge"
+          },
+          {
+            "key": "version",
+            "label": "Wersja",
+            "style": "mono"
+          },
+          {
+            "key": "manager",
+            "label": "Menedżer"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "prereq",
+          "label": "Wymagane pakiety",
+          "icon": "package",
+          "runtime": "wsl-root",
+          "file": "devstack.sh"
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "install",
+          "label": "Zainstaluj",
+          "icon": "download",
+          "runtime": "wsl",
+          "file": "devstack.sh"
+        },
+        {
+          "id": "update",
+          "label": "Aktualizuj",
+          "icon": "refresh",
+          "runtime": "wsl",
+          "file": "devstack.sh"
+        },
+        {
+          "id": "versions",
+          "label": "Zainstalowane wersje",
+          "icon": "list",
+          "runtime": "wsl",
+          "file": "devstack.sh"
+        },
+        {
+          "id": "use",
+          "label": "Ustaw wersję…",
+          "icon": "settings",
+          "runtime": "wsl",
+          "file": "devstack.sh",
+          "input": {
+            "label": "Wersja",
+            "placeholder": "np. 20, 3.12, nightly, 21.0.5-tem"
+          }
+        },
+        {
+          "id": "uninstall",
+          "label": "Odinstaluj",
+          "icon": "trash",
+          "danger": true,
+          "runtime": "wsl",
+          "file": "devstack.sh",
+          "confirm": "Usunąć {name} z katalogu domowego?"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Stan": "State",
+      "Wersja": "Version",
+      "Zainstaluj": "Install",
+      "Odinstaluj": "Uninstall",
+      "Środowiska programistyczne": "Dev environments",
+      "Node, Python, Go, Rust, Java i Bun jednym kliknięciem. Instalacja w katalogu domowym, bez psucia pakietów systemu.": "Node, Python, Go, Rust, Java and Bun in one click. Installed in your home folder, without breaking system packages.",
+      "Node.js: wersja": "Node.js: version",
+      "lts albo numer, np. 22.": "lts or a number, e.g. 22.",
+      "Node.js: włącz corepack (pnpm, yarn)": "Node.js: enable corepack (pnpm, yarn)",
+      "Python: wersja": "Python: version",
+      "Go: wersja": "Go: version",
+      "latest albo np. 1.24.2.": "latest or e.g. 1.24.2.",
+      "Java: wersja główna (Temurin)": "Java: major version (Temurin)",
+      "Najpierw użyj „Wymagane pakiety” (curl, git, kompilator).": "First use “Required packages” (curl, git, compiler).",
+      "Język": "Language",
+      "Menedżer": "Manager",
+      "Wymagane pakiety": "Required packages",
+      "Aktualizuj": "Update",
+      "Zainstalowane wersje": "Installed versions",
+      "Ustaw wersję…": "Set version…",
+      "np. 20, 3.12, nightly, 21.0.5-tem": "e.g. 20, 3.12, nightly, 21.0.5-tem",
+      "Usunąć {name} z katalogu domowego?": "Remove {name} from the home folder?"
+    }
+  }
+}

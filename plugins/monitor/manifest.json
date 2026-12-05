@@ -1,0 +1,214 @@
+{
+  "id": "monitor",
+  "name": "Monitor zasobów",
+  "version": "1.0.0",
+  "description": "Pamięć, procesor i dyski WSL na żywo. Limity RAM, procesorów i swap w .wslconfig.",
+  "author": "OMNITUX",
+  "icon": "gauge",
+  "permissions": [
+    "windows"
+  ],
+  "settings": [
+    {
+      "key": "memory",
+      "label": "Limit RAM dla WSL",
+      "type": "text",
+      "default": "",
+      "hint": "Np. 8GB. Puste = domyślnie (połowa RAM komputera)."
+    },
+    {
+      "key": "processors",
+      "label": "Liczba procesorów",
+      "type": "number",
+      "default": 0,
+      "hint": "0 = wszystkie."
+    },
+    {
+      "key": "swap",
+      "label": "Swap",
+      "type": "text",
+      "default": "",
+      "hint": "Np. 4GB albo 0 GB. Puste = domyślnie (25% RAM)."
+    },
+    {
+      "key": "autoMemoryReclaim",
+      "label": "Oddawanie wolnej pamięci do Windows",
+      "type": "select",
+      "default": "gradual",
+      "options": [
+        {
+          "value": "keep",
+          "label": "Nie zmieniaj"
+        },
+        {
+          "value": "gradual",
+          "label": "Stopniowo (zalecane)"
+        },
+        {
+          "value": "dropcache",
+          "label": "Od razu"
+        },
+        {
+          "value": "disabled",
+          "label": "Wyłączone"
+        }
+      ]
+    },
+    {
+      "key": "sparseVhd",
+      "label": "Nowe dyski VHDX jako sparse (same się zmniejszają)",
+      "type": "select",
+      "default": "keep",
+      "options": [
+        {
+          "value": "keep",
+          "label": "Nie zmieniaj"
+        },
+        {
+          "value": "true",
+          "label": "Tak"
+        },
+        {
+          "value": "false",
+          "label": "Nie"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "monitor",
+      "title": "Monitor zasobów",
+      "description": "Odświeża się co 5 sekund. Limity ustawisz w ustawieniach pluginu.",
+      "scope": "global",
+      "refreshSeconds": 5,
+      "list": {
+        "runtime": "powershell",
+        "file": "monitor.ps1",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Nazwa"
+          },
+          {
+            "key": "state",
+            "label": "Stan",
+            "style": "badge"
+          },
+          {
+            "key": "ram",
+            "label": "RAM w Linuksie"
+          },
+          {
+            "key": "win",
+            "label": "RAM w Windows"
+          },
+          {
+            "key": "cpu",
+            "label": "Procesor"
+          },
+          {
+            "key": "disk",
+            "label": "Dysk VHDX"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "apply-limits",
+          "label": "Zapisz limity do .wslconfig",
+          "icon": "save",
+          "runtime": "powershell",
+          "file": "monitor.ps1"
+        },
+        {
+          "id": "show-config",
+          "label": "Pokaż .wslconfig",
+          "icon": "file-code",
+          "runtime": "powershell",
+          "file": "monitor.ps1"
+        },
+        {
+          "id": "reclaim-all",
+          "label": "Zwolnij pamięć",
+          "icon": "zap",
+          "runtime": "powershell",
+          "file": "monitor.ps1"
+        },
+        {
+          "id": "shutdown",
+          "label": "Uruchom ponownie WSL",
+          "icon": "power",
+          "danger": true,
+          "runtime": "powershell",
+          "file": "monitor.ps1",
+          "confirm": "Zatrzymać wszystkie dystrybucje WSL? Otwarte programy w Linuksie zostaną zamknięte."
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "top",
+          "label": "Procesy (htop)",
+          "icon": "activity",
+          "runtime": "powershell",
+          "file": "monitor.ps1",
+          "terminal": true
+        },
+        {
+          "id": "reclaim",
+          "label": "Zwolnij pamięć",
+          "icon": "zap",
+          "runtime": "powershell",
+          "file": "monitor.ps1"
+        },
+        {
+          "id": "terminate",
+          "label": "Zatrzymaj",
+          "icon": "stop",
+          "danger": true,
+          "runtime": "powershell",
+          "file": "monitor.ps1",
+          "confirm": "Zatrzymać {name}?"
+        }
+      ],
+      "summary": {
+        "runtime": "powershell",
+        "file": "monitor.ps1"
+      }
+    }
+  ],
+  "locales": {
+    "en": {
+      "Stan": "State",
+      "Nazwa": "Name",
+      "Monitor zasobów": "Resource monitor",
+      "Pamięć, procesor i dyski WSL na żywo. Limity RAM, procesorów i swap w .wslconfig.": "WSL memory, CPU and disks live. RAM, CPU and swap limits in .wslconfig.",
+      "Limit RAM dla WSL": "RAM limit for WSL",
+      "Np. 8GB. Puste = domyślnie (połowa RAM komputera).": "E.g. 8GB. Empty = default (half of the computer's RAM).",
+      "Liczba procesorów": "Number of processors",
+      "0 = wszystkie.": "0 = all.",
+      "Np. 4GB albo 0 GB. Puste = domyślnie (25% RAM).": "E.g. 4GB or 0 GB. Empty = default (25% of RAM).",
+      "Oddawanie wolnej pamięci do Windows": "Return free memory to Windows",
+      "Nie zmieniaj": "Don't change",
+      "Stopniowo (zalecane)": "Gradually (recommended)",
+      "Od razu": "Immediately",
+      "Wyłączone": "Disabled",
+      "Nowe dyski VHDX jako sparse (same się zmniejszają)": "New VHDX disks as sparse (shrink by themselves)",
+      "Tak": "Yes",
+      "Nie": "No",
+      "Odświeża się co 5 sekund. Limity ustawisz w ustawieniach pluginu.": "Refreshes every 5 seconds. Set limits in the plugin settings.",
+      "RAM w Linuksie": "RAM in Linux",
+      "RAM w Windows": "RAM in Windows",
+      "Procesor": "Processor",
+      "Dysk VHDX": "VHDX disk",
+      "Zapisz limity do .wslconfig": "Save limits to .wslconfig",
+      "Pokaż .wslconfig": "Show .wslconfig",
+      "Zwolnij pamięć": "Free memory",
+      "Uruchom ponownie WSL": "Restart WSL",
+      "Zatrzymać wszystkie dystrybucje WSL? Otwarte programy w Linuksie zostaną zamknięte.": "Stop all WSL distros? Open Linux programs will be closed.",
+      "Procesy (htop)": "Processes (htop)",
+      "Zatrzymaj": "Stop",
+      "Zatrzymać {name}?": "Stop {name}?"
+    }
+  }
+}

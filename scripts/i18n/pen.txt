@@ -1,0 +1,516 @@
+0|Backups
+1|Automatic distro backups on a Windows schedule, with the oldest ones removed.
+2|Backup folder (Windows)
+3|Empty = %USERPROFILE%\WSL-backups. Ideally another disk or a network drive.
+4|Which distros
+5|* = all, or names separated by commas.
+6|Skip
+7|When
+8|Daily
+9|Weekly (Sunday)
+10|After signing in to Windows
+11|Time
+12|If the computer was off, the backup runs after it starts.
+13|How many backups to keep per distro
+14|Format
+15|tar (smaller)
+16|vhdx (faster)
+17|Folder for restored distros
+18|Empty = %LOCALAPPDATA%\OMNITUX\distros.
+19|Set the schedule in the plugin settings and click “Save schedule”.
+20|Distro
+21|Date
+22|Size
+23|File
+24|No backups.
+25|Save schedule
+26|Back up now
+27|Back up now? This may take ten minutes or more.
+28|Status and log
+29|Open folder
+30|Turn off schedule
+31|Turn off automatic backups?
+32|Restore as a new distro
+33|Name of the restored distro
+34|Ubuntu-from-backup
+35|Show file
+36|Delete backup
+37|Delete the backup of {distro} from {date}?
+38|Cron jobs
+39|Jobs that run automatically at set times in the distro: list, add, enable and test.
+40|Whose jobs
+41|My user
+42|The root user
+43|Cron only works while the distro is running.
+44|Command
+45|State
+46|No jobs. Add the first one with the “New job” button.
+47|New job
+48|Time and command (min hour day month weekday)
+49|0 3 * * * /home/jan/backup.sh   or   @daily command
+50|Install cron
+51|Start
+52|Start on launch
+53|Logs
+54|Run now
+55|Enable / disable
+56|Delete
+57|Delete the job “{command}”?
+58|Databases
+59|PostgreSQL, MySQL (MariaDB) and Redis in the distro, plus Supabase locally (CLI + Docker) and online.
+60|PostgreSQL: port
+61|PostgreSQL: password of the postgres user
+62|Set during installation and “Apply settings”.
+63|MySQL: port
+64|MySQL: root password (for TCP connections)
+65|Redis: port
+66|Redis: password
+67|Empty = no password.
+68|Access from the LAN
+69|Databases listen on 0.0.0.0. The LAN also needs port forwarding (Ports plugin).
+70|Backup folder (in Linux)
+71|Supabase: local project folder
+72|Supabase local: skip services
+73|E.g. imgproxy,vector,logflare – faster start, less RAM.
+74|Supabase online: access token
+75|supabase.com → Account → Access Tokens. Stored locally in the app settings.
+76|Supabase online: organization id
+77|Supabase online: region for new projects
+78|Frankfurt (eu-central-1)
+79|Ireland (eu-west-1)
+80|London (eu-west-2)
+81|Paris (eu-west-3)
+82|Stockholm (eu-north-1)
+83|Virginia (us-east-1)
+84|California (us-west-1)
+85|Singapore (ap-southeast-1)
+86|Supabase online: database password
+87|For new projects and linking.
+88|Supabase online: default project (ref)
+89|PostgreSQL, MySQL and Redis in this distro.
+90|Database
+91|Version
+92|Port
+93|Address
+94|Install
+95|Install {name} in this distro?
+96|Stop
+97|Console
+98|New database
+99|Database name
+100|my_app
+101|Show databases
+102|Connection details
+103|Apply settings (port, password, LAN)
+104|Backup
+105|Uninstall
+106|Uninstall {name}? Packages will be removed (apt purge) and data may be lost. Make a backup first.
+107|Supabase local
+108|Full Supabase on Docker in this distro. Requires the Docker plugin.
+109|Key
+110|Value
+111|Supabase local is not running. Create a project and click Start.
+112|Install CLI
+113|New local project
+114|Open Studio
+115|New migration
+116|Migration name
+117|add_customers_table
+118|Schema diff
+119|TypeScript types
+120|Reset database
+121|Wipe the local database and run migrations again? Local data will be lost.
+122|Supabase online
+123|Projects on supabase.com. Enter a token in the plugin settings.
+124|Project
+125|Ref
+126|Region
+127|Created
+128|No projects in the account.
+129|New project
+130|Project name
+131|my-app
+132|Organizations
+133|Push migrations
+134|Send local migrations to the linked online project?
+135|Pull schema
+136|Open dashboard
+137|Link to local project
+138|API keys
+139|Deploy Edge Functions
+140|Deploy all functions from the local project to {name}?
+141|Dev environments
+142|Node, Python, Go, Rust, Java and Bun in one click. Installed in your home folder, without breaking system packages.
+143|Node.js: version
+144|lts or a number, e.g. 22.
+145|Node.js: enable corepack (pnpm, yarn)
+146|Python: version
+147|Go: version
+148|latest or e.g. 1.24.2.
+149|Rust: toolchain
+153|Java: major version (Temurin)
+158|First use “Required packages” (curl, git, compiler).
+159|Language
+160|Manager
+161|Required packages
+162|Update
+163|Installed versions
+164|Set version…
+165|e.g. 20, 3.12, nightly, 21.0.5-tem
+166|Remove {name} from the home folder?
+167|Docker / Podman
+168|Containers and images in the distro: engine install, start, stop, logs, shell, cleanup.
+169|Engine
+170|Podman runs as root here.
+173|Show stopped containers
+174|Log lines on start
+175|Cleanup also removes volumes
+176|Warning: volumes may contain database data.
+177|Containers
+178|Docker/Podman containers in this distro.
+179|Name
+180|Image
+181|Status
+182|Ports
+183|No containers.
+184|Install engine
+185|Install the chosen engine (Docker or Podman) in this distro?
+186|Start engine
+187|New container
+188|Image and parameters
+190|Compose up
+191|Folder with compose.yaml (Linux path)
+192|/home/user/project
+193|Clean up unused
+194|Remove stopped containers, unused networks and images?
+195|Restart
+196|Live logs
+197|Shell in container
+198|Remove container
+199|Remove container {name}? Data outside volumes will be lost.
+200|Images
+201|Downloaded container images.
+202|Tag
+203|No images.
+204|Pull image
+205|Image name
+207|Remove unused images and stopped containers?
+208|Run container
+209|Remove image
+210|Remove image {repository}:{tag}?
+211|Dotfiles from git
+212|Your config files (.bashrc, .gitconfig, .config/…) from a git repository: pull, link and push changes.
+213|Repository address
+214|E.g. git@github.com:jan/dotfiles.git (a private repo needs an SSH key).
+215|Branch
+216|Repository folder in Linux
+217|Install method
+218|Links to files (each file separately)
+219|GNU stow (folder = package)
+220|Script from the repo (install.sh / bootstrap.sh)
+221|Skip in the repo root
+222|Extra names separated by commas. Always skipped: .git, README, LICENSE, install.sh.
+223|Commit author: name
+224|Commit author: e-mail
+225|Dotfiles
+226|Old files are moved to ~/.dotfiles-backup before being replaced.
+227|In home folder
+228|Changes
+229|No repository. Enter the address in the settings and click “Pull”.
+230|Pull / update
+231|Apply all
+232|Link files from the repository into the home folder? Existing files will be moved to ~/.dotfiles-backup.
+233|Add file to repo
+234|File from the home folder
+235|.bashrc or .config/starship.toml
+236|Push changes
+237|Change description
+238|Git status
+239|Link
+240|Show changes
+241|Replace link with a copy
+242|Replace the link ~/{name} with a regular copy of the file?
+243|GPU and CUDA
+244|Graphics card in WSL: diagnostics, CUDA Toolkit, GPU in Docker containers and an OpenGL test.
+245|CUDA Toolkit version
+246|Empty = latest. E.g. 12-6 for CUDA 12.6.
+247|Image for the Docker GPU test
+248|Install the graphics driver only in Windows. In Linux install just the CUDA Toolkit.
+249|Item
+250|Result
+252|Install CUDA Toolkit
+253|Install CUDA Toolkit from the NVIDIA repository (several GB)?
+254|GPU in Docker
+255|Install NVIDIA Container Toolkit and configure Docker?
+256|Docker GPU test
+257|OpenGL test
+258|PyTorch test
+259|Resource monitor
+260|WSL memory, CPU and disks live. RAM, CPU and swap limits in .wslconfig.
+261|RAM limit for WSL
+262|E.g. 8GB. Empty = default (half of the computer's RAM).
+263|Number of processors
+264|0 = all.
+265|Swap
+266|E.g. 4GB or 0 GB. Empty = default (25% of RAM).
+267|Return free memory to Windows
+268|Don't change
+269|Gradually (recommended)
+270|Immediately
+271|Disabled
+272|New VHDX disks as sparse (shrink by themselves)
+273|Yes
+274|No
+275|Refreshes every 5 seconds. Set limits in the plugin settings.
+276|RAM in Linux
+277|RAM in Windows
+278|Processor
+279|VHDX disk
+280|Save limits to .wslconfig
+281|Show .wslconfig
+282|Free memory
+283|Restart WSL
+284|Stop all WSL distros? Open Linux programs will be closed.
+285|Processes (htop)
+286|Stop
+287|Stop {name}?
+288|Network and DNS
+289|Internet diagnostics in the distro, DNS repair, MTU for VPN and mirrored network mode.
+290|Fixed DNS servers
+291|Lock /etc/resolv.conf against changes
+292|MTU (when a VPN breaks the connection)
+293|Set MTU on every start
+294|Mirrored mode: DNS tunneling
+295|Helps with VPN.
+296|Mirrored mode: proxy from Windows
+297|Mirrored (Windows 11 22H2+) gives the same network as Windows: ports and LAN work without forwarding.
+298|Check
+299|Full test
+300|Fixed DNS
+301|Set fixed DNS servers from the plugin settings?
+302|Automatic DNS
+303|Set MTU
+304|Mirrored mode
+305|Switch WSL networking to mirrored mode? It takes effect after WSL restarts.
+306|NAT mode
+307|Stop all WSL distros?
+308|Ports and LAN
+309|Ports that programs in the distro listen on. Share them with other devices on the network (portproxy + firewall).
+310|Listen address in Windows
+311|0.0.0.0 = all network adapters.
+312|Open the port in Windows Firewall
+313|Firewall profile
+314|Private networks only (home, work)
+315|All networks
+316|Hide localhost-only ports
+317|Ports in this distro. From Windows they work on localhost; share them on the LAN with the button.
+318|Program
+319|On the LAN
+320|No program is listening on a TCP port.
+321|Forward port
+322|Port or windows_port:linux_port
+323|3000 or 8080:80
+324|Refresh after WSL restart
+325|Show forwards
+326|Remove all
+327|Remove all forwards and firewall rules added by OMNITUX?
+328|Open in browser
+329|Share on the LAN
+330|Share port {port} ({process}) with other devices on the network?
+331|Stop sharing
+332|Script gallery
+333|Ready scripts for common tasks (language, git, DNS, cleanup…) and a place for your own.
+334|Your scripts folder (in Linux)
+335|Time zone
+336|git: full name
+337|git: e-mail
+338|DNS servers
+339|Click “…” next to a script to run or view it.
+340|Script
+341|Category
+342|As
+343|Description
+344|New script
+345|File name
+346|my-script.sh
+347|Open scripts folder
+348|Run
+349|Run “{name}”? {description}
+350|Show code
+351|Shell: zsh and starship
+352|zsh, oh-my-zsh, starship, suggestions, highlighting and fzf. A nice, handy terminal in a few clicks.
+353|oh-my-zsh theme
+354|When you use starship, the oh-my-zsh theme is replaced.
+355|robbyrussell (default)
+356|agnoster (needs a Nerd Font)
+363|starship theme
+364|Default
+365|Plain text (no special font)
+366|No Nerd Font
+367|Nerd Font symbols
+368|Bracketed segments
+374|Shell
+375|Changes show up in a new terminal window.
+376|Component
+377|Information
+378|Install everything
+379|Install zsh, oh-my-zsh, plugins, starship and fzf?
+380|Apply themes from settings
+381|Set as default shell
+382|Uninstall {name}?
+383|Snapshots
+384|Save the distro state before a risky change and go back to it in one click.
+385|Snapshot folder (Windows)
+386|Empty = %USERPROFILE%\WSL-snapshots.
+387|tar (smaller, slower)
+388|vhdx (fast, larger, WSL 2)
+389|How many snapshots to keep per distro
+390|0 = no limit. The oldest are removed.
+391|Folder for new distros
+392|A snapshot is a full copy of the distro in a file.
+393|No snapshots of this distro.
+394|Take snapshot
+395|Short description (optional)
+396|before-update
+397|Restore this state
+398|Restore the state from {date}? All changes after that date will be lost. WSL will be stopped.
+399|New distro from this state
+400|New distro name
+402|Delete snapshot
+403|Delete the snapshot from {date}?
+404|SSH keys
+405|SSH keys in the distro: create, clipboard, copy between Windows and Linux, hosts in ~/.ssh/config.
+406|New key type
+407|Ed25519 (recommended)
+410|New key file name
+411|Empty = id_<type>, e.g. id_ed25519.
+412|New key passphrase
+413|Key for new hosts in config
+414|E.g. id_ed25519. Empty = default SSH key.
+415|Files in ~/.ssh in this distro.
+416|Type
+417|Comment
+418|Fingerprint
+419|Private
+420|No keys. Create a new one or import from Windows.
+421|New key
+422|Comment (usually an e-mail)
+424|Import from Windows
+425|Copy keys from C:\Users\…\.ssh to Linux? Existing files won't be overwritten.
+426|Connection test
+427|Add host
+428|alias user@host[:port]
+429|server jan@10.0.0.5:22
+430|Show ~/.ssh/config
+431|Copy public key to clipboard
+432|Show public key
+433|Copy to Windows
+434|Copy {name} to C:\Users\…\.ssh? A file with this name will be overwritten.
+435|Send to server (ssh-copy-id)
+436|user@host
+438|Delete key
+439|Delete key {name}? Without a backup it can't be recovered.
+440|systemd services
+441|Services in the distro: start, stop, restart, autostart and logs.
+442|Show
+443|Active services only
+444|All services
+445|Name filter
+446|E.g. ssh or docker. Empty shows everything.
+447|Log lines to show
+448|Services running in this distro.
+449|Service
+450|Autostart
+451|No services.
+452|Enable systemd
+453|Write systemd=true to /etc/wsl.conf? The distro must be restarted afterwards.
+454|Restart distro
+455|Stop the distro? Programs open in it will be closed.
+456|Enable autostart
+457|Disable autostart
+458|Block (mask)
+459|Block {unit}? The service won't start until you unblock it (systemctl unmask).
+460|Distro templates
+461|Set up a distro once, save it as a template and create new ones from it in seconds.
+462|Templates folder (Windows)
+463|Empty = %USERPROFILE%\WSL-templates.
+464|Clean up before saving (cache, temporary files)
+465|A new distro gets its own hostname
+466|Templates
+467|Choose a distro at the top to save it as a template.
+468|Template
+469|From distro
+470|No templates.
+471|Save selected as template
+472|Name: description
+473|node-dev: Ubuntu with Node, Docker and zsh
+474|New distro from template
+475|client-project
+476|Delete template
+477|Delete template {name}?
+478|Updates
+479|System update in all distros with one click (apt, pacman, dnf, zypper, apk).
+480|Update type (apt)
+481|upgrade (safe)
+482|full-upgrade (also dependency changes)
+483|Remove unneeded packages after updating
+484|Running distros only
+485|Stop the distro after updating if it was off
+486|Skip distros
+487|Names separated by commas.
+488|Update all distros or the selected one.
+489|Notes
+490|No distros.
+491|Update all
+492|Update the system in all distros? This may take a few minutes.
+493|Update WSL itself
+494|What can be updated
+495|Update the system in {distro}?
+496|USB in WSL
+497|USB sticks, Arduino, card readers and other USB devices in Linux, via usbipd-win.
+498|An attached device disappears from Windows until you detach it.
+500|Device
+502|No USB devices.
+503|Install usbipd
+504|Detach all
+505|Attach to WSL
+506|Attach “{device}” to WSL? It will no longer be visible in Windows.
+507|Attach automatically
+508|Detach from WSL
+509|Stop sharing
+510|Disk compaction
+511|ext4.vhdx files grow and never shrink by themselves. This plugin reclaims free space on the Windows disk.
+512|Method
+513|Automatic (Optimize-VHD, or diskpart if missing)
+514|Optimize-VHD (needs Hyper-V)
+515|diskpart (also works on Windows Home)
+516|fstrim in Linux first
+517|Marks free space so compaction reclaims more.
+518|Compaction stops WSL during the operation.
+519|File size
+520|Sparse
+521|No WSL 2 distros.
+522|Compact all
+523|Stop WSL and compact the disks of all distros? This may take a few minutes.
+524|Compact
+525|Stop WSL and compact the disk of {distro} ({size})?
+526|Enable sparse mode
+527|Stop WSL and enable sparse for {distro}? The file will release free space by itself.
+528|Show in Explorer
+529|VS Code / Cursor
+530|Projects in the distro in one click in VS Code, Cursor or Windsurf (Remote WSL mode).
+531|Editor
+536|Projects folder in Linux
+537|Open a new project in the editor
+538|Projects
+539|Folders from the projects folder. The editor runs in Windows, the code and tools in Linux.
+540|Modified
+541|No projects. Create a new one or clone a repository.
+542|Folder name
+543|Clone repository
+544|https://github.com/jan/project.git
+545|Open home folder
+546|Install WSL extension
+547|Detect editors
+548|Open in editor
+549|Terminal in folder

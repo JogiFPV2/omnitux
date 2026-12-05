@@ -1,0 +1,176 @@
+{
+  "id": "systemd",
+  "name": "Usługi systemd",
+  "version": "1.0.0",
+  "description": "Lista usług w dystrybucji: start, stop, restart, autostart i logi.",
+  "author": "OMNITUX",
+  "icon": "server",
+  "permissions": [
+    "wsl",
+    "wsl-root",
+    "windows"
+  ],
+  "settings": [
+    {
+      "key": "scope",
+      "label": "Pokazuj",
+      "type": "select",
+      "default": "loaded",
+      "options": [
+        {
+          "value": "loaded",
+          "label": "Tylko aktywne usługi"
+        },
+        {
+          "value": "all",
+          "label": "Wszystkie usługi"
+        }
+      ]
+    },
+    {
+      "key": "filter",
+      "label": "Filtr nazwy",
+      "type": "text",
+      "default": "",
+      "hint": "Np. ssh albo docker. Puste pokazuje wszystko."
+    },
+    {
+      "key": "journalLines",
+      "label": "Ile linii logu pokazać",
+      "type": "number",
+      "default": 100
+    }
+  ],
+  "views": [
+    {
+      "id": "services",
+      "title": "Usługi systemd",
+      "description": "Usługi działające w tej dystrybucji.",
+      "scope": "distro",
+      "list": {
+        "runtime": "wsl",
+        "file": "list.sh",
+        "empty": "Brak usług.",
+        "columns": [
+          {
+            "key": "unit",
+            "label": "Usługa",
+            "style": "mono"
+          },
+          {
+            "key": "state",
+            "label": "Stan",
+            "style": "badge"
+          },
+          {
+            "key": "enabled",
+            "label": "Autostart",
+            "style": "badge"
+          },
+          {
+            "key": "description",
+            "label": "Opis"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "enable-systemd",
+          "label": "Włącz systemd",
+          "icon": "power",
+          "runtime": "wsl-root",
+          "file": "enable-systemd.sh",
+          "confirm": "Zapisać systemd=true w /etc/wsl.conf? Potem trzeba uruchomić dystrybucję ponownie."
+        },
+        {
+          "id": "restart-distro",
+          "label": "Uruchom ponownie dystrybucję",
+          "icon": "refresh",
+          "runtime": "powershell",
+          "script": "wsl.exe --terminate $env:OMNITUX_DISTRO\nWrite-Output \"Zatrzymano $env:OMNITUX_DISTRO. Wystartuje przy następnym odświeżeniu.\"",
+          "confirm": "Zatrzymać dystrybucję? Otwarte programy w niej zostaną zamknięte."
+        }
+      ],
+      "rowActions": [
+        {
+          "id": "start",
+          "label": "Start",
+          "icon": "play",
+          "runtime": "wsl-root",
+          "script": "systemctl start \"$OMNITUX_ROW_UNIT\" && systemctl --no-pager status \"$OMNITUX_ROW_UNIT\" | head -n 5"
+        },
+        {
+          "id": "stop",
+          "label": "Stop",
+          "icon": "stop",
+          "runtime": "wsl-root",
+          "script": "systemctl stop \"$OMNITUX_ROW_UNIT\" && echo \"Zatrzymano $OMNITUX_ROW_UNIT\""
+        },
+        {
+          "id": "restart",
+          "label": "Restart",
+          "icon": "refresh",
+          "runtime": "wsl-root",
+          "script": "systemctl restart \"$OMNITUX_ROW_UNIT\" && systemctl --no-pager status \"$OMNITUX_ROW_UNIT\" | head -n 5"
+        },
+        {
+          "id": "enable",
+          "label": "Włącz autostart",
+          "icon": "power",
+          "runtime": "wsl-root",
+          "script": "systemctl enable \"$OMNITUX_ROW_UNIT\""
+        },
+        {
+          "id": "disable",
+          "label": "Wyłącz autostart",
+          "icon": "stop",
+          "runtime": "wsl-root",
+          "script": "systemctl disable \"$OMNITUX_ROW_UNIT\""
+        },
+        {
+          "id": "logs",
+          "label": "Logi na żywo",
+          "icon": "script",
+          "runtime": "wsl-root",
+          "terminal": true,
+          "script": "journalctl -u \"$OMNITUX_ROW_UNIT\" -n \"${OMNITUX_SET_JOURNALLINES:-100}\" -f"
+        },
+        {
+          "id": "mask",
+          "label": "Zablokuj (mask)",
+          "icon": "trash",
+          "danger": true,
+          "runtime": "wsl-root",
+          "confirm": "Zablokować {unit}? Usługa nie wystartuje, dopóki jej nie odblokujesz (systemctl unmask).",
+          "script": "systemctl mask --now \"$OMNITUX_ROW_UNIT\""
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "en": {
+      "Stan": "State",
+      "Logi na żywo": "Live logs",
+      "Opis": "Description",
+      "Usługi systemd": "systemd services",
+      "Lista usług w dystrybucji: start, stop, restart, autostart i logi.": "Services in the distro: start, stop, restart, autostart and logs.",
+      "Pokazuj": "Show",
+      "Tylko aktywne usługi": "Active services only",
+      "Wszystkie usługi": "All services",
+      "Filtr nazwy": "Name filter",
+      "Np. ssh albo docker. Puste pokazuje wszystko.": "E.g. ssh or docker. Empty shows everything.",
+      "Ile linii logu pokazać": "Log lines to show",
+      "Usługi działające w tej dystrybucji.": "Services running in this distro.",
+      "Usługa": "Service",
+      "Brak usług.": "No services.",
+      "Włącz systemd": "Enable systemd",
+      "Zapisać systemd=true w /etc/wsl.conf? Potem trzeba uruchomić dystrybucję ponownie.": "Write systemd=true to /etc/wsl.conf? The distro must be restarted afterwards.",
+      "Uruchom ponownie dystrybucję": "Restart distro",
+      "Zatrzymać dystrybucję? Otwarte programy w niej zostaną zamknięte.": "Stop the distro? Programs open in it will be closed.",
+      "Włącz autostart": "Enable autostart",
+      "Wyłącz autostart": "Disable autostart",
+      "Zablokuj (mask)": "Block (mask)",
+      "Zablokować {unit}? Usługa nie wystartuje, dopóki jej nie odblokujesz (systemctl unmask).": "Block {unit}? The service won't start until you unblock it (systemctl unmask)."
+    }
+  }
+}
