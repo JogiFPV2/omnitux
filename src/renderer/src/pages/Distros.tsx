@@ -190,7 +190,9 @@ function DistroCard({ d, open, onToggle, onChanged, onFiles, onPackages, onGui, 
           <div className="grid grid-cols-2 divide-y rounded-xl border sm:grid-cols-3 sm:divide-y-0 lg:grid-cols-6 lg:divide-x">
             <Stat value={d.diskBytes !== null ? formatBytes(d.diskBytes) : '—'} label={tr('na dysku')} />
             <Stat value={`WSL ${d.version}`} label={tr('wersja')} />
-            <Stat value={desk?.desktop ?? '—'} label={desk ? tr('pulpit · {0}', desk.mode) : tr('pulpit')} />
+            <button className="min-w-0 text-left hover:bg-accent/40" title={tr('Zmień lub dodaj pulpit…')} onClick={onGui}>
+              <Stat value={desk?.desktop ?? '—'} label={desk ? tr('pulpit · {0}', desk.mode) : tr('pulpit')} />
+            </button>
             <Stat value={info?.user ?? '—'} label={tr('użytkownik')} />
             <Stat value={info?.prettyName ?? (d.running ? '…' : '—')} label={tr('system')} />
             <Stat value={<span title={d.basePath ?? ''}>{d.basePath ?? '—'}</span>} label={tr('folder')} />
@@ -198,8 +200,9 @@ function DistroCard({ d, open, onToggle, onChanged, onFiles, onPackages, onGui, 
           <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <ActionGroup title={tr('Uruchamianie')}>
               {d.running ? <ActionItem icon={<SquareTerminal />} label={tr('Terminal')} onClick={terminal} /> : <ActionItem icon={<Play />} label={tr('Uruchom w tle')} onClick={start} disabled={starting} />}
-              <ActionItem icon={<Monitor />} label={tr('Pulpit')} hint={desk ? `${desk.desktop} · ${desk.mode}` : tr('wybierz')} onClick={desktop} />
-              <ActionItem icon={<Settings2 />} label={tr('Zmień lub dodaj pulpit…')} onClick={onGui} />
+              {/* Klik w pulpit pokazuje ustawienia (zmiana, doinstalowanie); start jest osobna pozycja. */}
+              {desk && <ActionItem icon={<Play />} label={tr('Uruchom pulpit')} onClick={desktop} />}
+              <ActionItem icon={<Monitor />} label={tr('Pulpit')} hint={desk ? `${desk.desktop} · ${desk.mode}` : tr('wybierz')} onClick={onGui} />
               <ActionItem icon={<FolderOpen />} label={tr('Eksplorator Windows')} onClick={() => wsl.openExplorer(d.name)} />
             </ActionGroup>
             <ActionGroup title={tr('Oprogramowanie')}>
