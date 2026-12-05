@@ -905,3 +905,5 @@
 904|Paso 2 de 2 · Importar
 905|Instalando escritorio {0}
 906|Instalando componentes del escritorio
+907|Extrayendo directamente en WSL (sin archivo temporal en el disco de Windows).\n
+908|Importado junto con la extracción.\n

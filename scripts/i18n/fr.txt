@@ -905,3 +905,5 @@
 904|Étape 2 sur 2 · Import
 905|Installation du bureau {0}
 906|Installation des composants du bureau
+907|Extraction directe dans WSL (sans fichier temporaire sur le disque Windows).\n
+908|Importé en même temps que l’extraction.\n

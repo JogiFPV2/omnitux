@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Moon, Sun } from 'lucide-react'
 import { Sidebar, type PageId } from './components/Sidebar'
 import { Button } from './components/ui/button'
@@ -37,6 +37,8 @@ const TITLES: Record<string, string> = {
   settings: tr('Ustawienia')
 }
 
+const KEEP_ALIVE: string[] = ['download', 'wsl', 'disk', 'partitions', 'bulk']
+
 export default function App() {
   const [page, setPage] = useState<PageId>('home')
   const [handoffIso, setHandoffIso] = useState<IsoFile | null>(null)
@@ -52,6 +54,18 @@ export default function App() {
   const settingsPlugin = plugins.find((p) => p.manifest.id === settingsFor)
   const { bar } = usePluginBar()
   const pluginBar = <PluginBar onNavigate={setPage} onSettings={setSettingsFor} />
+  // Strony z dlugimi zadaniami zostaja zamontowane po pierwszym otwarciu: zmiana zakladki nie gubi
+  // formularza, postepu ani dalszych krokow (np. doinstalowania pakietow po instalacji w WSL).
+  const [kept, setKept] = useState<string[]>([])
+  useEffect(() => {
+    if (KEEP_ALIVE.includes(page) && !kept.includes(page)) setKept((k) => [...k, page])
+  }, [page, kept])
+  const keep = (id: PageId, el: ReactNode) =>
+    (page === id || kept.includes(id)) && (
+      <div key={id} hidden={page !== id}>
+        {el}
+      </div>
+    )
 
   return (
     <div className="flex h-full">
@@ -76,12 +90,12 @@ export default function App() {
           <div className="mx-auto max-w-5xl px-8 py-8">
             <ErrorBoundary resetKey={page}>
             {page === 'home' && <HomePage system={system} onNavigate={setPage} />}
-            {page === 'download' && <DownloadPage onUse={(f) => { setHandoffIso(f); setPage('wsl') }} />}
-            {page === 'wsl' && <WslPage system={system.info} initialIso={handoffIso} onIsoTaken={() => setHandoffIso(null)} />}
-            {page === 'disk' && <DiskPage system={system.info} />}
-            {page === 'partitions' && <PartitionsPage />}
+            {keep('download', <DownloadPage onUse={(f) => { setHandoffIso(f); setPage('wsl') }} />)}
+            {keep('wsl', <WslPage system={system.info} initialIso={handoffIso} onIsoTaken={() => setHandoffIso(null)} />)}
+            {keep('disk', <DiskPage system={system.info} />)}
+            {keep('partitions', <PartitionsPage />)}
             {page === 'distros' && <DistrosPage onBulk={(d) => { setBulkDistro(d); setPage('bulk') }} />}
-            {page === 'bulk' && <BulkPage initialDistro={bulkDistro} />}
+            {keep('bulk', <BulkPage initialDistro={bulkDistro} />)}
             {page === 'plugins' && <PluginsPage onOpenView={(p, v) => setPage(`plugin:${p}:${v}`)} />}
             {page === 'cli' && <CliBridgePage />}
             {pluginPage &&

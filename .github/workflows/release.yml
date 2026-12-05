@@ -10,6 +10,10 @@ on:
       tag:
         description: 'Tag wydania (np. v1.0.0-beta)'
         required: true
+      test:
+        description: 'Wersja testowa (pre-release, nie zmienia releases/latest ani strony)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -35,7 +39,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
+          TEST: ${{ github.event.inputs.test }}
         run: |
+          if [ "$TEST" = "true" ]; then
+            gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --title "OMNITUX $TAG (test)" --notes "Wersja testowa. Strona dalej pobiera ostatnie zwykłe wydanie." --target "$GITHUB_SHA"
+            gh release upload "$TAG" dist/OMNITUX-Setup.exe dist/OMNITUX-portable.exe --clobber
+            exit 0
+          fi
           # Zwykłe wydanie (nie "pre-release"), żeby link releases/latest zawsze na nie wskazywał.
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "OMNITUX $TAG" --notes-file .github/RELEASE_NOTES.md --target "$GITHUB_SHA"
           gh release upload "$TAG" dist/OMNITUX-Setup.exe dist/OMNITUX-portable.exe --clobber

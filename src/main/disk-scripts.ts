@@ -248,12 +248,10 @@ T=$W/target
 mkdir -p $T
 mount "$ROOTD" $T
 
-echo "@@TOTAL $(du -sk $R 2>/dev/null | awk '{print $1}')"
+echo "@@TOTAL $(size_kb)"
 echo ">>> Kopiowanie systemu"
-(cd $R && tar --numeric-owner --xattrs --xattrs-include='*' -cpf - \
-  --exclude=./proc/* --exclude=./sys/* --exclude=./dev/* --exclude=./run/* --exclude=./tmp/* \
-  --exclude=./swapfile --exclude=./swap.img \
-  --checkpoint=2000 --checkpoint-action='echo=@@P %{w}T' .) | (cd $T && tar --numeric-owner --xattrs --xattrs-include='*' -xpf -)
+XINC='*'
+mk_tar | (cd $T && tar --numeric-owner --xattrs --xattrs-include='*' -xpf - --checkpoint=2000 --checkpoint-action='echo=@@P %{r}T')
 mkdir -p $T/proc $T/sys $T/dev $T/run $T/tmp $T/boot/efi
 chmod 1777 $T/tmp
 mount "$ESPD" $T/boot/efi

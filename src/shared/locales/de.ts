@@ -906,6 +906,8 @@ const d: Record<string, string> = {
   "Krok 1 z 2 · Eksport": "Schritt 1 von 2 · Export",
   "Krok 2 z 2 · Import": "Schritt 2 von 2 · Import",
   "Instalacja pulpitu {0}": "Desktop {0} wird installiert",
-  "Instalacja składników pulpitu": "Desktop-Komponenten werden installiert"
+  "Instalacja składników pulpitu": "Desktop-Komponenten werden installiert",
+  "Rozpakowuję prosto do WSL (bez pliku tymczasowego na dysku Windows).\n": "Entpacke direkt in WSL (ohne temporäre Datei auf dem Windows-Laufwerk).\n",
+  "Zaimportowano razem z rozpakowaniem.\n": "Zusammen mit dem Entpacken importiert.\n"
 }
 export default d

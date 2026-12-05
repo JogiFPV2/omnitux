@@ -28,7 +28,13 @@ trap cleanup EXIT INT TERM
 cleanup
 [ -f "$ISO" ] || { echo "Nie widzę pliku ISO w WSL: $ISO" >&2; exit 3; }
 
+# Doinstalowanie narzedzia w pomocniku, gdy go brakuje (cicho; brak sieci = brak narzedzia).
+need() { command -v "$1" >/dev/null 2>&1 || apk add --no-cache "$2" >/dev/null 2>&1 || true; command -v "$1" >/dev/null 2>&1; }
+
+SPECS="$*"
 i=0
+SQOFF=""
+SQLEN=""
 LOWER=""
 for spec in "$@"; do
   i=$((i + 1))
@@ -41,7 +47,12 @@ for spec in "$@"; do
   if [ "$fs" = squashfuse ]; then
     command -v squashfuse >/dev/null 2>&1 || apk add --no-cache squashfuse fuse >/dev/null 2>&1 || { echo "Nie mogę zainstalować squashfuse w pomocniku (brak sieci?)." >&2; exit 5; }
     modprobe fuse 2>/dev/null || true
-    squashfuse -o "offset=$off" "$ISO" $W/l$i 2>$W/err || { echo "Nie mogę zamontować warstwy $i (squashfuse): $(cat $W/err)" >&2; exit 5; }
+    # squashfuse_ll (niskopoziomowy, wielowatkowy) jest wyraznie szybszy od zwyklego squashfuse.
+    SQF=squashfuse
+    command -v squashfuse_ll >/dev/null 2>&1 && SQF=squashfuse_ll
+    $SQF -o "offset=$off" "$ISO" $W/l$i 2>$W/err || squashfuse -o "offset=$off" "$ISO" $W/l$i 2>$W/err || { echo "Nie mogę zamontować warstwy $i (squashfuse): $(cat $W/err)" >&2; exit 5; }
+    SQOFF=$off
+    SQLEN=$len
     if [ -z "$LOWER" ]; then LOWER=$W/l$i; else LOWER=$W/l$i:$LOWER; fi
     continue
   fi
@@ -79,6 +90,42 @@ if [ ! -d $R/etc ]; then
   done
 fi
 [ -d $R/etc ] || { echo "W obrazie nie ma systemu plików Linuxa (brak /etc)." >&2; exit 7; }
+
+# Rozmiar systemu po rozpakowaniu (KB). Liczenie plik po pliku (du) przez FUSE i dysk Windows trwa minuty,
+# wiec: obraz ext4 -> zajete miejsce z df; squashfs -> suma rozmiarow z metadanych (unsquashfs -lls, bez danych).
+size_kb() {
+  if [ "$R" = "$W/inner" ]; then df -k $R | awk 'NR==2{print $3}'; return; fi
+  if need unsquashfs squashfs-tools; then
+    t=0
+    for spec in $SPECS; do
+      f=$(echo "$spec" | cut -d: -f3)
+      case "$f" in squashfs|squashfuse|"") ;; *) t=-1; break ;; esac
+      k=$(unsquashfs -o "$(echo "$spec" | cut -d: -f1)" -lls "$ISO" 2>/dev/null | awk '{s+=$3} END{print int(s/1024)}')
+      [ -n "$k" ] && [ "$k" -gt 0 ] || { t=-1; break; }
+      t=$((t + k))
+    done
+    [ "$t" -gt 0 ] && { echo $t; return; }
+  fi
+  du -sk $R 2>/dev/null | awk '{print $1}'
+}
+
+# Caly system jako tar na stdout. XINC = ktore xattr zabrac (domyslnie tylko capabilities).
+mk_tar() {
+  # Jedna warstwa squashfs bez wbudowanego jadru zstd: sqfs2tar czyta obraz wprost (ok. 2x szybciej niz tar przez FUSE).
+  [ -n "$XINC" ] || XINC=security.capability
+  if [ $i = 1 ] && [ -n "$SQOFF" ] && [ "$R" = "$W/root" ] && need sqfs2tar squashfs-tools-ng; then
+    dev=$(losetup -f --show -r -o "$SQOFF" --sizelimit "$SQLEN" "$ISO")
+    echo "$dev" >> $W/loops
+    echo ">>> sqfs2tar (bez FUSE)" >&2
+    sqfs2tar -r . "$dev"
+  else
+    cd $R
+    tar --numeric-owner --xattrs --xattrs-include="$XINC" -cpf - \
+      --exclude=./proc/* --exclude=./sys/* --exclude=./dev/* --exclude=./run/* --exclude=./tmp/* \
+      --exclude=./swapfile --exclude=./swap.img .
+    cd /
+  fi
+}
 `
 
 /** Wypisuje dane o systemie z ISO jako KEY=VALUE. */
@@ -91,22 +138,27 @@ echo "id=$(get ID)"
 echo "idLike=$(get ID_LIKE)"
 echo "name=$(get PRETTY_NAME)"
 echo "version=$(get VERSION_ID)"
-echo "sizeKb=$(du -sk $R 2>/dev/null | awk '{print $1}')"
+echo "sizeKb=$(size_kb)"
 echo "@@OMNITUX_END@@"
 `
 
 /** Pakuje system z ISO do pliku tar. $2 = plik wynikowy (sciezka w Linuksie). Postep: linie "@@P <bajty>". */
 export const BUILD = MOUNT + String.raw`
 OUT=$OUTF
-echo "@@TOTAL $(du -sk $R 2>/dev/null | awk '{print $1}')"
-echo ">>> Pakowanie systemu do $OUT"
-cd $R
-tar --numeric-owner --xattrs --xattrs-include='security.capability' -cpf "$OUT" \
-  --exclude=./proc/* --exclude=./sys/* --exclude=./dev/* --exclude=./run/* --exclude=./tmp/* \
-  --exclude=./swapfile --exclude=./swap.img \
-  --checkpoint=2000 --checkpoint-action='echo=@@P %{w}T' .
-cd /
-echo ">>> Spakowano: $(du -k "$OUT" | awk '{print $1}') KB"
+( set -o pipefail ) 2>/dev/null && set -o pipefail
+# Komunikaty ida na stderr: przy instalacji strumieniowej stdout to sam plik tar (prosto do wsl --import).
+# Postep: same liczby (bajty) z pv na stderr albo "@@P bajty" z punktow kontrolnych tar.
+if need pv pv; then
+  if [ -n "$OUT" ]; then echo ">>> Pakowanie systemu do $OUT" >&2; mk_tar | pv -f -n -b -i 1 > "$OUT"
+  else echo ">>> Rozpakowanie prosto do WSL" >&2; mk_tar | pv -f -n -b -i 1
+  fi
+else
+  if [ -n "$OUT" ]; then echo ">>> Pakowanie systemu do $OUT" >&2; mk_tar > "$OUT"
+  else echo ">>> Rozpakowanie prosto do WSL" >&2; mk_tar
+  fi
+fi
+[ -n "$OUT" ] && echo ">>> Spakowano: $(du -k "$OUT" | awk '{print $1}') KB" >&2
+true
 `
 
 /**

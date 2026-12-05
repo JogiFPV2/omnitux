@@ -46,6 +46,44 @@ export function exec(file: string, args: string[], out?: Out, stdin?: string, ct
   })
 }
 
+/**
+ * Potok wsl.exe (pomocnik, tar na stdout) -> wsl.exe --import ... - (tar ze stdin).
+ * stderr pomocnika idzie do onLog (postep i dziennik), wyjscie importu do out.
+ */
+function pipeImport(src: string[], dst: string[], onLog: Out, out: Out, ctl: { child: ChildProcess | null; child2?: ChildProcess | null }): Promise<{ code: number; error?: string }> {
+  return new Promise((resolve) => {
+    const a = spawn('wsl.exe', src, { windowsHide: true, env: ENV })
+    const b = spawn('wsl.exe', dst, { windowsHide: true, env: ENV })
+    ctl.child = a
+    ctl.child2 = b
+    let codeA: number | null = null
+    let codeB: number | null = null
+    let errB = ''
+    const finish = () => {
+      if (codeA === null || codeB === null) return
+      const code = codeA !== 0 ? codeA : codeB
+      resolve({ code, error: code === 0 ? undefined : codeB !== 0 && errB.trim() ? errB.trim().split(/\r?\n/).slice(-3).join('\n') : undefined })
+    }
+    a.stdout.pipe(b.stdin)
+    a.stdin.end()
+    // Zamkniety import (np. blad) nie moze wywrocic aplikacji przez EPIPE.
+    b.stdin.on('error', () => {})
+    a.stdout.on('error', () => {})
+    a.stderr.on('data', (d: Buffer) => onLog(String(d).replace(/\0/g, '')))
+    const onB = (d: Buffer) => {
+      const s = String(d).replace(/\0/g, '')
+      errB = (errB + s).slice(-4000)
+      out(s)
+    }
+    b.stdout.on('data', onB)
+    b.stderr.on('data', onB)
+    a.on('error', (e) => { onLog(e.message + '\n'); codeA = 1; b.kill(); finish() })
+    b.on('error', (e) => { out(e.message + '\n'); codeB = 1; a.kill(); finish() })
+    a.on('close', (c) => { codeA = c ?? 1; if (codeA !== 0) b.kill(); finish() })
+    b.on('close', (c) => { codeB = c ?? 1; if (codeB !== 0) a.kill(); finish() })
+  })
+}
+
 export const wslRoot = (distro: string, script: string, args: string[] = []) => ['-d', distro, '-u', 'root', '--exec', 'sh', '-c', script, 'sh', ...args]
 
 export async function distroNames(): Promise<string[]> {
@@ -180,7 +218,7 @@ interface Step {
 export function install(sender: WebContents, o: IsoInstallOptions): number {
   validateOptions(o)
   const id = nextJobId()
-  const ctl: { child: ChildProcess | null } = { child: null }
+  const ctl: { child: ChildProcess | null; child2?: ChildProcess | null } = { child: null }
   // eslint-disable-next-line prefer-const
   let send: (ch: string, ...a: unknown[]) => void = () => {}
   const out: Out = (s) => send('job:output', s)
@@ -188,6 +226,8 @@ export function install(sender: WebContents, o: IsoInstallOptions): number {
   const tarPath = join(o.folder, `${o.name}-rootfs.tar`)
   let info: IsoInfo | null = null
   let layout: IsoLayout | null = null
+  // Nowe WSL (ze Sklepu, ma "wsl --version") przyjmuje tar ze stdin: wtedy bez pliku tymczasowego.
+  let stream = false
 
   const steps: Step[] = [
     {
@@ -199,7 +239,8 @@ export function install(sender: WebContents, o: IsoInstallOptions): number {
         await mkdir(o.folder, { recursive: true })
         const fs = await statfs(o.folder)
         const free = Number(fs.bavail) * Number(fs.bsize)
-        const need = info.sizeKb * 1024 * 2.2
+        stream = (await exec('wsl.exe', ['--version'])).code === 0
+        const need = info.sizeKb * 1024 * (stream ? 1.3 : 2.2)
         out(tr('Rozmiar systemu: {0} GB, wolne miejsce: {1} GB\n', (info.sizeKb / 1048576).toFixed(1), (free / 1073741824).toFixed(1)))
         if (need > free) throw new Error(tr('Za mało miejsca. Potrzeba ok. {0} GB (plik tymczasowy i dysk WSL).', (need / 1073741824).toFixed(1)))
       }
@@ -207,31 +248,42 @@ export function install(sender: WebContents, o: IsoInstallOptions): number {
     {
       label: tr('Rozpakowanie systemu z ISO'),
       run: async (out) => {
-        let total = info?.sizeKb ?? 0
+        const total = info?.sizeKb ?? 0
         let buf = ''
-        const r = await run(
-          'wsl.exe',
-          wslRoot(HELPER, BUILD, [o.iso, tarPath, ...specs(layout!)]),
-          (s) => {
-            buf += s
-            const lines = buf.split('\n')
-            buf = lines.pop() ?? ''
-            for (const l of lines) {
-              const t = l.match(/@@TOTAL (\d+)/)
-              const p = l.match(/@@P (\d+)/)
-              if (t) total = Number(t[1]) || total
-              else if (p) send('job:progress', Math.round(Number(p[1]) / 1024), total)
-              else out(l + '\n')
-            }
+        // stderr pomocnika: same liczby = bajty z pv, "@@P n" = stary format, reszta to dziennik.
+        const onLog = (s: string) => {
+          buf += s
+          const lines = buf.split(/\r?\n/)
+          buf = lines.pop() ?? ''
+          for (const l of lines) {
+            const p = l.match(/^(?:@@P )?(\d+)$/)
+            if (p) send('job:progress', Math.round(Number(p[1]) / 1024), total)
+            else if (l.trim()) out(l + '\n')
           }
-        )
-        if (r.code !== 0) throw new Error(tr('Rozpakowanie nie powiodło się (szczegóły w dzienniku).'))
+        }
+        if (stream) {
+          // Bez pliku tymczasowego: tar z pomocnika idzie potokiem prosto do "wsl --import ... -".
+          out(tr('Rozpakowuję prosto do WSL (bez pliku tymczasowego na dysku Windows).\n'))
+          const r = await pipeImport(wslRoot(HELPER, BUILD, [o.iso, '-', ...specs(layout!)]), ['--import', o.name, o.folder, '-', '--version', '2'], onLog, out, ctl)
+          if (r.code !== 0) {
+            if ((await distroNames()).includes(o.name)) await exec('wsl.exe', ['--unregister', o.name])
+            throw new Error(r.error || tr('Rozpakowanie nie powiodło się (szczegóły w dzienniku).'))
+          }
+        } else {
+          const r = await run('wsl.exe', wslRoot(HELPER, BUILD, [o.iso, tarPath, ...specs(layout!)]), onLog)
+          if (r.code !== 0) throw new Error(tr('Rozpakowanie nie powiodło się (szczegóły w dzienniku).'))
+        }
         send('job:progress', total, total)
       }
     },
     {
       label: tr('Import do WSL'),
       run: async (out) => {
+        if (stream) {
+          if (!(await distroNames()).includes(o.name)) throw new Error(tr('wsl --import nie powiódł się.'))
+          out(tr('Zaimportowano razem z rozpakowaniem.\n'))
+          return
+        }
         const r = await run('wsl.exe', ['--import', o.name, o.folder, tarPath, '--version', '2'], out)
         if (r.code !== 0) throw new Error(tr('wsl --import nie powiódł się.'))
       }
@@ -273,6 +325,7 @@ export function install(sender: WebContents, o: IsoInstallOptions): number {
       bytesStep: [1, 4, 86],
       cancel: async () => {
         ctl.child?.kill()
+        ctl.child2?.kill()
         // Rozpakowanie dziala w pomocniku – jego zatrzymanie konczy prace w Linuksie.
         await exec('wsl.exe', ['--terminate', HELPER])
       }

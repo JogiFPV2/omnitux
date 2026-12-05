@@ -906,6 +906,8 @@ const d: Record<string, string> = {
   "Krok 1 z 2 · Eksport": "手順 1/2 · エクスポート",
   "Krok 2 z 2 · Import": "手順 2/2 · インポート",
   "Instalacja pulpitu {0}": "デスクトップ {0} をインストール中",
-  "Instalacja składników pulpitu": "デスクトップ部品をインストール中"
+  "Instalacja składników pulpitu": "デスクトップ部品をインストール中",
+  "Rozpakowuję prosto do WSL (bez pliku tymczasowego na dysku Windows).\n": "WSL へ直接展開しています（Windows ディスクに一時ファイルを作りません）。\n",
+  "Zaimportowano razem z rozpakowaniem.\n": "展開と同時にインポートしました。\n"
 }
 export default d

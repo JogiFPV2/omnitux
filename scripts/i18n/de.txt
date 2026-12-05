@@ -905,3 +905,5 @@
 904|Schritt 2 von 2 · Import
 905|Desktop {0} wird installiert
 906|Desktop-Komponenten werden installiert
+907|Entpacke direkt in WSL (ohne temporäre Datei auf dem Windows-Laufwerk).\n
+908|Zusammen mit dem Entpacken importiert.\n

@@ -905,3 +905,5 @@
 904|Step 2 of 2 · Import
 905|Installing desktop {0}
 906|Installing desktop components
+907|Extracting straight into WSL (no temporary file on the Windows disk).\n
+908|Imported together with extraction.\n

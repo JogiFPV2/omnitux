@@ -906,6 +906,8 @@ const d: Record<string, string> = {
   "Krok 1 z 2 · Eksport": "第 1 步，共 2 步 · 导出",
   "Krok 2 z 2 · Import": "第 2 步，共 2 步 · 导入",
   "Instalacja pulpitu {0}": "正在安装桌面 {0}",
-  "Instalacja składników pulpitu": "正在安装桌面组件"
+  "Instalacja składników pulpitu": "正在安装桌面组件",
+  "Rozpakowuję prosto do WSL (bez pliku tymczasowego na dysku Windows).\n": "直接解压到 WSL（不在 Windows 磁盘上生成临时文件）。\n",
+  "Zaimportowano razem z rozpakowaniem.\n": "已在解压时一并导入。\n"
 }
 export default d

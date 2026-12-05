@@ -906,6 +906,8 @@ const d: Record<string, string> = {
   "Krok 1 z 2 · Eksport": "Крок 1 з 2 · Експорт",
   "Krok 2 z 2 · Import": "Крок 2 з 2 · Імпорт",
   "Instalacja pulpitu {0}": "Встановлення стільниці {0}",
-  "Instalacja składników pulpitu": "Встановлення компонентів стільниці"
+  "Instalacja składników pulpitu": "Встановлення компонентів стільниці",
+  "Rozpakowuję prosto do WSL (bez pliku tymczasowego na dysku Windows).\n": "Розпаковую одразу у WSL (без тимчасового файлу на диску Windows).\n",
+  "Zaimportowano razem z rozpakowaniem.\n": "Імпортовано разом із розпакуванням.\n"
 }
 export default d

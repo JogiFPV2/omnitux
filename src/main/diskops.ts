@@ -330,7 +330,7 @@ foreach ($p in @($e, $r)) { Write-Output ('@@P ' + $p.PartitionNumber + ' ' + $p
             buf = lines.pop() ?? ''
             for (const l of lines) {
               const t = l.match(/@@TOTAL (\d+)/)
-              const p = l.match(/@@P (\d+)/)
+              const p = l.match(/@@P (?:[a-z]: )?(\d+)/)
               const e = l.match(/@@EFI (\S+)/)
               if (t) total = Number(t[1]) || total
               else if (p) send('job:progress', Math.round(Number(p[1]) / 1024), total)
