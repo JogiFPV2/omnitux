@@ -323,6 +323,7 @@ export function install(sender: WebContents, o: IsoInstallOptions): number {
       kind: 'iso-install',
       title: tr('Instalacja {0}', o.name),
       bytesStep: [1, 4, 86],
+      unit: 1024,
       cancel: async () => {
         ctl.child?.kill()
         ctl.child2?.kill()

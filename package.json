@@ -1,7 +1,7 @@
 {
   "name": "omnitux",
   "productName": "OMNITUX",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "description": "Instalator Linuxa z pliku ISO dla Windows: na osobny dysk lub do WSL",
   "main": "./out/main/index.js",
   "author": "Pawel",

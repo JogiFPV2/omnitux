@@ -45,6 +45,8 @@ export interface TaskMeta {
   steps?: number
   /** Ktory krok ma pasek bajtow (job:progress) i jaka czesc calosci zajmuje: [indeks, od %, do %]. */
   bytesStep?: [number, number, number]
+  /** Jednostka liczb z job:progress w bajtach (instalacje ISO podaja KB = 1024). */
+  unit?: number
   cancel?: () => void | Promise<void>
   /** Przerwanie moze zostawic cos w polowie (np. partycje) – okno pyta o potwierdzenie. */
   risky?: boolean
@@ -159,7 +161,8 @@ export function taskSender(sender: WebContents, id: number, meta: TaskMeta, step
         })
       }
     } else if (ch === 'job:progress') {
-      const [done, total] = a as [number, number]
+      const u = meta.unit ?? 1
+      const [done, total] = (a as [number, number]).map((x) => x * u) as [number, number]
       const bs = meta.bytesStep
       if (bs && bs[0] === step) taskBytes(id, done, total, [bs[1], bs[2]])
       else if (!bs) taskBytes(id, done, total)

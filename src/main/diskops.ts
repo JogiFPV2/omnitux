@@ -367,6 +367,7 @@ foreach ($p in @($e, $r)) { Write-Output ('@@P ' + $p.PartitionNumber + ' ' + $p
       kind: 'disk-install',
       title: tr('Instalacja na dysk {0}', o.disk),
       bytesStep: [2, 25, 92],
+      unit: 1024,
       risky: true,
       cancel: async () => {
         // Zmiany partycji i wpis EFI (PowerShell) koncza sie same; przerywamy odczyt ISO i kopiowanie.
