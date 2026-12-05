@@ -908,6 +908,15 @@ const d: Record<string, string> = {
   "Instalacja pulpitu {0}": "Installing desktop {0}",
   "Instalacja składników pulpitu": "Installing desktop components",
   "Rozpakowuję prosto do WSL (bez pliku tymczasowego na dysku Windows).\n": "Extracting straight into WSL (no temporary file on the Windows disk).\n",
-  "Zaimportowano razem z rozpakowaniem.\n": "Imported together with extraction.\n"
+  "Zaimportowano razem z rozpakowaniem.\n": "Imported together with extraction.\n",
+  "Zamykanie terminali {0}…": "Closing terminals of {0}…",
+  "Zamknięto terminale {0}": "Closed terminals of {0}",
+  "Zatrzymywanie pulpitu {0}…": "Stopping the desktop of {0}…",
+  "Zatrzymano pulpit {0}": "Stopped the desktop of {0}",
+  "Zamknij terminale": "Close terminals",
+  "Zatrzymaj pulpit": "Stop desktop",
+  "Zatrzymaj całą dystrybucję": "Stop the whole distro",
+  "Zatrzymaj…": "Stop…",
+  "Nie udało się zamknąć terminali.": "Could not close the terminals."
 }
 export default d

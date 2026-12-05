@@ -907,3 +907,12 @@
 906|Installing desktop components
 907|Extracting straight into WSL (no temporary file on the Windows disk).\n
 908|Imported together with extraction.\n
+909|Closing terminals of {0}…
+910|Closed terminals of {0}
+911|Stopping the desktop of {0}…
+912|Stopped the desktop of {0}
+913|Close terminals
+914|Stop desktop
+915|Stop the whole distro
+916|Stop…
+917|Could not close the terminals.

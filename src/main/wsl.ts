@@ -201,6 +201,17 @@ export async function terminate(name: string): Promise<OpResult> {
   return res.code === 0 ? { ok: true } : fail(res, tr('Nie udało się zatrzymać dystrybucji.'))
 }
 
+/**
+ * Zamyka sesje terminala (powloki z terminalem pts), bez zatrzymywania dystrybucji i pulpitu.
+ * Pulpit i uslugi dzialaja bez terminala, wiec zostaja.
+ */
+export async function closeTerminals(name: string): Promise<OpResult> {
+  checkName(name)
+  const script = 'ps -eo pid=,tty= | awk \'$2 ~ /^pts\\// {print $1}\' | xargs -r kill -HUP 2>/dev/null; true'
+  const res = await run('wsl.exe', ['-d', name, '-u', 'root', '--exec', 'sh', '-c', script])
+  return res.code === 0 ? { ok: true } : fail(res, tr('Nie udało się zamknąć terminali.'))
+}
+
 export async function shutdownAll(): Promise<OpResult> {
   const res = await run('wsl.exe', ['--shutdown'], 60000)
   return res.code === 0 ? { ok: true } : fail(res, tr('Nie udało się wyłączyć WSL.'))

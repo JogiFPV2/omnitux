@@ -268,6 +268,7 @@ ipcMain.handle('wsl:explorer', (_e, name: string, linuxPath = '/') =>
 )
 ipcMain.handle('wsl:start', (_e, name: string) => guarded('wsl:start', () => wsl.startDistro(name)))
 ipcMain.handle('wsl:terminate', (_e, name: string) => guarded('wsl:terminate', () => wsl.terminate(name)))
+ipcMain.handle('wsl:closeTerminals', (_e, name: string) => guarded('wsl:closeTerminals', () => wsl.closeTerminals(name)))
 ipcMain.handle('wsl:shutdown', () => guarded('wsl:shutdown', wsl.shutdownAll))
 ipcMain.handle('wsl:setDefault', (_e, name: string) => guarded('wsl:setDefault', () => wsl.setDefault(name)))
 ipcMain.handle('wsl:setVersion', (_e, name: string, v: 1 | 2) => guarded('wsl:setVersion', () => wsl.setVersion(name, v)))

@@ -907,3 +907,12 @@
 906|Instalando componentes del escritorio
 907|Extrayendo directamente en WSL (sin archivo temporal en el disco de Windows).\n
 908|Importado junto con la extracción.\n
+909|Cerrando terminales de {0}…
+910|Terminales de {0} cerrados
+911|Deteniendo el escritorio de {0}…
+912|Escritorio de {0} detenido
+913|Cerrar terminales
+914|Detener escritorio
+915|Detener toda la distribución
+916|Detener…
+917|No se pudieron cerrar los terminales.

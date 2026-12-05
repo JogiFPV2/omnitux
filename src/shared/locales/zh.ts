@@ -908,6 +908,15 @@ const d: Record<string, string> = {
   "Instalacja pulpitu {0}": "正在安装桌面 {0}",
   "Instalacja składników pulpitu": "正在安装桌面组件",
   "Rozpakowuję prosto do WSL (bez pliku tymczasowego na dysku Windows).\n": "直接解压到 WSL（不在 Windows 磁盘上生成临时文件）。\n",
-  "Zaimportowano razem z rozpakowaniem.\n": "已在解压时一并导入。\n"
+  "Zaimportowano razem z rozpakowaniem.\n": "已在解压时一并导入。\n",
+  "Zamykanie terminali {0}…": "正在关闭 {0} 的终端…",
+  "Zamknięto terminale {0}": "已关闭 {0} 的终端",
+  "Zatrzymywanie pulpitu {0}…": "正在停止 {0} 的桌面…",
+  "Zatrzymano pulpit {0}": "已停止 {0} 的桌面",
+  "Zamknij terminale": "关闭终端",
+  "Zatrzymaj pulpit": "停止桌面",
+  "Zatrzymaj całą dystrybucję": "停止整个发行版",
+  "Zatrzymaj…": "停止…",
+  "Nie udało się zamknąć terminali.": "无法关闭终端。"
 }
 export default d

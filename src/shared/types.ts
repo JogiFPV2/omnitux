@@ -185,6 +185,7 @@ export interface WslApi {
   openExplorer(name: string, linuxPath?: string): Promise<OpResult>
   start(name: string): Promise<OpResult>
   terminate(name: string): Promise<OpResult>
+  closeTerminals(name: string): Promise<OpResult>
   shutdown(): Promise<OpResult>
   setDefault(name: string): Promise<OpResult>
   setVersion(name: string, version: 1 | 2): Promise<OpResult>

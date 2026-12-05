@@ -134,6 +134,7 @@ const api: OmnituxApi = {
     openExplorer: (name, p) => ipcRenderer.invoke('wsl:explorer', name, p),
     start: (name) => ipcRenderer.invoke('wsl:start', name),
     terminate: (name) => ipcRenderer.invoke('wsl:terminate', name),
+    closeTerminals: (name) => ipcRenderer.invoke('wsl:closeTerminals', name),
     shutdown: () => ipcRenderer.invoke('wsl:shutdown'),
     setDefault: (name) => ipcRenderer.invoke('wsl:setDefault', name),
     setVersion: (name, v) => ipcRenderer.invoke('wsl:setVersion', name, v),

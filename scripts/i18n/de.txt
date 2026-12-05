@@ -907,3 +907,12 @@
 906|Desktop-Komponenten werden installiert
 907|Entpacke direkt in WSL (ohne temporäre Datei auf dem Windows-Laufwerk).\n
 908|Zusammen mit dem Entpacken importiert.\n
+909|Terminals von {0} werden geschlossen…
+910|Terminals von {0} geschlossen
+911|Desktop von {0} wird gestoppt…
+912|Desktop von {0} gestoppt
+913|Terminals schließen
+914|Desktop stoppen
+915|Ganze Distribution stoppen
+916|Stoppen…
+917|Terminals konnten nicht geschlossen werden.

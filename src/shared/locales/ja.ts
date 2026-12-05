@@ -908,6 +908,15 @@ const d: Record<string, string> = {
   "Instalacja pulpitu {0}": "デスクトップ {0} をインストール中",
   "Instalacja składników pulpitu": "デスクトップ部品をインストール中",
   "Rozpakowuję prosto do WSL (bez pliku tymczasowego na dysku Windows).\n": "WSL へ直接展開しています（Windows ディスクに一時ファイルを作りません）。\n",
-  "Zaimportowano razem z rozpakowaniem.\n": "展開と同時にインポートしました。\n"
+  "Zaimportowano razem z rozpakowaniem.\n": "展開と同時にインポートしました。\n",
+  "Zamykanie terminali {0}…": "{0} のターミナルを閉じています…",
+  "Zamknięto terminale {0}": "{0} のターミナルを閉じました",
+  "Zatrzymywanie pulpitu {0}…": "{0} のデスクトップを停止しています…",
+  "Zatrzymano pulpit {0}": "{0} のデスクトップを停止しました",
+  "Zamknij terminale": "ターミナルを閉じる",
+  "Zatrzymaj pulpit": "デスクトップを停止",
+  "Zatrzymaj całą dystrybucję": "ディストリビューション全体を停止",
+  "Zatrzymaj…": "停止…",
+  "Nie udało się zamknąć terminali.": "ターミナルを閉じられませんでした。"
 }
 export default d

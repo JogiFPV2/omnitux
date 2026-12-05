@@ -13,6 +13,7 @@ import {
   FolderTree,
   Import,
   Monitor,
+  MonitorOff,
   Package,
   Power,
   PowerOff,
@@ -112,6 +113,13 @@ function DistroCard({ d, open, onToggle, onChanged, onFiles, onPackages, onGui, 
   }
   const terminal = () => toast.run(tr('Otwieranie terminala…'), tr('Otwarto terminal {0}', d.name), () => wsl.openTerminal(d.name)).then(() => setTimeout(onChanged, 2500))
   const stop = () => toast.run(tr('Zatrzymywanie {0}…', d.name), tr('Zatrzymano {0}', d.name), () => wsl.terminate(d.name)).then(onChanged)
+  const stopTerminals = () => toast.run(tr('Zamykanie terminali {0}…', d.name), tr('Zamknięto terminale {0}', d.name), () => wsl.closeTerminals(d.name)).then(onChanged)
+  const stopDesktop = () => toast.run(tr('Zatrzymywanie pulpitu {0}…', d.name), tr('Zatrzymano pulpit {0}', d.name), () => window.omnitux.gui.stopSession(d.name)).then(onChanged)
+  const stopItems = [
+    { label: tr('Zamknij terminale'), icon: <SquareTerminal />, onClick: stopTerminals },
+    { label: tr('Zatrzymaj pulpit'), icon: <MonitorOff />, onClick: stopDesktop },
+    { label: tr('Zatrzymaj całą dystrybucję'), icon: <Power />, onClick: stop, danger: true, separatorBefore: true }
+  ]
   const desktop = async () => {
     // Gdy wybrano juz tryb i pulpit, od razu je uruchamiamy. Inaczej pokazujemy wybor.
     const pref = lastDesktop(d.name)
@@ -172,9 +180,16 @@ function DistroCard({ d, open, onToggle, onChanged, onFiles, onPackages, onGui, 
           {d.running && (
             <>
               <span className="mx-1 h-5 w-px bg-border" />
-              <IconBtn title={tr('Zatrzymaj')} tone="danger" onClick={stop}>
-                <Square />
-              </IconBtn>
+              <span onClick={(e) => e.stopPropagation()}>
+                <Menu
+                  trigger={(toggle) => (
+                    <IconBtn title={tr('Zatrzymaj…')} tone="danger" onClick={toggle}>
+                      <Square />
+                    </IconBtn>
+                  )}
+                  items={stopItems}
+                />
+              </span>
             </>
           )}
           <span className="ml-1 flex size-7 items-center justify-center text-muted-foreground">{open ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}</span>
@@ -223,7 +238,15 @@ function DistroCard({ d, open, onToggle, onChanged, onFiles, onPackages, onGui, 
             <ActionGroup title={tr('System')}>
               <ActionItem icon={<Star />} label={tr('Domyślna')} hint={d.isDefault ? tr('tak') : tr('ustaw')} disabled={d.isDefault} onClick={() => toast.run(tr('Ustawianie…'), tr('{0} jest teraz domyślna', d.name), () => wsl.setDefault(d.name)).then(onChanged)} />
               <ActionItem icon={<ArrowRightLeft />} label={d.version === 2 ? tr('Przełącz na WSL 1') : tr('Przełącz na WSL 2')} disabled={!!task} onClick={() => quiet(() => wsl.setVersion(d.name, d.version === 2 ? 1 : 2), tr('Wersja zmieniona'))} />
-              {d.running ? <ActionItem icon={<Power />} label={tr('Zatrzymaj')} onClick={stop} /> : <ActionItem icon={<Play />} label={tr('Uruchom w tle')} onClick={start} disabled={starting} />}
+              {d.running ? (
+                <>
+                  <ActionItem icon={<SquareTerminal />} label={tr('Zamknij terminale')} onClick={stopTerminals} />
+                  <ActionItem icon={<MonitorOff />} label={tr('Zatrzymaj pulpit')} onClick={stopDesktop} />
+                  <ActionItem icon={<Power />} label={tr('Zatrzymaj całą dystrybucję')} onClick={stop} />
+                </>
+              ) : (
+                <ActionItem icon={<Play />} label={tr('Uruchom w tle')} onClick={start} disabled={starting} />
+              )}
             </ActionGroup>
           </div>
           <DangerRow text={tr('Usunięcie kasuje dysk wirtualny i wszystkie pliki tej dystrybucji.')}>

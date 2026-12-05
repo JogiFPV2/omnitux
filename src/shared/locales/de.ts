@@ -908,6 +908,15 @@ const d: Record<string, string> = {
   "Instalacja pulpitu {0}": "Desktop {0} wird installiert",
   "Instalacja składników pulpitu": "Desktop-Komponenten werden installiert",
   "Rozpakowuję prosto do WSL (bez pliku tymczasowego na dysku Windows).\n": "Entpacke direkt in WSL (ohne temporäre Datei auf dem Windows-Laufwerk).\n",
-  "Zaimportowano razem z rozpakowaniem.\n": "Zusammen mit dem Entpacken importiert.\n"
+  "Zaimportowano razem z rozpakowaniem.\n": "Zusammen mit dem Entpacken importiert.\n",
+  "Zamykanie terminali {0}…": "Terminals von {0} werden geschlossen…",
+  "Zamknięto terminale {0}": "Terminals von {0} geschlossen",
+  "Zatrzymywanie pulpitu {0}…": "Desktop von {0} wird gestoppt…",
+  "Zatrzymano pulpit {0}": "Desktop von {0} gestoppt",
+  "Zamknij terminale": "Terminals schließen",
+  "Zatrzymaj pulpit": "Desktop stoppen",
+  "Zatrzymaj całą dystrybucję": "Ganze Distribution stoppen",
+  "Zatrzymaj…": "Stoppen…",
+  "Nie udało się zamknąć terminali.": "Terminals konnten nicht geschlossen werden."
 }
 export default d
