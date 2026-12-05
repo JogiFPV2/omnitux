@@ -215,8 +215,9 @@ export function ActionItem({ icon, label, hint, hintTone, onClick, disabled, dan
       className={cn('flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-left text-[13px] transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-45 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground', danger && 'text-destructive [&>svg]:text-destructive')}
     >
       {icon}
-      <span className="min-w-0 flex-1 truncate">{label}</span>
-      {hint && <span className={cn('truncate text-[11px]', hintTone === 'warning' ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground')}>{hint}</span>}
+      {/* Etykieta ma pierwszeństwo przed podpowiedzią: przycinamy podpowiedź, nie nazwę akcji. */}
+      <span className={cn('min-w-0 truncate', hint ? 'shrink-0' : 'flex-1')}>{label}</span>
+      {hint && <span className={cn('min-w-0 flex-1 truncate text-right text-[11px]', hintTone === 'warning' ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground')}>{hint}</span>}
     </button>
   )
 }
