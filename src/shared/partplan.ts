@@ -39,6 +39,7 @@ export interface LostPartition {
   size: number
   gptType: string | null
   mbrType: number | null
+  guid: string | null
   kind: string
   fs: string | null
   label: string | null
@@ -213,7 +214,7 @@ export function applyOp(l: DiskLayout, op: PartOp): DiskLayout {
     requireFree(l, offset, size)
     if (op.type === 'restore') {
       const r = op.part
-      return done([...parts, { ...freePart(offset, size), number: -1, kind: r.kind, fileSystem: r.fs, label: r.label, gptType: r.gptType, mbrType: r.mbrType, pending: 'restore' }])
+      return done([...parts, { ...freePart(offset, size), number: -1, kind: r.kind, fileSystem: r.fs, label: r.label, gptType: r.gptType, mbrType: r.mbrType, guid: r.guid, pending: 'restore' }])
     }
     if (size < MIN_PART || offset % MiB || size % MiB) throw new PlanError('Nieprawidłowy parametr: {0}', ['size'])
     checkFs(l, op.fs, size, op.label)
@@ -335,7 +336,7 @@ export function lostPartitions(l: DiskLayout, snaps: TableSnapshot[]): LostParti
       const clash = taken.some(([x, y]) => a < y && x < b)
       taken.push([a, b])
       if (clash || !p.fileSystem || !['basic', 'linux', 'efi'].includes(p.kind)) continue
-      out.push({ offset: a, size: p.sizeBytes, gptType: p.gptType ?? null, mbrType: p.mbrType ?? null, kind: p.kind, fs: p.fileSystem, label: p.label, savedAt: s.savedAt })
+      out.push({ offset: a, size: p.sizeBytes, gptType: p.gptType ?? null, mbrType: p.mbrType ?? null, guid: p.guid ?? null, kind: p.kind, fs: p.fileSystem, label: p.label, savedAt: s.savedAt })
     }
   }
   return out.sort((x, y) => x.offset - y.offset)

@@ -18,6 +18,10 @@ jobs:
   disk:
     runs-on: windows-2025
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [c, wirtualne]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,11 +31,12 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node scripts/wsl-test/run.mjs ../disk-test/unit.ts
       - name: WSL
+        if: matrix.mode == 'wirtualne'
         shell: pwsh
         run: |
           wsl --install --no-distribution
           wsl --version
           exit 0
-      - run: node scripts/wsl-test/run.mjs ../disk-test/windows.ts
+      - run: node scripts/wsl-test/run.mjs ../disk-test/windows.ts ${{ matrix.mode }}
         env:
           WSL_UTF8: '1'

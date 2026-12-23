@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { app, type WebContents } from 'electron'
 import type { DiskLayout, DiskPartition, OpResult, SizeLimits } from '../shared/types'
 import {
-  applyOp, dataLoss, fingerprint, gptForFs, GPT_TYPE, growLimit, isExt, isLinuxFs, isNtfs, isWindowsDisk, lostPartitions, opsOnExisting, partBlock, PlanError, simulate, verifyAfter,
+  applyOp, dataLoss, fingerprint, gptForFs, growLimit, isExt, isLinuxFs, isNtfs, isWindowsDisk, lostPartitions, opsOnExisting, partBlock, PlanError, simulate, verifyAfter,
   WINDOWS_FS, type DiskPlan, type PartOp, type TableSnapshot
 } from '../shared/partplan'
 import { EXT_MIN, EXT_RESIZE } from './disk-scripts'
@@ -298,33 +298,32 @@ elseif ((Get-Disk -Number ${n}).PartitionStyle -ne 'GPT') { Set-Disk -Number ${n
 Get-Partition -DiskNumber ${n} -ErrorAction SilentlyContinue | Remove-Partition -Confirm:$false`)
     return
   }
-  if (op.type === 'create' || op.type === 'restore') {
-    const offset = op.type === 'create' ? op.offset : op.part.offset
-    const size = op.type === 'create' ? op.size : op.part.size
-    const type = op.type === 'restore' ? op.part.gptType : gptForFs(op.fs)
-    if (type && !/^\{[0-9a-f-]{36}\}$/i.test(type)) throw new PlanError('Nieprawidłowy parametr: {0}', ['gptType'])
-    const mbr = op.type === 'restore' ? null : op.fs === 'fat32' ? 'FAT32' : 'IFS'
-    const mbrNum = op.type === 'restore' ? intArg(op.part.mbrType ?? 7, 'mbrType', 1) : null
-    const make = `$np = New-Partition -DiskNumber ${n} -Offset ${intArg(offset, 'offset', 1)} -Size ${intArg(size, 'size', 1)} ${gpt ? `-GptType '${type ?? GPT_TYPE.basic}'` : mbr ? `-MbrType ${mbr}` : `-MbrType ${mbrNum === 12 || mbrNum === 11 ? 'FAT32' : 'IFS'}`}`
-    // Niczego nie formatujemy, dopoki nowa partycja nie lezy dokladnie tam, gdzie wolne miejsce z planu.
-    const same = `if ($np.Offset -ne ${offset} -or $np.Size -gt ${size}) { $np | Remove-Partition -Confirm:$false; throw 'OMX:changed' }`
-    if (op.type === 'restore') {
-      const res = await run(`${target(l)}
-${make}
-${same}
+  if (op.type === 'restore') {
+    const r = op.part
+    const guid = /^\{[0-9a-f-]{36}\}$/i
+    if (gpt && !guid.test(r.gptType ?? '')) throw new PlanError('Nieprawidłowy parametr: {0}', ['gptType'])
+    // Nie New-Partition: zeruje ona pierwsze sektory, czyli niszczy system plikow, ktory chcemy odzyskac.
+    await run(`${target(l)}
+${NATIVE_PS}
+[OmxDisk]::AddEntry(${n}, ${intArg(r.offset, 'offset', 1)}, ${intArg(r.size, 'size', 1)}, '${gpt ? r.gptType : ''}', '${gpt && guid.test(r.guid ?? '') ? r.guid : ''}', ${gpt ? 0 : intArg(r.mbrType ?? 7, 'mbrType', 1) & 255})
 Update-Disk -Number ${n} -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 2
-${/^(ntfs|exfat|fat32)$/i.test(op.part.fs ?? '') ? `$p = Get-Partition -DiskNumber ${n} | Where-Object { $_.Offset -eq ${offset} }
-$v = $p | Get-Volume
-if ([string]$v.FileSystemType -ne ${q(op.part.fs!)}) { $p | Remove-Partition -Confirm:$false; Write-Output '@@GONE'; exit 0 }
-if (-not $p.DriveLetter -or [int]$p.DriveLetter -eq 0) { $p | Add-PartitionAccessPath -AssignDriveLetter -ErrorAction SilentlyContinue }` : ''}`)
-      if (res.includes('@@GONE')) throw new Error(tr('W tym miejscu nie ma już danych tej partycji, więc nie da się jej przywrócić.'))
-      return
+$p = Get-Partition -DiskNumber ${n} | Where-Object { $_.Offset -eq ${r.offset} }
+if ('${r.kind}' -eq 'basic' -and (-not $p.DriveLetter -or [int]$p.DriveLetter -eq 0)) { $p | Add-PartitionAccessPath -AssignDriveLetter -ErrorAction SilentlyContinue }`)
+    const back = (await settled(n)).partitions.find((x) => x.kind !== 'free' && x.offsetBytes === r.offset)
+    if (back && back.fileSystem !== r.fs) {
+      // Same wpisy w tablicy: ani dodanie, ani usuniecie nie rusza danych.
+      await run(`${target(l, back)}\n$p | Remove-Partition -Confirm:$false`)
+      throw new Error(tr('W tym miejscu nie ma już danych tej partycji, więc nie da się jej przywrócić.'))
     }
+    return
+  }
+  if (op.type === 'create') {
+    // Niczego nie formatujemy, dopoki nowa partycja nie lezy dokladnie tam, gdzie wolne miejsce z planu.
     const letter = op.letter === null ? '' : op.letter ? `$np | Set-Partition -NewDriveLetter ${op.letter}` : '$np | Add-PartitionAccessPath -AssignDriveLetter'
     const res = await run(`${target(l)}
-${make}
-${same}
+$np = New-Partition -DiskNumber ${n} -Offset ${op.offset} -Size ${op.size} ${gpt ? `-GptType '${gptForFs(op.fs)}'` : `-MbrType ${op.fs === 'fat32' ? 'FAT32' : 'IFS'}`}
+if ($np.Offset -ne ${op.offset} -or $np.Size -gt ${op.size}) { $np | Remove-Partition -Confirm:$false; throw 'OMX:changed' }
 ${isWinFs(op.fs) ? `$np | Format-Volume -FileSystem ${WINDOWS_FS[op.fs]} -NewFileSystemLabel ${q(op.label)} -Confirm:$false | Out-Null
 ${letter}` : ''}
 Write-Output ('@@GUID ' + $np.Guid)`)
@@ -406,7 +405,7 @@ export function applyPlan(sender: WebContents, plan: DiskPlan): number {
         const snaps = await readSnapshots()
         for (const op of plan.ops) {
           // Przywracamy tylko partycje, ktore sami znamy z kopii.
-          if (op.type === 'restore' && !lostPartitions(l, snaps).some((x) => x.offset === op.part.offset && x.size === op.part.size && x.gptType === op.part.gptType && x.fs === op.part.fs)) throw new PlanError('To miejsce na dysku nie jest wolne.')
+          if (op.type === 'restore' && !lostPartitions(l, snaps).some((x) => x.offset === op.part.offset && x.size === op.part.size && x.gptType === op.part.gptType && x.mbrType === op.part.mbrType && x.fs === op.part.fs)) throw new PlanError('To miejsce na dysku nie jest wolne.')
         }
         await preflight(l, plan.ops, out)
         const again = await settled(plan.disk)

@@ -27,13 +27,13 @@ async function apply(name: string, l: DiskLayout, ops: PartOp[], o: { confirm?: 
   const t0 = Date.now()
   let output = ''
   const r = await new Promise<Res>((resolve) => {
-    const sender = { isDestroyed: () => false, send: (ch: string, _id: number, ...a: unknown[]) => { if (ch === 'job:output') output += a[0]; if (ch === 'job:done') resolve(a[0] as Res) } }
+    const sender = { isDestroyed: () => false, send: (ch: string, _id: number, ...a: unknown[]) => { if (ch === 'job:output') output += `[${Math.round((Date.now() - t0) / 1000)}s] ${a[0]}`; if (ch === 'job:done') resolve(a[0] as Res) } }
     parts.applyPlan(sender as never, { disk: l.disk.number, base: o.base ?? fingerprint(l), ops, confirm: o.confirm ?? (dataLoss(l, ops).length ? String(l.disk.number) : '') })
   })
   await new Promise((x) => setTimeout(x, 50))
   const ok = o.fail ? !r.ok && o.fail.test(r.error ?? '') : r.ok
   check(name, ok, `${Date.now() - t0} ms ${r.error ?? ''}`)
-  if (!ok) console.log(output)
+  if (!ok || Date.now() - t0 > 60000) console.log(output)
   const now = (await layouts()).find((x) => x.disk.number === l.disk.number)!
   console.log('     ' + show(now))
   if (o.fail) check(`${name}: dysk bez zmian`, fingerprint(now) === fingerprint(l))
@@ -52,6 +52,8 @@ function fill(dir: string, mb = 40) {
 }
 const intact = (prefix: string, as = prefix) => [...files].filter(([f]) => f.startsWith(prefix)).every(([f, h]) => { const x = as + f.slice(prefix.length); return existsSync(x) && createHash('sha256').update(readFileSync(x)).digest('hex') === h })
 
+const MODE = process.argv[3]
+if (MODE === 'c') {
 // ---------- 1. Dzialajacy Windows ----------
 const boot0 = psh('(Get-CimInstance Win32_OperatingSystem).LastBootUpTime.Ticks')
 let all = await layouts()
@@ -66,6 +68,7 @@ await apply('usunięcie C: odrzucone', win, [{ type: 'delete', offset: c.offsetB
 await apply('czyszczenie dysku z Windowsem odrzucone', win, [{ type: 'clear' }], { fail: /Windows/ })
 if (lim.ok) {
   const keep = Math.max(c.sizeBytes / 2, lim.min + 2 * GiB)
+  console.log(`zajęte na C: ${((c.sizeBytes - c.freeBytes!) / GiB).toFixed(1)} GB`)
   check('miejsce na podział', keep < c.sizeBytes - GiB, `min ${(lim.min / GiB).toFixed(1)} GB z ${(c.sizeBytes / GiB).toFixed(1)} GB`)
   win = await apply('PODZIAŁ C:', win, splitOps(c, keep, { fs: 'ntfs', label: 'Dane', letter: 'T' }))
   c = win.partitions.find((p) => p.isBoot)!
@@ -79,15 +82,16 @@ if (lim.ok) {
   if (lost) {
     win = await apply('przywrócenie na dysku Windows', win, [{ type: 'restore', part: lost }])
     const b = at(win, t.offsetBytes)
-    check('pliki po przywróceniu całe', !!b.driveLetter && intact('T:', `${b.driveLetter}:`), b)
+    check('pliki po przywróceniu całe', !!b?.driveLetter && intact('T:', `${b.driveLetter}:`), b)
     win = await apply('usunięcie i powiększenie C: z powrotem', win, [{ type: 'delete', offset: t.offsetBytes }, { type: 'resize', offset: c.offsetBytes, size: t.offsetBytes + t.sizeBytes - c.offsetBytes }])
     check('pliki na C: całe po powrocie', intact('C:\\omx-test'))
   }
   check('bez restartu', psh('(Get-CimInstance Win32_OperatingSystem).LastBootUpTime.Ticks') === boot0)
 }
 
+} else {
 // ---------- 2. Dyski wirtualne ----------
-function vhd(name: string, mb: number) {
+const vhd = (name: string, mb: number) => {
   const f = `C:\\${name}.vhdx`
   writeFileSync('C:\\dp.txt', `create vdisk file="${f}" maximum=${mb} type=expandable\r\nselect vdisk file="${f}"\r\nattach vdisk\r\n`)
   execFileSync('diskpart.exe', ['/s', 'C:\\dp.txt'])
@@ -125,7 +129,7 @@ check('exFAT do przywrócenia', !!lost)
 if (lost) {
   d = await apply('przywrócenie exFAT', d, [{ type: 'restore', part: lost }])
   const b = at(d, nn.offsetBytes)
-  check('pliki exFAT całe', !!b.driveLetter && intact('N:', `${b.driveLetter}:`))
+  check('pliki exFAT całe', !!b?.driveLetter && intact('N:', `${b.driveLetter}:`))
 }
 
 // ---------- 3. ext4 przez WSL ----------
@@ -174,6 +178,7 @@ const ml = b.lost?.find((x) => x.offset === g.offset)
 if (ml) b = await apply('MBR: przywrócenie', b, [{ type: 'restore', part: ml }])
 const mb = at(b, g.offset) as DiskPartition | undefined
 check('MBR: pliki całe', !!mb?.driveLetter && intact('Q:', `${mb.driveLetter}:`))
+}
 
 console.log(failed ? `Nieudane: ${failed}` : 'Wszystko OK')
 process.exit(failed ? 1 : 0)
