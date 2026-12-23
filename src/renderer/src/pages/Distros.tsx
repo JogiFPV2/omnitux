@@ -9,6 +9,7 @@ import {
   Copy,
   Download,
   Ellipsis,
+  FolderInput,
   FolderOpen,
   FolderTree,
   Import,
@@ -42,12 +43,14 @@ import { PluginView } from './PluginView'
 import { PluginSettingsDialog } from './Plugins'
 import { enabledViews, PluginIcon, usePlugins } from '@/lib/plugins'
 import { tr } from '@/lib/i18n'
+import { subFolder, usePrefs } from '@/lib/prefs'
 
 const NAME_RE = /^[A-Za-z0-9._-]+$/
 
 type DialogState =
   | { kind: 'clone'; source: string }
   | { kind: 'import' }
+  | { kind: 'move'; source: string; from: string | null }
   | { kind: 'delete'; name: string }
   | null
 
@@ -233,6 +236,7 @@ function DistroCard({ d, open, onToggle, onChanged, onFiles, onPackages, onGui, 
             <ActionGroup title={tr('Dane')}>
               <ActionItem icon={<FolderTree />} label={tr('Pliki')} hint={info?.user ? `/home/${info.user}` : undefined} onClick={onFiles} />
               <ActionItem icon={<Download />} label={tr('Eksport do .tar')} disabled={!!task} onClick={() => quiet(() => wsl.exportTo(d.name), tr('Wyeksportowano {0}', d.name))} />
+              <ActionItem icon={<FolderInput />} label={tr('Przenieś…')} disabled={!!task || d.version !== 2} onClick={() => onDialog({ kind: 'move', source: d.name, from: d.basePath })} />
               <ActionItem icon={<Copy />} label={tr('Klonuj…')} disabled={!!task} onClick={() => onDialog({ kind: 'clone', source: d.name })} />
             </ActionGroup>
             <ActionGroup title={tr('System')}>
@@ -264,17 +268,21 @@ function DistroCard({ d, open, onToggle, onChanged, onFiles, onPackages, onGui, 
 function NewDistroDialog({ state, existing, onClose, onDone }: { state: DialogState; existing: string[]; onClose(): void; onDone(): void }) {
   const toast = useToast()
   const [name, setName] = useState('')
-  const [folder, setFolder] = useState('')
+  // Folder nadrzedny (z Ustawien albo wybrany); dysk trafia do podfolderu z nazwa dystrybucji.
+  const [parent, setParent] = useState('')
   const [file, setFile] = useState('')
   const [confirm, setConfirm] = useState('')
+  const { prefs } = usePrefs()
   useEffect(() => {
     setName(state?.kind === 'clone' ? tr('{0}-kopia', state.source) : '')
-    setFolder('')
+    setParent(prefs?.distroFolder ?? '')
     setFile('')
     setConfirm('')
-  }, [state])
+  }, [state]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!state) return null
+
+  const folder = subFolder(parent, state.kind === 'move' ? state.source : name)
 
   if (state.kind === 'delete') {
     return (
@@ -305,6 +313,55 @@ function NewDistroDialog({ state, existing, onClose, onDone }: { state: DialogSt
         <Field label={tr('Wpisz „{0}”, aby potwierdzić', state.name)}>
           <Input value={confirm} onChange={(e) => setConfirm(e.target.value)} autoFocus />
         </Field>
+      </Dialog>
+    )
+  }
+
+  const folderField = (
+    <Field label={tr('Folder nadrzędny')} hint={folder ? tr('Dysk trafi do {0}', folder) : undefined}>
+      <div className="flex gap-2">
+        <Input value={parent} readOnly placeholder="C:\\WSL" />
+        <Button variant="outline" size="icon" title={tr('Wybierz folder')} onClick={async () => { const p = await window.omnitux.pickFolder(); if (p) setParent(p) }}>
+          <FolderOpen />
+        </Button>
+      </div>
+    </Field>
+  )
+
+  if (state.kind === 'move') {
+    const same = !!state.from && folder.toLowerCase() === state.from.toLowerCase()
+    return (
+      <Dialog
+        open
+        onClose={onClose}
+        title={tr('Przenieś {0}', state.source)}
+        description={tr('Na czas przenoszenia zatrzymają się wszystkie działające dystrybucje. Pliki i konta zostają bez zmian. Nie da się tego przerwać w połowie.')}
+        footer={
+          <>
+            <Button variant="outline" onClick={onClose}>
+              {tr('Anuluj')}
+            </Button>
+            <Button
+              disabled={!folder || same}
+              onClick={async () => {
+                onClose()
+                setTimeout(onDone, 800)
+                const r = await window.omnitux.wsl.move(state.source, folder)
+                if (r.ok) toast.push('success', tr('Przeniesiono {0}', state.source))
+                else toast.push('error', r.error, 12000)
+                onDone()
+              }}
+            >
+              {tr('Przenieś')}
+            </Button>
+          </>
+        }
+      >
+        <div className="grid gap-4">
+          <p className="text-xs break-all text-muted-foreground">{tr('Teraz: {0}', state.from ?? '—')}</p>
+          {folderField}
+          {same && <p className="text-xs text-amber-600 dark:text-amber-400">{tr('Dystrybucja już jest w tym folderze.')}</p>}
+        </div>
       </Dialog>
     )
   }
@@ -354,14 +411,7 @@ function NewDistroDialog({ state, existing, onClose, onDone }: { state: DialogSt
         <Field label={tr('Nazwa nowej dystrybucji')} hint={nameError ?? undefined}>
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={tr('np. Ubuntu-test')} />
         </Field>
-        <Field label={tr('Folder na dysk wirtualny')}>
-          <div className="flex gap-2">
-            <Input value={folder} readOnly placeholder="C:\WSL\…" />
-            <Button variant="outline" size="icon" onClick={async () => { const p = await window.omnitux.pickFolder(); if (p) setFolder(name ? `${p}\\${name}` : p) }}>
-              <FolderOpen />
-            </Button>
-          </div>
-        </Field>
+        {folderField}
       </div>
     </Dialog>
   )

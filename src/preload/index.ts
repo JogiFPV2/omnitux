@@ -3,6 +3,14 @@ import type { BulkState, OmnituxApi, StepState, TaskInfo } from '../shared/types
 
 const api: OmnituxApi = {
   getSystemInfo: () => ipcRenderer.invoke('system:info'),
+  setup: {
+    readiness: () => ipcRenderer.invoke('setup:readiness'),
+    freeSpace: (folder) => ipcRenderer.invoke('setup:freeSpace', folder),
+    installWsl: () => ipcRenderer.invoke('setup:installWsl'),
+    restart: () => ipcRenderer.invoke('setup:restart')
+  },
+  prefs: { get: () => ipcRenderer.invoke('prefs:get'), set: (next) => ipcRenderer.invoke('prefs:set', next) },
+  updates: { check: () => ipcRenderer.invoke('update:check'), install: () => ipcRenderer.invoke('update:install') },
   listDisks: () => ipcRenderer.invoke('disks:list'),
   listPartitions: () => ipcRenderer.invoke('disks:partitions'),
   pickIso: () => ipcRenderer.invoke('dialog:iso'),
@@ -21,6 +29,7 @@ const api: OmnituxApi = {
     installDesktopParts: (name, fam, de, mode) => ipcRenderer.invoke('desk:install', name, fam, de, mode),
     startDesktop: (name, mode, de, w, h) => ipcRenderer.invoke('desk:start', name, mode, de, w, h),
     stopSession: (name) => ipcRenderer.invoke('desk:stop', name),
+    desktopLog: (name) => ipcRenderer.invoke('desk:log', name),
     downloadViewer: () => ipcRenderer.invoke('desk:viewer'),
     installDesktop: (name, user) => ipcRenderer.invoke('gui:installDesktop', name, user),
     installApps: (name, family) => ipcRenderer.invoke('gui:installApps', name, family),
@@ -143,6 +152,7 @@ const api: OmnituxApi = {
     exportTo: (name) => ipcRenderer.invoke('wsl:export', name),
     importFrom: (name, folder, file) => ipcRenderer.invoke('wsl:import', name, folder, file),
     clone: (source, target, folder) => ipcRenderer.invoke('wsl:clone', source, target, folder),
+    move: (name, folder) => ipcRenderer.invoke('wsl:move', name, folder),
     unregister: (name) => ipcRenderer.invoke('wsl:unregister', name),
     listFiles: (name, p) => ipcRenderer.invoke('wsl:listFiles', name, p),
     uploadTo: (name, dir, kind) => ipcRenderer.invoke('wsl:upload', name, dir, kind),

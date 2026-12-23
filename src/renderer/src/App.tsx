@@ -93,7 +93,7 @@ export default function App() {
             <ErrorBoundary resetKey={page}>
             {page === 'home' && <HomePage system={system} onNavigate={setPage} />}
             {keep('download', <DownloadPage onUse={(f) => { setHandoffIso(f); setPage('wsl') }} />)}
-            {keep('wsl', <WslPage system={system.info} initialIso={handoffIso} onIsoTaken={() => setHandoffIso(null)} />)}
+            {keep('wsl', <WslPage initialIso={handoffIso} onIsoTaken={() => setHandoffIso(null)} onWslChanged={system.refresh} />)}
             {keep('disk', <DiskPage system={system.info} />)}
             {keep('partitions', <PartitionsPage />)}
             {page === 'distros' && <DistrosPage onBulk={(d) => { setBulkDistro(d); setPage('bulk') }} />}

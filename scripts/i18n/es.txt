@@ -926,3 +926,113 @@
 925|La X oculta la ventana junto al reloj. Para salir, usa “Salir” en el menú del icono.
 926|Modo de ahorro en la bandeja
 927|La ventana oculta se libera cuando no hay tareas: menos memoria y CPU. Luego tarda un segundo en abrirse.
+928|Nueva versión de prueba: {0}
+929|Nueva versión: {0}
+930|Descarga {0}, comprueba la suma y reinicia la aplicación.
+931|Novedades
+932|Actualizar
+933|WSL instalado. Reinicia el equipo para terminar.
+934|WSL está listo.
+935|Comprobando el equipo…
+936|El equipo está listo para la instalación.
+937|Este equipo no tiene WSL. La aplicación puede instalarlo sin usar el terminal.
+938|WSL es demasiado antiguo. La aplicación puede actualizarlo.
+939|Reinicia el equipo para terminar de instalar WSL.
+940|La virtualización está desactivada. Actívala en BIOS/UEFI (Intel VT-x o AMD SVM) y vuelve aquí.
+941|No hay espacio suficiente en la unidad elegida.
+942|Instalar WSL
+943|Reiniciando…
+944|El equipo se reiniciará en 5 segundos
+945|Reiniciar el equipo
+946|Virtualización
+947|desconocido
+948|activada
+949|desactivada
+950|Espacio en disco
+951|se necesitan {0}, libres {1}
+952|quedan unos {0} s
+953|quedan unos {0} min
+954|Por ahora los escritorios solo se instalan en las familias Debian/Ubuntu y Arch.
+955|Programador
+956|Escritorio XFCE
+957|Mover…
+958|Mover {0}
+959|Todas las distribuciones en ejecución se detendrán mientras se mueve. Los archivos y cuentas no cambian. No se puede interrumpir a la mitad.
+960|{0} movida
+961|Mover
+962|Ahora: {0}
+963|La distribución ya está en esta carpeta.
+964|Ir a la instalación de WSL
+965|El registro está vacío.
+966|Copiar registro
+967|Registro del escritorio
+968|en espera
+969|instalando el sistema
+970|instalando paquetes
+971|instalando el escritorio
+972|listo
+973|cancelado
+974|sistema en {0}
+975|El sistema funciona, pero algunos extras no se instalaron:
+976|Termina primero la instalación de WSL (arriba en la página).
+977|Cola de instalación
+978|Perfil
+979|Sin perfil
+980|Guardar como perfil
+981|Eliminar perfil
+982|El perfil define paquetes, escritorio y systemd.
+983|Se rellena solo al leer la ISO. Puedes cambiarlo.
+984|Usar como carpeta predeterminada
+985|La contraseña se necesita para sudo. El usuario y la contraseña predeterminados se definen en Ajustes.
+986|Vacío = la contraseña guardada en Ajustes.
+987|contraseña guardada
+988|Paquetes y escritorio tras la instalación
+989|Se instalan solos justo después de crear la distribución.
+990|Sin escritorio adicional
+991|Guarda los paquetes, el escritorio y systemd elegidos. El perfil no contiene contraseña.
+992|Nombre del perfil
+993|Añadir a la cola
+994|Nuevas distribuciones WSL
+995|Estos valores rellenan el formulario de instalación en WSL. Puedes cambiarlos allí.
+996|Carpeta predeterminada
+997|Cada distribución tendrá su propia subcarpeta.
+998|Carpeta guardada
+999|Usuario predeterminado
+1000|Contraseña predeterminada
+1001|La contraseña está guardada.
+1002|No hay contraseña guardada.
+1003|Windows cifra la contraseña y solo funciona en tu cuenta de este equipo.
+1004|Contraseña guardada eliminada
+1005|Eliminar contraseña
+1006|Guardado
+1007|Notificaciones
+1008|Windows avisa al terminar una tarea larga si la ventana está en segundo plano.
+1009|Buscar actualizaciones al iniciar
+1010|La aplicación consulta en GitHub la última versión.
+1011|Versiones de prueba
+1012|Ofrecer también versiones de prueba antes de que lleguen a todos.
+1013|Tienes la última versión.
+1014|Actualizaciones
+1015|Comprobar ahora
+1016|Listo: {0}
+1017|Error: {0}
+1018|El cifrado de Windows no está disponible, así que no se guardó la contraseña.
+1019|No se pudo leer la contraseña guardada. Escríbela de nuevo en Ajustes.
+1020|Busca primero actualizaciones.
+1021|Espera a que terminen las tareas en curso.
+1022|Actualizando OMNITUX a {0}
+1023|Esta versión no tiene suma de comprobación y no se instaló. Descárgala desde la web.
+1024|Instalación de WSL
+1025|Componentes de Windows
+1026|Descarga e instalación de WSL
+1027|No se pudo activar el componente de Windows {0} (código {1}). Ejecuta la aplicación como administrador.
+1028|Windows no instaló WSL. Los detalles están en el registro.
+1029|Listo. Reinicia el equipo para terminar de instalar WSL.\n
+1030|Windows rechazó el reinicio.
+1031|Espacio insuficiente. Se necesitan unos {0} GB.
+1032|La extracción rápida falló, se usa el método más lento. ({0})\n
+1033|Duración del paso: {0} s\n
+1034|Tiempo total: {0} s\n
+1035|Esta versión de WSL no puede mover distribuciones. Actualiza WSL en la página Distribuciones WSL.
+1036|Moviendo {0}
+1037|El escritorio no se inició en un minuto.\n

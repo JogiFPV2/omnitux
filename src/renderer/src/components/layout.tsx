@@ -4,7 +4,7 @@ import type { TaskInfo } from '../../../shared/types'
 import { cn } from '@/lib/utils'
 import { Button } from './ui/button'
 import { Dialog } from './ui/dialog'
-import { formatSpeed, useTask } from '@/lib/tasks'
+import { formatEta, formatSpeed, useTask } from '@/lib/tasks'
 import { tr } from '@/lib/i18n'
 
 /**
@@ -127,7 +127,7 @@ function stateText(t: TaskInfo) {
   if (t.state === 'done') return tr('Zakończono')
   if (t.state === 'cancelled') return tr('Anulowano')
   if (t.state === 'failed') return t.error || tr('Błąd')
-  return [t.step, t.detail, formatSpeed(t.speed)].filter(Boolean).join(' · ')
+  return [t.step, t.detail, formatSpeed(t.speed), formatEta(t)].filter(Boolean).join(' · ')
 }
 
 /** Zielona karta aktywnego zadania: tytul, krok, cienki pasek i Anuluj. */

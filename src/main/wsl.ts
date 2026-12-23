@@ -1,12 +1,12 @@
 import { execFile, spawn, type ChildProcess } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { cp, mkdir, readdir, rm, stat } from 'node:fs/promises'
+import { cp, mkdir, readdir, rm, stat, statfs } from 'node:fs/promises'
 import { join, posix } from 'node:path'
 import os from 'node:os'
 import type { WslDistro, WslFileEntry, OpResult } from '../shared/types'
 import { tr } from './i18n'
 import { nextJobId } from './gui'
-import { isCancelled, taskBegin, taskEnd, taskUpdate, type TaskMeta } from './tasks'
+import { isCancelled, listTasks, taskBegin, taskBytes, taskEnd, taskUpdate, type TaskMeta } from './tasks'
 
 const ENV = { ...process.env, WSL_UTF8: '1' }
 
@@ -275,6 +275,45 @@ export async function cloneDistro(source: string, target: string, folder: string
       await rm(tmp, { force: true })
     }
   })
+}
+
+/**
+ * Przeniesienie dysku dystrybucji do innego folderu przez samo WSL ("wsl --manage --move").
+ * Nie przerywamy tego: WSL kopiuje dysk i dopiero na koncu zmienia wpis.
+ */
+export async function moveDistro(name: string, folder: string): Promise<OpResult> {
+  checkName(name)
+  if (!folder) return { ok: false, error: tr('Wybierz folder instalacji.') }
+  if (existsSync(join(folder, 'ext4.vhdx'))) return { ok: false, error: tr('W tym folderze jest już dysk ext4.vhdx innej dystrybucji. Wybierz inny folder.') }
+  if (listTasks().some((t) => t.state === 'running')) return { ok: false, error: tr('Poczekaj, aż skończą się trwające zadania.') }
+  const help = await run('wsl.exe', ['--help'])
+  if (!/--move/.test(help.stdout + help.stderr)) return { ok: false, error: tr('Ta wersja WSL nie umie przenosić dystrybucji. Zaktualizuj WSL na stronie Dystrybucje WSL.') }
+  const from = (await readRegistry()).get(name)?.basePath
+  const size = from ? await stat(join(from, 'ext4.vhdx')).then((s) => s.size).catch(() => 0) : 0
+  const other = from?.slice(0, 2).toLowerCase() !== folder.slice(0, 2).toLowerCase()
+  await mkdir(folder, { recursive: true })
+  if (other && size) {
+    const fs = await statfs(folder)
+    if (Number(fs.bavail) * Number(fs.bsize) < size * 1.02) return { ok: false, error: tr('Za mało miejsca. Potrzeba ok. {0} GB.', (size / 1073741824).toFixed(1)) }
+  }
+  return longTask({ kind: 'move', title: tr('Przenoszenie {0}', name), distro: name }, async (id) => {
+    // WSL trzyma dyski dystrybucji az do wylaczenia calej maszyny; samo zatrzymanie dystrybucji nie wystarcza (ERROR_SHARING_VIOLATION).
+    await run('wsl.exe', ['--shutdown'], 60000)
+    const t = setInterval(async () => {
+      const done = await stat(join(folder, 'ext4.vhdx')).then((s) => s.size).catch(() => 0)
+      if (done && size) taskBytes(id, Math.min(done, size), size)
+    }, 1000)
+    try {
+      for (let i = 1; ; i++) {
+        const r = await runLong('wsl.exe', ['--manage', name, '--move', folder])
+        if (r.ok || i >= 5 || !/SHARING_VIOLATION/.test(r.error)) return r
+        await new Promise((ok) => setTimeout(ok, 2000))
+        await run('wsl.exe', ['--shutdown'], 60000)
+      }
+    } finally {
+      clearInterval(t)
+    }
+  }, false)
 }
 
 export async function unregister(name: string): Promise<OpResult> {

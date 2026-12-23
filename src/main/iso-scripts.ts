@@ -173,6 +173,141 @@ true
 `
 
 /**
+ * Szybka instalacja, krok 1: malenka dystrybucja startowa (statyczny busybox, ok. 1 MB) jako plik tar.
+ * WSL tworzy z niej pusty dysk ext4, a wlasciwy system rozpakowujemy potem prosto na ten dysk.
+ * $1 = plik wynikowy, $2 = ID systemu, $3 = pelna nazwa (WSL zapisuje je przy imporcie).
+ */
+export const SEED = String.raw`
+set -e
+case "$1" in [A-Za-z]:*) OUT=$(wslpath -u "$1") ;; *) OUT=$1 ;; esac
+miss=""
+[ -x /bin/busybox.static ] || miss="$miss busybox-static"
+command -v unsquashfs >/dev/null 2>&1 || miss="$miss squashfs-tools"
+find --version 2>/dev/null | grep -q GNU || miss="$miss findutils"
+[ -z "$miss" ] || apk add --no-cache $miss >/dev/null 2>&1 || { echo "Brak narzędzi do szybkiego rozpakowania:$miss" >&2; exit 5; }
+S=$(mktemp -d /tmp/omnitux-seed-XXXXXX)
+trap 'rm -rf "$S"' EXIT
+mkdir -p $S/bin $S/etc $S/proc $S/sys $S/dev $S/run $S/tmp $S/mnt $S/root $S/usr/bin
+cp /bin/busybox.static $S/bin/busybox
+for a in sh mount umount mkdir sleep cat echo true sync; do ln -s busybox $S/bin/$a; done
+echo 'root:x:0:0:root:/root:/bin/sh' > $S/etc/passwd
+echo 'root:x:0:' > $S/etc/group
+printf 'ID=%s\nNAME="%s"\nPRETTY_NAME="%s"\n' "$2" "$3" "$3" > $S/etc/os-release
+printf '[automount]\nenabled=false\n[interop]\nenabled=false\nappendWindowsPath=false\n[boot]\nsystemd=false\n' > $S/etc/wsl.conf
+tar --numeric-owner --owner=0 --group=0 -cf "$OUT" -C $S .
+`
+
+/** Krok 2 (w nowej dystrybucji): jej dysk staje sie widoczny dla pomocnika w /mnt/wsl. $1 = folder w /mnt/wsl. */
+export const SHARE_ROOT = String.raw`
+mkdir -p "$1" && mount --bind / "$1" && echo "@@SHARED" || exit 9
+while :; do sleep 600; done
+`
+
+/**
+ * Krok 3 (w pomocniku): wielowatkowe rozpakowanie systemu na dysk nowej dystrybucji.
+ * $1 = ISO, $2 = folder z kroku 2, dalej warstwy. Postep: "@@P bajty" z zajetego miejsca na dysku.
+ */
+export const EXTRACT = MOUNT + String.raw`
+T=$OUTF
+case "$T" in /mnt/wsl/omnitux-*) ;; *) echo "Zły folder docelowy: $T" >&2; exit 20 ;; esac
+grep -q " $T ext4 " /proc/mounts || { echo "Nie widzę dysku nowej dystrybucji ($T)." >&2; exit 21; }
+N=$T/.omnitux-new
+O=$T/.omnitux-old
+rm -rf "$N" "$O"
+mkdir "$O"
+used() { df -k "$T" | awk 'END {print $(NF-3)}'; }
+B0=$(used)
+( while sleep 1; do echo "@@P $(( ($(used) - B0) * 1024 ))"; done ) &
+PP=$!
+trap 'kill $PP 2>/dev/null || true; cleanup' EXIT
+trap 'exit 130' INT TERM
+
+SQ=1
+[ "$R" = "$W/root" ] || SQ=0
+for spec in $SPECS; do
+  case "$(echo "$spec" | cut -d: -f3)" in squashfs|squashfuse|"") ;; *) SQ=0 ;; esac
+done
+command -v unsquashfs >/dev/null 2>&1 || SQ=0
+
+if [ $SQ = 1 ]; then
+  echo ">>> Rozpakowanie wielowątkowe (rdzenie: $(nproc))"
+  k=0
+  for spec in $SPECS; do
+    k=$((k + 1))
+    rc=0
+    if [ $k -gt 1 ]; then
+      # Folder w dolnej warstwie, a plik (albo znacznik usuniecia) w gornej, i odwrotnie: unsquashfs by sie na tym zatrzymal.
+      (cd $W/l$k && find . -mindepth 1 -type d | LC_ALL=C sort) > $W/ud
+      (cd $W/l$k && find . -mindepth 1 ! -type d | LC_ALL=C sort) > $W/uf
+      (cd $N && find . -mindepth 1 -type d | LC_ALL=C sort) > $W/nd
+      (cd $N && find . -mindepth 1 ! -type d | LC_ALL=C sort) > $W/nf
+      { LC_ALL=C comm -12 $W/uf $W/nd; LC_ALL=C comm -12 $W/ud $W/nf; } | while IFS= read -r p; do rm -rf "$N/$p"; done
+    fi
+    unsquashfs -f -q -n -xattrs-include '^security.capability$' -o "$(echo "$spec" | cut -d: -f1)" -d "$N" "$ISO" >$W/unsq.log 2>&1 || rc=$?
+    # Kod 2 = drobne bledy (np. pojedynczy atrybut), system jest rozpakowany. Kod 1 = przerwane rozpakowanie.
+    if [ $rc != 0 ]; then tail -n 5 $W/unsq.log; fi
+    [ $rc = 0 ] || [ $rc = 2 ] || exit 22
+  done
+  if [ $i -gt 1 ]; then
+    # Warstwy Ubuntu/Manjaro: usuniecia zapisane w gornych warstwach. Porownujemy z widokiem overlay i poprawiamy roznice.
+    echo ">>> Łączenie warstw"
+    (cd $R && find . -mindepth 1 -printf '%y %p\n' | LC_ALL=C sort) > $W/want
+    (cd $N && find . -mindepth 1 -printf '%y %p\n' | LC_ALL=C sort) > $W/have
+    LC_ALL=C comm -13 $W/want $W/have | cut -c3- | while IFS= read -r p; do rm -rf "$N/$p"; done
+    (cd $N && find . -mindepth 1 -printf '%y %p\n' | LC_ALL=C sort) > $W/have
+    LC_ALL=C comm -23 $W/want $W/have | cut -c3- > $W/miss
+    if [ -s $W/miss ]; then
+      echo "Uzupełniam: $(wc -l < $W/miss)"
+      (cd $R && tar --numeric-owner --xattrs --xattrs-include=security.capability --no-recursion -cpf - -T $W/miss) | tar -C $N --numeric-owner --xattrs --xattrs-include=security.capability -xpf -
+    fi
+  fi
+else
+  echo ">>> Kopiowanie systemu prosto na dysk"
+  mkdir -p "$N"
+  mk_tar | tar -C "$N" --numeric-owner --xattrs --xattrs-include=security.capability -xpf -
+fi
+[ -d "$N/etc" ] && [ -e "$N/bin" ] || { echo "Rozpakowany system jest niepełny." >&2; exit 23; }
+
+for d in proc sys dev run tmp; do
+  rm -rf "$N/$d"
+  mkdir "$N/$d"
+done
+chmod 1777 "$N/tmp"
+rm -f "$N/swapfile" "$N/swap.img"
+
+# Zamiana: system startowy na bok, nowy na jego miejsce (na tym samym dysku, wiec natychmiast).
+for e in "$T"/* "$T"/.[!.]*; do
+  [ -e "$e" ] || [ -L "$e" ] || continue
+  case "$(basename "$e")" in .omnitux-new|.omnitux-old|lost+found) continue ;; esac
+  mv "$e" "$O/"
+done
+for e in "$N"/* "$N"/.[!.]*; do
+  [ -e "$e" ] || [ -L "$e" ] || continue
+  case "$(basename "$e")" in lost+found) continue ;; esac
+  mv "$e" "$T/"
+done
+chmod 755 "$T"
+rm -rf "$O" "$N"
+kill $PP 2>/dev/null || true
+echo "@@P $(( ($(used) - B0) * 1024 ))"
+sync
+umount "$T" 2>/dev/null || umount -l "$T" || true
+echo "@@EXTRACTED"
+`
+
+/**
+ * Zrodla apt wskazujace na plyte live ("deb cdrom:", "file:/run/live/medium") psuja kazde apt-get update.
+ * Uzywane przy instalacji i przed doinstalowaniem pulpitu (starsze instalacje).
+ */
+export const LIVE_SOURCES = String.raw`for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.list; do
+  [ -f "$f" ] && sed -i -E '/^[[:space:]]*deb(-src)?[[:space:]].*(cdrom:|file:\/+(run\/live|lib\/live|cdrom))/s/^/# /' "$f"
+done
+for f in /etc/apt/sources.list.d/*.sources; do
+  [ -f "$f" ] && grep -q -E '^URIs:.*(cdrom:|file:/+(run/live|lib/live|cdrom))' "$f" && ! grep -q -E '^URIs:.*https?:' "$f" && mv "$f" "$f.disabled"
+done
+true`
+
+/**
  * Konfiguracja nowej dystrybucji (jako root, raz po imporcie).
  * $1 = uzytkownik, $2 = hostname, $3 = systemd (1/0). Haslo: pierwsza linia stdin.
  */
@@ -203,8 +338,19 @@ rm -f /etc/sudoers.d/casper /etc/sudoers.d/live /etc/sudoers.d/g_wheel 2>/dev/nu
 if [ $fam = debian ]; then
   export DEBIAN_FRONTEND=noninteractive
   rm -f /var/lib/dpkg/lock* /var/cache/apt/archives/lock 2>/dev/null || true
-  live=$(dpkg -l casper live-boot live-boot-initramfs-tools live-boot-doc live-config live-config-doc live-config-systemd live-tools ubiquity ubiquity-casper 'calamares*' 2>/dev/null | awk '/^ii/ {print $2}' | tr '\n' ' ')
-  if [ -n "$live" ]; then dpkg --purge --force-depends $live >/dev/null 2>&1 || true; fi
+  ${LIVE_SOURCES}
+  # WSL ma wlasne jadro: budowanie initramfs przy kazdej zmianie pakietow to tylko strata czasu.
+  [ -f /etc/initramfs-tools/update-initramfs.conf ] && sed -i 's/^update_initramfs=.*/update_initramfs=no/' /etc/initramfs-tools/update-initramfs.conf
+  live=$(dpkg -l casper live-boot live-boot-initramfs-tools live-boot-doc live-config live-config-doc live-config-systemd live-tools 'live-task-*' ubiquity ubiquity-casper 'calamares*' 2>/dev/null | awk '/^ii/ {print $2}' | tr '\n' ' ')
+  if [ -n "$live" ]; then
+    # Metapakiety live-task-* trzymaja pulpit z ISO: po ich usunieciu apt autoremove nie moze go skasowac.
+    case "$live" in *live-task-*) apt-mark showauto 2>/dev/null | xargs -r apt-mark manual >/dev/null 2>&1 || true ;; esac
+    # Bez przebudowy bazy stron man przy usuwaniu (kilkanascie sekund).
+    [ -f /var/lib/man-db/auto-update ] && mv /var/lib/man-db/auto-update /var/lib/man-db/auto-update.omnitux
+    dpkg --purge --force-depends $live 2>/dev/null || true
+    [ -f /var/lib/man-db/auto-update.omnitux ] && mv /var/lib/man-db/auto-update.omnitux /var/lib/man-db/auto-update
+    true
+  fi
 elif [ $fam = arch ]; then
   rm -rf /etc/systemd/system/getty@tty1.service.d /etc/mkinitcpio.conf.d/archiso.conf /etc/systemd/system/pacman-init.service /etc/systemd/system/choose-mirror.service /etc/systemd/system/etc-pacman.d-gnupg.mount 2>/dev/null || true
   rm -f /etc/systemd/system/multi-user.target.wants/pacman-init.service /etc/systemd/system/multi-user.target.wants/choose-mirror.service 2>/dev/null || true
@@ -261,6 +407,22 @@ done
 if [ -d /usr/lib/systemd/system ] || [ -d /lib/systemd/system ]; then
   ln -sf /lib/systemd/system/multi-user.target /etc/systemd/system/default.target 2>/dev/null || true
   [ -e /lib/systemd/system/multi-user.target ] || ln -sf /usr/lib/systemd/system/multi-user.target /etc/systemd/system/default.target
+fi
+
+# Obraz live tworzy jezyk systemu dopiero przy starcie z plyty, wiec w WSL trzeba to zrobic tutaj.
+LNG=$(cat /etc/default/locale /etc/locale.conf 2>/dev/null | sed -n 's/^LANG=//p' | tr -d '"' | head -n 1)
+[ -n "$LNG" ] || LNG=en_US.UTF-8
+if [ $fam = debian ] || [ $fam = arch ]; then
+  have() { locale -a 2>/dev/null | tr 'A-Z' 'a-z' | tr -d - | grep -qx "$(echo "$LNG" | tr 'A-Z' 'a-z' | tr -d -)"; }
+  if ! have; then
+    echo ">>> Język systemu: $LNG"
+    if command -v locale-gen >/dev/null 2>&1; then
+      grep -q "^$LNG " /etc/locale.gen 2>/dev/null || echo "$LNG UTF-8" >> /etc/locale.gen
+      locale-gen >/dev/null 2>&1 || true
+    fi
+    have || LNG=C.UTF-8
+  fi
+  if [ $fam = debian ]; then echo "LANG=$LNG" > /etc/default/locale; else echo "LANG=$LNG" > /etc/locale.conf; fi
 fi
 
 echo ">>> Nazwa komputera: $H"

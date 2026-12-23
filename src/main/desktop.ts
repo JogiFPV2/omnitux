@@ -9,6 +9,7 @@ import type { DesktopEnv, DesktopMode, DesktopStatus, DesktopTool, OpResult } fr
 import { RDP_PORT, startJob } from './gui'
 import { log } from './log'
 import { killLinux, wrapLinux } from './tasks'
+import { LIVE_SOURCES } from './iso-scripts'
 import { tr } from './i18n'
 
 /**
@@ -62,8 +63,8 @@ export const DESKTOPS: { id: DesktopEnv; label: string; cmd: string; debian: str
 
 /** Pakiety dla trybow wyswietlania. */
 const MODE_PKGS: Record<'debian' | 'arch', Record<DesktopTool, string>> = {
-  debian: { vnc: 'tigervnc-standalone-server tigervnc-tools dbus-x11 x11-xserver-utils', wslg: 'xwayland dbus-x11 x11-xserver-utils', rdp: 'xrdp xorgxrdp dbus-x11', seamless: 'dbus-x11 x11-xserver-utils iproute2', wayland: 'dbus-x11 xwayland' },
-  arch: { vnc: 'tigervnc xorg-xrandr', wslg: 'xorg-xwayland xorg-xrandr', rdp: '', seamless: 'xorg-xset iproute2', wayland: 'xorg-xwayland' }
+  debian: { vnc: 'tigervnc-standalone-server tigervnc-tools dbus-x11 x11-xserver-utils x11-utils', wslg: 'xwayland dbus-x11 x11-xserver-utils x11-utils', rdp: 'xrdp xorgxrdp dbus-x11', seamless: 'dbus-x11 x11-xserver-utils iproute2', wayland: 'dbus-x11 xwayland' },
+  arch: { vnc: 'tigervnc xorg-xrandr xorg-xprop', wslg: 'xorg-xwayland xorg-xrandr xorg-xprop', rdp: '', seamless: 'xorg-xset iproute2', wayland: 'xorg-xwayland' }
 }
 
 function check(name: string) {
@@ -90,13 +91,22 @@ const STATUS_RAW = String.raw`
 echo "id=$ID"
 echo "like=$ID_LIKE"
 [ -d /mnt/wslg ] && echo "wslg=1"
-for c in __CMDS__; do command -v $c >/dev/null 2>&1 && echo "de=$c"; done
-command -v gnome-session >/dev/null 2>&1 && command -v gnome-shell >/dev/null 2>&1 && echo "de=gnome-session"
+for c in __CMDS__; do
+  command -v $c >/dev/null 2>&1 || continue
+  # Od Plasmy 6.4 startplasma-x11 bez kwin_x11 pokazuje czarny ekran.
+  [ $c = startplasma-x11 ] && ! command -v kwin_x11 >/dev/null 2>&1 && continue
+  echo "de=$c"
+done
+# GNOME 49 i nowsze nie maja juz sesji X11.
+if command -v gnome-session >/dev/null 2>&1 && command -v gnome-shell >/dev/null 2>&1; then
+  gv=$(gnome-shell --version 2>/dev/null | sed 's/[^0-9]*\([0-9]*\).*/\1/')
+  [ "$gv" -lt 49 ] 2>/dev/null && echo "de=gnome-session"
+fi
 command -v xset >/dev/null 2>&1 && echo "xset=1"
 (command -v Xvnc || command -v Xtigervnc) >/dev/null 2>&1 && command -v vncpasswd >/dev/null 2>&1 && echo "vnc=1"
 command -v Xwayland >/dev/null 2>&1 && echo "xwayland=1"
 command -v xrdp >/dev/null 2>&1 && echo "xrdp=1"
-command -v dbus-launch >/dev/null 2>&1 && echo "dbus=1"
+(command -v dbus-run-session || command -v dbus-launch) >/dev/null 2>&1 && echo "dbus=1"
 grep -qs '^systemd=true' /etc/wsl.conf && echo "systemd=1"
 # Pulpity z plikow sesji (te same, ktore pokazuje ekran logowania), np. wlasne pulpity dystrybucji.
 for t in w x; do
@@ -106,6 +116,8 @@ for t in w x; do
     grep -qi '^NoDisplay=true' "$f" && continue
     n=$(sed -n 's/^Name=//p' "$f" | head -n1)
     e=$(sed -n 's/^Exec=//p' "$f" | head -n1)
+    # Plik sesji bez zainstalowanego programu (zostaje po odinstalowaniu) nie jest pulpitem.
+    command -v "$(echo "$e" | awk '{print $1}' | tr -d '"')" >/dev/null 2>&1 || continue
     echo "ses=$t|$(basename "$f")|$n|$e"
   done
 done
@@ -113,6 +125,8 @@ done
 
 const STATUS = STATUS_RAW.replace('__CMDS__', DESKTOPS.filter((d) => d.id !== 'gnome').map((d) => d.cmd).join(' '))
 
+/** Inne nazwy polecen startu pulpitow, ktore mamy na liscie. */
+const KNOWN_START_RE = /^(start-?)?(hyprland|sway|niri|wayfire|labwc|river|startplasma-.*|gnome-session|gnome-shell)$/i
 const SESSION_FILE_RE = /^[A-Za-z0-9._+-]+\.desktop$/
 /** Exec z pliku .desktop bez kodow %f, %U itp. */
 const cleanExec = (e: string) => e.replace(/%[a-zA-Z%]/g, '').trim()
@@ -152,9 +166,12 @@ export async function desktopStatus(name: string): Promise<{ ok: true; status: D
   for (const l of lines.filter((x) => x.startsWith('ses='))) {
     const [t, file, label, execLine] = l.slice(4).split('|')
     if (!SESSION_FILE_RE.test(file ?? '') || !execLine) continue
-    const first = cleanExec(execLine).split(/\s+/)[0]?.split('/').pop() ?? ''
-    const knownDe = DESKTOPS.find((d) => d.cmd === first && known.includes(d.id) && !!d.wayland === (t === 'w'))
-    if (knownCmds.has(first) || /^(start-?)?(hyprland|sway|niri|wayfire|labwc|river|startplasma-.*|gnome-session|gnome-shell)$/i.test(first)) {
+    // Polecenie bywa owiniete, np. "env X=1 gnome-session" albo "plasma-dbus-run-session-if-needed startplasma-wayland".
+    const words = cleanExec(execLine).split(/\s+/).map((w) => w.split('/').pop() ?? '')
+    const first = words.find((w) => knownCmds.has(w) || KNOWN_START_RE.test(w)) ?? words[0]
+    const wanted = t === 'w' && first === 'gnome-session' ? 'gnome-shell' : /^start-?hyprland$/i.test(first) ? 'Hyprland' : first
+    const knownDe = DESKTOPS.find((d) => d.cmd === wanted && known.includes(d.id) && !!d.wayland === (t === 'w'))
+    if (knownCmds.has(first) || KNOWN_START_RE.test(first)) {
       if (!preferred && knownDe) preferred = knownDe.id
       continue
     }
@@ -194,14 +211,25 @@ export function installDesktopParts(sender: WebContents, name: string, family: '
   const verify = de
     ? `command -v ${de.cmd} >/dev/null 2>&1 || { echo "Pakiety się zainstalowały, ale brakuje polecenia ${de.cmd}, którym startuje ${de.label}." >&2; exit 7; }; echo ">>> Gotowe: ${de.label}"`
     : 'echo ">>> Gotowe"'
+  // Debian: wpisy "cdrom:" z obrazu live psuja apt-get update, a usuniete pakiety live zostawiaja zaleznosci do naprawy.
+  // Arch: pelne -Syu, bo doinstalowanie nowego pulpitu do starych bibliotek z ISO konczy sie pulpitem, ktory nie startuje.
+  const net = 'getent hosts deb.debian.org archlinux.org >/dev/null 2>&1 || { echo "Brak internetu w tej dystrybucji. Sprawdź sieć WSL (pomaga wsl --shutdown) i spróbuj ponownie." >&2; exit 6; }'
   const head =
     family === 'debian'
-      ? 'set -e; export DEBIAN_FRONTEND=noninteractive; echo ">>> apt-get update"; apt-get update'
-      : 'set -e; echo ">>> pacman -Sy"; pacman -Sy --noconfirm'
+      ? `set -e; export DEBIAN_FRONTEND=noninteractive
+${net}
+${LIVE_SOURCES}
+APT="apt-get -o DPkg::Lock::Timeout=180 -o Acquire::Retries=3"
+echo ">>> apt-get update"; $APT update || echo "Część źródeł pakietów nie odpowiada, próbuję dalej."
+echo ">>> Naprawa niedokończonych instalacji"; dpkg --configure -a; $APT install -y -f`
+      : `set -e
+${net}
+pgrep -x pacman >/dev/null 2>&1 || rm -f /var/lib/pacman/db.lck
+echo ">>> pacman -Sy"; pacman -Sy --noconfirm; pacman -S --noconfirm --needed archlinux-keyring || true`
   const inst =
     family === 'debian'
-      ? `ex=""; apt-cache show acpi-support >/dev/null 2>&1 && ex="acpi-support-"; apt-get install -y $pk $ex`
-      : 'pacman -S --noconfirm --needed $pk'
+      ? `ex=""; apt-cache show acpi-support >/dev/null 2>&1 && ex="acpi-support-"; $APT install -y $pk $ex`
+      : 'pacman -Su --noconfirm --needed $pk'
   // acpi-support potrafi zawiesic dystrybucje w WSL (microsoft/WSL#10059), wiec go wykluczamy.
   const script = `${head}
 has() { ${has}; }
@@ -211,6 +239,7 @@ for p in ${extras}; do has "$p" && pk="$pk $p"; done
 [ -n "$pk" ] || { echo "Nic do instalacji." >&2; exit 9; }
 echo ">>> Instalacja:$pk"
 ${inst}
+${de?.id === 'gnome' ? `gv=$(gnome-shell --version 2>/dev/null | sed 's/[^0-9]*\\([0-9]*\\).*/\\1/'); [ "$gv" -lt 49 ] 2>/dev/null || { echo "GNOME $gv nie ma już sesji X11. Wybierz GNOME (Wayland)." >&2; exit 7; }` : ''}
 ${mode === 'rdp' && family === 'debian' ? `sed -i 's/^port=3389$/port=${RDP_PORT}/' /etc/xrdp/xrdp.ini; adduser xrdp ssl-cert >/dev/null 2>&1 || true` : ''}
 ${verify}`
   return startJob(sender, 'wsl.exe', ['-d', name, '-u', 'root', '--exec', 'sh', '-c', script], { kind: 'desktop', title: de ? tr('Instalacja pulpitu {0}', de.label) : tr('Instalacja składników pulpitu'), distro: name })
@@ -322,6 +351,13 @@ if grep -qs " /tmp/.X11-unix " /proc/mounts; then umount /tmp/.X11-unix 2>/dev/n
 mkdir -p /tmp/.X11-unix
 chmod 1777 /tmp/.X11-unix
 [ -S /mnt/wslg/.X11-unix/X0 ] && [ ! -e /tmp/.X11-unix/X0 ] && ln -s /mnt/wslg/.X11-unix/X0 /tmp/.X11-unix/X0
+# Blokady ekranow po nieczystym zamknieciu (serwer X juz nie dziala).
+for l in /tmp/.X[1-9]*-lock; do
+  [ -f "$l" ] || continue
+  p=$(tr -d ' ' < "$l")
+  [ -n "$p" ] && [ -d "/proc/$p" ] && continue
+  rm -f "$l" "/tmp/.X11-unix/X$(basename "$l" | sed 's/^\.X\([0-9]*\)-lock$/\1/')" 2>/dev/null
+done
 # Dostep do GPU (/dev/dri): domyslny uzytkownik w grupach video i render (np. Arch tego nie robi, a Hyprland i glamor tego wymagaja).
 U=$(sed -n 's/^default *= *//p' /etc/wsl.conf 2>/dev/null | head -n1)
 [ -n "$U" ] || U=$(getent passwd 1000 | cut -d: -f1)
@@ -354,26 +390,55 @@ done
 [ -n "$D" ] || { echo "Brak wolnego numeru ekranu X."; exit 2; }
 
 command -v "$DE" >/dev/null 2>&1 || { echo "Brak pulpitu: $DE"; exit 2; }
-command -v dbus-launch >/dev/null 2>&1 || { echo "Brak dbus-launch (pakiet dbus-x11)."; exit 2; }
+# Wlasna magistrala D-Bus: dbus-run-session jest prawie wszedzie, dbus-launch bywa osobnym pakietem.
+run_de() {
+  unset DBUS_SESSION_BUS_ADDRESS
+  if command -v dbus-run-session >/dev/null 2>&1; then exec dbus-run-session -- sh -c "$1"; else exec dbus-launch --exit-with-session sh -c "$1"; fi
+}
+command -v dbus-run-session >/dev/null 2>&1 || command -v dbus-launch >/dev/null 2>&1 || { echo "Brak D-Bus (pakiet dbus-x11 albo dbus)."; exit 2; }
+# Renderowanie programowe: gdy sterownik GPU w WSL zawodzi.
+soft() { export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe QT_QUICK_BACKEND=software WLR_RENDERER=pixman; [ "$MODE" = wl ] && export KWIN_COMPOSE=Q || export KWIN_COMPOSE=N; }
+[ -n "$PULSE_SERVER" ] || { [ -S /mnt/wslg/PulseServer ] && export PULSE_SERVER=unix:/mnt/wslg/PulseServer; }
+
+# Folder z gniazdem Wayland. systemd potrafi zaslonic /run/user/UID, w ktorym WSLg zostawil gniazdo (znany blad WSL).
+wslg_runtime() {
+  [ -n "$WAYLAND_DISPLAY" ] || export WAYLAND_DISPLAY=wayland-0
+  [ -n "$XDG_RUNTIME_DIR" ] && [ -w "$XDG_RUNTIME_DIR" ] || export XDG_RUNTIME_DIR=$(private_runtime)
+  [ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ] || { [ -S /mnt/wslg/runtime-dir/wayland-0 ] && ln -sf /mnt/wslg/runtime-dir/wayland-0 "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"; }
+  [ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]
+}
+private_runtime() {
+  d=/tmp/omnitux-run-$(id -u)
+  mkdir -m 700 "$d" 2>/dev/null
+  [ -O "$d" ] && [ -w "$d" ] || d=$(mktemp -d /tmp/omnitux-run-XXXXXX)
+  chmod 700 "$d"
+  echo "$d"
+}
+# Czy pulpit przezyl podana liczbe polsekund.
+alive() { n=0; while [ $n -lt "$1" ]; do kill -0 $DP 2>/dev/null || return 1; sleep 0.5; n=$((n + 1)); done; return 0; }
 
 if [ "$MODE" = wl ]; then
   # Kompozytor Wayland jako okno w WSLg (zagniezdzony). $W = polecenie startu (sh).
-  [ -n "$WAYLAND_DISPLAY" ] || export WAYLAND_DISPLAY=wayland-0
-  [ -n "$XDG_RUNTIME_DIR" ] || export XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir
-  [ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ] || { echo "Nie widzę Wayland z WSLg. Zaktualizuj WSL („wsl --update”)."; exit 2; }
+  wslg_runtime || { echo "Nie widzę Wayland z WSLg. Zaktualizuj WSL („wsl --update”)."; exit 2; }
   unset DISPLAY
   export XDG_SESSION_TYPE=wayland WLR_NO_HARDWARE_CURSORS=1
-  echo "@@READY 0 0"
-  T0=$(date +%s)
-  dbus-launch --exit-with-session sh -c "$W" > "$CFG/session.log" 2>&1
-  RC=$?
-  # Kompozytory wlroots (Sway, Swirl, labwc, Wayfire…) bez dzialajacego GPU w WSL: druga proba z renderowaniem programowym.
-  if [ $RC -ne 0 ] && [ $(($(date +%s) - T0)) -lt 10 ] && [ -z "$WLR_RENDERER" ]; then
-    echo "Pierwsza próba nie wyszła, ponawiam z renderowaniem programowym (WLR_RENDERER=pixman)."
+  ( run_de "$W" ) > "$CFG/session.log" 2>&1 &
+  DP=$!
+  if ! alive 10; then
+    echo "Pierwsza próba nie wyszła, ponawiam z renderowaniem programowym."
     cp "$CFG/session.log" "$CFG/session-gpu.log" 2>/dev/null
-    export WLR_RENDERER=pixman
-    dbus-launch --exit-with-session sh -c "$W" > "$CFG/session.log" 2>&1
+    soft
+    ( run_de "$W" ) > "$CFG/session.log" 2>&1 &
+    DP=$!
+    if ! alive 10; then
+      echo "Pulpit nie wystartował:"
+      tail -n 12 "$CFG/session.log"
+      case "$DE" in [Hh]yprland) echo "Hyprland potrzebuje karty graficznej, której WSL mu nie udostępnia. Podobnie działa Sway." ;; esac
+      exit 5
+    fi
   fi
+  echo "@@READY 0 0"
+  wait $DP
   echo "Pulpit zakończył działanie:"
   tail -n 15 "$CFG/session.log"
   exit 0
@@ -395,7 +460,8 @@ if [ "$MODE" = ext ]; then
     mate-session) PANEL="exec mate-panel" ; export XDG_CURRENT_DESKTOP=MATE ;;
     *) echo "Tryb bezszwowy działa z panelem XFCE, LXQt albo MATE."; exit 2 ;;
   esac
-  dbus-launch --exit-with-session sh -c "$PANEL" > "$CFG/session.log" 2>&1
+  export XDG_RUNTIME_DIR=$(private_runtime) GDK_BACKEND=x11 QT_QPA_PLATFORM=xcb
+  ( run_de "$PANEL" ) > "$CFG/session.log" 2>&1
   echo "Panel zakończył działanie."
   exit 0
 fi
@@ -410,13 +476,11 @@ if [ "$MODE" = vnc ]; then
   XPID=$!
   PORT=$((5900 + D))
 else
-  [ -n "$WAYLAND_DISPLAY" ] || export WAYLAND_DISPLAY=wayland-0
-  [ -n "$XDG_RUNTIME_DIR" ] || export XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir
-  if Xwayland -help 2>&1 | grep -q -- '-decorate'; then
-    Xwayland :$D -geometry "$W"x"$H" -decorate -noreset > "$CFG/xserver.log" 2>&1 &
-  else
-    Xwayland :$D -geometry "$W"x"$H" -noreset > "$CFG/xserver.log" 2>&1 &
-  fi
+  wslg_runtime || { echo "Nie widzę Wayland z WSLg. Zaktualizuj WSL („wsl --update”)."; exit 2; }
+  # -shm: bez akceleracji glamor, ktora w WSLg potrafi dac czarne okno (np. KDE).
+  XO=""
+  for o in -decorate -shm; do Xwayland -help 2>&1 | grep -q -- "$o" && XO="$XO $o"; done
+  Xwayland :$D -geometry "$W"x"$H" $XO -noreset > "$CFG/xserver.log" 2>&1 &
   XPID=$!
   PORT=0
 fi
@@ -426,10 +490,10 @@ for i in $(seq 1 50); do
   kill -0 $XPID 2>/dev/null || { echo "Serwer X się nie uruchomił:"; tail -n 20 "$CFG/xserver.log"; exit 3; }
   sleep 0.2
 done
-echo "@@READY $PORT $D"
 export DISPLAY=:$D
+# Wlasny folder uruchomieniowy bez gniazda Wayland z WSLg: inaczej programy pulpitu otwieraja sie poza nim, w oknach Windows.
 unset WAYLAND_DISPLAY
-export XDG_SESSION_TYPE=x11
+export XDG_RUNTIME_DIR=$(private_runtime) XDG_SESSION_TYPE=x11 GDK_BACKEND=x11 QT_QPA_PLATFORM=xcb
 case "$DE" in
   startplasma-x11) export XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true ;;
   gnome-session) export XDG_CURRENT_DESKTOP=GNOME GNOME_SHELL_SESSION_MODE= XDG_SESSION_DESKTOP=gnome ;;
@@ -443,7 +507,35 @@ case "$DE" in
   openbox-session) export XDG_CURRENT_DESKTOP=Openbox ;;
   enlightenment_start) export XDG_CURRENT_DESKTOP=Enlightenment ;;
 esac
-dbus-launch --exit-with-session "$DE" > "$CFG/session.log" 2>&1
+# Gotowe dopiero, gdy dziala menedzer okien: okno nie otwiera sie wtedy na czarnym ekranie.
+wm_ready() {
+  command -v xprop >/dev/null 2>&1 || { alive 8; return; }
+  n0=0
+  while [ $n0 -lt 40 ]; do
+    alive 1 || return 1
+    timeout 2 xprop -root _NET_SUPPORTING_WM_CHECK 2>/dev/null | grep -q 'window id' && { alive 3; return; }
+    n0=$((n0 + 1))
+  done
+  return 0
+}
+( run_de "exec $DE" ) > "$CFG/session.log" 2>&1 &
+DP=$!
+if ! wm_ready; then
+  echo "Pierwsza próba nie wyszła, ponawiam z renderowaniem programowym."
+  cp "$CFG/session.log" "$CFG/session-gpu.log" 2>/dev/null
+  soft
+  ( run_de "exec $DE" ) > "$CFG/session.log" 2>&1 &
+  DP=$!
+  if ! wm_ready; then
+    echo "Pulpit nie wystartował:"
+    tail -n 12 "$CFG/session.log"
+    kill $XPID 2>/dev/null
+    rm -f "$CFG/xserver-$D.pid"
+    exit 5
+  fi
+fi
+echo "@@READY $PORT $D"
+wait $DP
 echo "Pulpit zakończył działanie."
 kill $XPID 2>/dev/null
 rm -f "$CFG/xserver-$D.pid"
@@ -480,9 +572,9 @@ export async function startDesktop(name: string, mode: DesktopMode, desktop: Des
 
   if (mode === 'rdp') {
     // ~/.xsession mowi xrdp, ktory pulpit uruchomic.
-    const r = await exec(['-d', name, '--exec', 'sh', '-c', `printf '%s\\n' 'export XDG_SESSION_TYPE=x11' 'exec dbus-launch --exit-with-session ${de.cmd}' > "$HOME/.xsession"; chmod +x "$HOME/.xsession"`])
+    const r = await exec(['-d', name, '--exec', 'sh', '-c', `printf '%s\\n' 'unset WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS' 'export XDG_SESSION_TYPE=x11 GDK_BACKEND=x11 QT_QPA_PLATFORM=xcb' 'exec dbus-run-session -- ${de.cmd}' > "$HOME/.xsession"; chmod +x "$HOME/.xsession"`])
     if (r.code !== 0) return { ok: false, error: r.out.trim() || tr('Nie udało się zapisać ~/.xsession.') }
-    const start = await exec(['-d', name, '-u', 'root', '--exec', 'sh', '-c', '(command -v systemctl >/dev/null && systemctl is-system-running >/dev/null 2>&1 && systemctl start xrdp) || service xrdp start'])
+    const start = await exec(['-d', name, '-u', 'root', '--exec', 'sh', '-c', 'if [ -d /run/systemd/system ]; then systemctl restart xrdp; else service xrdp restart; fi'])
     if (start.code !== 0) return { ok: false, error: start.out.trim() || tr('Nie udało się uruchomić serwera xrdp.') }
     if (!cur) {
       const child = spawn('wsl.exe', ['-d', name, '--exec', 'sleep', 'infinity'], { windowsHide: true, env: ENV })
@@ -532,7 +624,7 @@ export async function startDesktop(name: string, mode: DesktopMode, desktop: Des
       done = true
       resolve(r)
     }
-    const timer = setTimeout(() => finish({ ok: false, error: tr('Serwer X nie odpowiedział w ciągu 30 s.\n') + out.slice(-1500) }), 30000)
+    const timer = setTimeout(() => finish({ ok: false, error: tr('Pulpit nie wystartował w ciągu minuty.\n') + out.slice(-1500) }), 60000)
     const onData = async (d: Buffer) => {
       out += String(d).replace(/\0/g, '')
       if (out.length > 50000) out = out.slice(-20000)
@@ -545,8 +637,7 @@ export async function startDesktop(name: string, mode: DesktopMode, desktop: Des
         if (exe && pass) {
           await mkdir(join(dataDir(), 'vnc'), { recursive: true })
           await writeFile(passFile(name), Buffer.from(pass[1], 'hex'))
-          // Chwila na start pulpitu, zeby przegladarka nie pokazala czarnego ekranu.
-          setTimeout(() => openViewer(exe, name, port, mode === 'fullscreen'), 1500)
+          setTimeout(() => openViewer(exe, name, port, mode === 'fullscreen'), 500)
         }
         finish({ ok: true })
       }
@@ -561,6 +652,13 @@ export async function startDesktop(name: string, mode: DesktopMode, desktop: Des
       finish({ ok: false, error: out.replace(/@@\w+ .*\n?/g, '').trim().slice(-1500) || tr('Sesja zakończyła się kodem {0}', code) })
     })
   })
+}
+
+/** Koncowki dziennikow ostatniej sesji: pulpit, pierwsza proba (GPU) i serwer X. */
+export async function desktopLog(name: string): Promise<{ ok: true; text: string }> {
+  check(name)
+  const r = await exec(['-d', name, '--exec', 'sh', '-c', 'cd "$HOME/.config/omnitux" 2>/dev/null || exit 0; for f in session.log session-gpu.log xserver.log; do [ -s $f ] && { echo "== $f"; tail -n 60 $f; }; done; true'])
+  return { ok: true, text: r.out.trim() }
 }
 
 const STOP = String.raw`

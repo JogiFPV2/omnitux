@@ -926,3 +926,113 @@
 925|The X button hides the window next to the clock. Use “Quit” in the icon menu to exit.
 926|Power saving in tray
 927|The hidden window is released when nothing is running: less memory and CPU. It then takes a second to open.
+928|New test version: {0}
+929|New version: {0}
+930|Downloads {0}, verifies the checksum and restarts the app.
+931|What's new
+932|Update
+933|WSL installed. Restart the computer to finish.
+934|WSL is ready.
+935|Checking the computer…
+936|The computer is ready to install.
+937|WSL is not installed on this computer. The app can install it for you, no terminal needed.
+938|WSL is too old. The app can update it for you.
+939|Restart the computer to finish installing WSL.
+940|Virtualization is off. Turn it on in BIOS/UEFI (Intel VT-x or AMD SVM), then come back here.
+941|Not enough space on the selected drive.
+942|Install WSL
+943|Restarting…
+944|The computer will restart in 5 seconds
+945|Restart the computer
+946|Virtualization
+947|unknown
+948|on
+949|off
+950|Disk space
+951|{0} needed, {1} free
+952|about {0} s left
+953|about {0} min left
+954|For now, desktops can be installed only on the Debian/Ubuntu and Arch families.
+955|Developer
+956|XFCE desktop
+957|Move…
+958|Move {0}
+959|All running distros will be stopped while it moves. Files and accounts stay the same. This cannot be interrupted halfway.
+960|Moved {0}
+961|Move
+962|Now: {0}
+963|The distro is already in this folder.
+964|Go to WSL installation
+965|The log is empty.
+966|Copy log
+967|Desktop log
+968|waiting
+969|installing system
+970|installing packages
+971|installing desktop
+972|done
+973|cancelled
+974|system in {0}
+975|The system works, but some extras were not installed:
+976|Finish installing WSL first (top of the page).
+977|Install queue
+978|Profile
+979|No profile
+980|Save as profile
+981|Delete profile
+982|A profile sets packages, desktop and systemd.
+983|Filled in automatically after reading the ISO. You can change it.
+984|Set as default folder
+985|The password is needed for sudo. Set the default login and password in Settings.
+986|Empty = the password saved in Settings.
+987|saved password
+988|Packages and desktop after install
+989|Installed automatically right after the distro is created.
+990|No extra desktop
+991|Saves the selected packages, desktop and systemd. The profile contains no password.
+992|Profile name
+993|Add to queue
+994|New WSL distros
+995|These values fill in the WSL install form. You can change them there.
+996|Default folder
+997|Each distro gets its own subfolder in it.
+998|Folder saved
+999|Default login
+1000|Default password
+1001|The password is saved.
+1002|No password is saved.
+1003|The password is encrypted by Windows and works only for your account on this computer.
+1004|Saved password deleted
+1005|Delete password
+1006|Saved
+1007|Notifications
+1008|Windows notifies you when a longer task ends while the window is in the background.
+1009|Check for updates at startup
+1010|The app asks GitHub for the latest release.
+1011|Test versions
+1012|Also offer test releases before they reach everyone.
+1013|You have the latest version.
+1014|Updates
+1015|Check now
+1016|Done: {0}
+1017|Failed: {0}
+1018|Windows encryption is unavailable, so the password was not saved.
+1019|The saved password could not be read. Enter it again in Settings.
+1020|Check for updates first.
+1021|Wait until the running tasks finish.
+1022|Updating OMNITUX to {0}
+1023|This release has no checksum, so it was not installed. Download it from the website.
+1024|Installing WSL
+1025|Windows components
+1026|Downloading and installing WSL
+1027|Could not enable the Windows component {0} (code {1}). Run the app as administrator.
+1028|Windows did not install WSL. See the log for details.
+1029|Done. Restart the computer to finish installing WSL.\n
+1030|Windows refused to restart.
+1031|Not enough space. About {0} GB needed.
+1032|Fast extraction failed, using the slower method. ({0})\n
+1033|Step time: {0} s\n
+1034|Total time: {0} s\n
+1035|This version of WSL cannot move distros. Update WSL on the WSL distros page.
+1036|Moving {0}
+1037|The desktop did not start within a minute.\n

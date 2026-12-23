@@ -926,3 +926,113 @@
 925|O X esconde a janela ao lado do relógio. Para sair, use “Sair” no menu do ícone.
 926|Modo econômico na bandeja
 927|A janela oculta é liberada quando nada está em execução: menos memória e CPU. Depois leva um segundo para abrir.
+928|Nova versão de teste: {0}
+929|Nova versão: {0}
+930|Baixa {0}, verifica a soma e reinicia o aplicativo.
+931|Novidades
+932|Atualizar
+933|WSL instalado. Reinicie o computador para concluir.
+934|O WSL está pronto.
+935|Verificando o computador…
+936|O computador está pronto para a instalação.
+937|Este computador não tem WSL. O aplicativo pode instalá-lo, sem terminal.
+938|O WSL é antigo demais. O aplicativo pode atualizá-lo.
+939|Reinicie o computador para concluir a instalação do WSL.
+940|A virtualização está desativada. Ative-a no BIOS/UEFI (Intel VT-x ou AMD SVM) e volte aqui.
+941|Espaço insuficiente na unidade escolhida.
+942|Instalar WSL
+943|Reiniciando…
+944|O computador será reiniciado em 5 segundos
+945|Reiniciar o computador
+946|Virtualização
+947|desconhecido
+948|ativada
+949|desativada
+950|Espaço em disco
+951|necessário {0}, livre {1}
+952|faltam cerca de {0} s
+953|faltam cerca de {0} min
+954|Por enquanto, desktops só podem ser instalados nas famílias Debian/Ubuntu e Arch.
+955|Programador
+956|Desktop XFCE
+957|Mover…
+958|Mover {0}
+959|Todas as distribuições em execução serão paradas durante a mudança. Arquivos e contas não mudam. Não é possível interromper no meio.
+960|{0} movida
+961|Mover
+962|Agora: {0}
+963|A distribuição já está nesta pasta.
+964|Ir para a instalação do WSL
+965|O log está vazio.
+966|Copiar log
+967|Log do desktop
+968|aguardando
+969|instalando o sistema
+970|instalando pacotes
+971|instalando o desktop
+972|pronto
+973|cancelado
+974|sistema em {0}
+975|O sistema funciona, mas alguns extras não foram instalados:
+976|Conclua primeiro a instalação do WSL (no topo da página).
+977|Fila de instalação
+978|Perfil
+979|Sem perfil
+980|Salvar como perfil
+981|Excluir perfil
+982|O perfil define pacotes, desktop e systemd.
+983|Preenchido automaticamente após ler a ISO. Você pode alterar.
+984|Definir como pasta padrão
+985|A senha é necessária para o sudo. O login e a senha padrão são definidos em Configurações.
+986|Vazio = a senha salva em Configurações.
+987|senha salva
+988|Pacotes e desktop após a instalação
+989|Instalados automaticamente logo após criar a distribuição.
+990|Sem desktop adicional
+991|Salva os pacotes, o desktop e o systemd escolhidos. O perfil não contém senha.
+992|Nome do perfil
+993|Adicionar à fila
+994|Novas distribuições WSL
+995|Estes valores preenchem o formulário de instalação no WSL. Você pode alterá-los lá.
+996|Pasta padrão
+997|Cada distribuição terá sua própria subpasta.
+998|Pasta salva
+999|Login padrão
+1000|Senha padrão
+1001|A senha está salva.
+1002|Nenhuma senha salva.
+1003|A senha é criptografada pelo Windows e só funciona na sua conta neste computador.
+1004|Senha salva excluída
+1005|Excluir senha
+1006|Salvo
+1007|Notificações
+1008|O Windows avisa quando uma tarefa longa termina com a janela em segundo plano.
+1009|Procurar atualizações ao iniciar
+1010|O aplicativo consulta a versão mais recente no GitHub.
+1011|Versões de teste
+1012|Oferecer também versões de teste antes de chegarem a todos.
+1013|Você tem a versão mais recente.
+1014|Atualizações
+1015|Verificar agora
+1016|Pronto: {0}
+1017|Falhou: {0}
+1018|A criptografia do Windows não está disponível, então a senha não foi salva.
+1019|Não foi possível ler a senha salva. Digite-a novamente em Configurações.
+1020|Procure atualizações primeiro.
+1021|Aguarde o fim das tarefas em andamento.
+1022|Atualizando o OMNITUX para {0}
+1023|Esta versão não tem soma de verificação e não foi instalada. Baixe-a pelo site.
+1024|Instalação do WSL
+1025|Componentes do Windows
+1026|Download e instalação do WSL
+1027|Não foi possível ativar o componente do Windows {0} (código {1}). Execute o aplicativo como administrador.
+1028|O Windows não instalou o WSL. Os detalhes estão no log.
+1029|Pronto. Reinicie o computador para concluir a instalação do WSL.\n
+1030|O Windows recusou a reinicialização.
+1031|Espaço insuficiente. São necessários cerca de {0} GB.
+1032|A extração rápida falhou, usando o método mais lento. ({0})\n
+1033|Tempo da etapa: {0} s\n
+1034|Tempo total: {0} s\n
+1035|Esta versão do WSL não consegue mover distribuições. Atualize o WSL na página Distribuições WSL.
+1036|Movendo {0}
+1037|O desktop não iniciou em um minuto.\n
