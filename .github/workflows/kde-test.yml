@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: ['.github/workflows/kde-test.yml', 'scripts/wsl-test/kde.ts', 'src/main/desktop.ts']
+    paths: ['.github/workflows/kde-test.yml', 'scripts/wsl-test/kde.ts', 'scripts/wsl-test/sizes.sh', 'src/main/desktop.ts']
 
 permissions:
   contents: read
@@ -17,7 +17,15 @@ concurrency:
 jobs:
   kde:
     runs-on: windows-2025
-    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { co: kde, pakiety: 'kde-plasma-desktop konsole dolphin' }
+          - { co: sway, pakiety: 'sway foot' }
+          - { co: labwc, pakiety: 'labwc foot wlr-randr' }
+          - { co: gnome, pakiety: 'gnome-shell gnome-session mutter-dev-bin' }
+    timeout-minutes: 25
     env:
       WSL_UTF8: '1'
     steps:
@@ -34,6 +42,13 @@ jobs:
           wsl --install -d Ubuntu-26.04 --no-launch
           wsl -d Ubuntu-26.04 -u root -- bash -c "useradd -m -s /bin/bash -G sudo tester; printf '[boot]\nsystemd=true\n[user]\ndefault=tester\n' > /etc/wsl.conf"
           wsl --terminate Ubuntu-26.04
-          wsl -d Ubuntu-26.04 -u root -- bash -c "export DEBIAN_FRONTEND=noninteractive; apt-get update -q 2>&1 | tail -1; apt-get install -y -q kde-plasma-desktop konsole dolphin x11-utils imagemagick xdotool sway foot labwc wlr-randr gnome-shell gnome-session mutter-dev-bin 2>&1 | tail -2"
+          wsl -d Ubuntu-26.04 -u root -- bash -c "export DEBIAN_FRONTEND=noninteractive; apt-get update -q 2>&1 | tail -1; apt-get install -y -q ${{ matrix.pakiety }} x11-utils imagemagick xdotool 2>&1 | tail -2"
           exit 0
-      - run: node scripts/wsl-test/run.mjs kde.ts
+      - if: matrix.co == 'kde'
+        run: node scripts/wsl-test/run.mjs kde.ts
+      - if: matrix.co != 'kde'
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          wsl -d Ubuntu-26.04 -- bash -c "tr -d '\r' < scripts/wsl-test/sizes.sh > /tmp/sizes.sh"
+          wsl -d Ubuntu-26.04 -- bash /tmp/sizes.sh ${{ matrix.co }}
