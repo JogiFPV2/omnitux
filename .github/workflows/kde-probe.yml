@@ -1,0 +1,41 @@
+name: KDE probe
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/kde-probe.yml', 'scripts/kde-probe/**']
+permissions:
+  contents: read
+jobs:
+  kde:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      WSL_UTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          wsl --install --no-distribution
+          wsl --version
+          wsl --list --online
+          wsl --install -d Ubuntu-26.04 --no-launch
+          if ($LASTEXITCODE) { wsl --install -d Ubuntu --no-launch }
+          wsl -l -v
+          exit 0
+      - shell: pwsh
+        run: |
+          $d = (wsl -l -q | Select-String Ubuntu | Select-Object -First 1).ToString().Trim()
+          "D=$d" >> $env:GITHUB_ENV
+          wsl -d $d -u root -- bash -c "useradd -m -s /bin/bash -G video,render,sudo t; printf '[boot]\nsystemd=true\n[user]\ndefault=t\n' > /etc/wsl.conf; cat /etc/os-release"
+          wsl --terminate $d
+          wsl -d $d -u root -- bash -c "export DEBIAN_FRONTEND=noninteractive; apt-get update -q 2>&1 | tail -2; apt-get install -y -q kde-plasma-desktop konsole wayland-utils weston xprop 2>&1 | tail -5; apt-cache policy kwin-wayland plasma-workspace | grep -A1 :; ls /usr/bin | grep -E 'kwin|startplasma'"
+          exit 0
+      - shell: pwsh
+        run: |
+          wsl -d $env:D -- bash -c "id; echo RT=`$XDG_RUNTIME_DIR; ls -la /mnt/wslg /mnt/wslg/runtime-dir /dev/dri /dev/dxg; wayland-info | grep interface; kwin_wayland --help"
+          wsl -d $env:D -- bash scripts/kde-probe/probe.sh jak-w-aplikacji "env -u DISPLAY -u DBUS_SESSION_BUS_ADDRESS dbus-run-session -- sh -c startplasma-wayland"
+          wsl -d $env:D -- bash scripts/kde-probe/probe.sh soft "env -u DISPLAY -u DBUS_SESSION_BUS_ADDRESS LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe QT_QUICK_BACKEND=software KWIN_COMPOSE=Q dbus-run-session -- sh -c startplasma-wayland"
+          wsl -d $env:D -- bash scripts/kde-probe/probe.sh sam-kwin "env -u DISPLAY dbus-run-session -- kwin_wayland --width 1280 --height 800 --xwayland konsole"
+          wsl -d $env:D -- bash scripts/kde-probe/probe.sh kwin-x11 "env -u WAYLAND_DISPLAY dbus-run-session -- kwin_wayland --x11-display :0 --width 1280 --height 800 --xwayland konsole"
+          wsl -d $env:D -- bash scripts/kde-probe/probe.sh sesja-uzytkownika "env -u DISPLAY startplasma-wayland"
+          exit 0
