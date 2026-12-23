@@ -25,15 +25,13 @@ const show = (l: DiskLayout) => l.partitions.map((p) => `${p.kind}${p.driveLette
 type Res = { ok: boolean; error?: string }
 async function apply(name: string, l: DiskLayout, ops: PartOp[], o: { confirm?: string; base?: string; fail?: RegExp } = {}) {
   const t0 = Date.now()
-  let output = ''
   const r = await new Promise<Res>((resolve) => {
-    const sender = { isDestroyed: () => false, send: (ch: string, _id: number, ...a: unknown[]) => { if (ch === 'job:output') output += `[${Math.round((Date.now() - t0) / 1000)}s] ${a[0]}`; if (ch === 'job:done') resolve(a[0] as Res) } }
+    const sender = { isDestroyed: () => false, send: (ch: string, _id: number, ...a: unknown[]) => { if (ch === 'job:output') process.stdout.write(`   | [${Math.round((Date.now() - t0) / 1000)}s] ${a[0]}`); if (ch === 'job:done') resolve(a[0] as Res) } }
     parts.applyPlan(sender as never, { disk: l.disk.number, base: o.base ?? fingerprint(l), ops, confirm: o.confirm ?? (dataLoss(l, ops).length ? String(l.disk.number) : '') })
   })
   await new Promise((x) => setTimeout(x, 50))
   const ok = o.fail ? !r.ok && o.fail.test(r.error ?? '') : r.ok
   check(name, ok, `${Date.now() - t0} ms ${r.error ?? ''}`)
-  if (!ok || Date.now() - t0 > 60000) console.log(output)
   const now = (await layouts()).find((x) => x.disk.number === l.disk.number)!
   console.log('     ' + show(now))
   if (o.fail) check(`${name}: dysk bez zmian`, fingerprint(now) === fingerprint(l))
@@ -138,13 +136,13 @@ check('ext4 dostępny', fsChoices(d, u.size).includes('ext4'))
 d = await apply('nowa ext4', d, [{ type: 'create', offset: u.offset, size: 4 * GiB, fs: 'ext4', label: 'linux', letter: null }])
 let e = at(d, u.offset)
 check('ext4 rozpoznana', e?.fileSystem === 'ext4' && e.label === 'linux' && !!e.freeBytes, e)
-const wsl = (s: string) => execFileSync('wsl.exe', ['-d', 'omnitux-helper', '-u', 'root', '--exec', 'sh', '-c', s], { encoding: 'utf8' }).replace(/\0/g, '').trim()
+const wsl = (s: string) => execFileSync('wsl.exe', ['-d', 'omnitux-helper', '-u', 'root', '--exec', 'sh', '-c', s], { encoding: 'utf8', timeout: 120000 }).replace(/\0/g, '').trim()
 const inExt = (s: string) => {
-  execFileSync('wsl.exe', ['--mount', `\\\\.\\PHYSICALDRIVE${n}`, '--bare'])
+  execFileSync('wsl.exe', ['--mount', `\\\\.\\PHYSICALDRIVE${n}`, '--bare'], { timeout: 120000 })
   try {
     return wsl(`sleep 2; d=$(blkid -t PARTUUID=${e.guid!.replace(/[{}]/g, '')} -o device); mkdir -p /mnt/t; mount $d /mnt/t && { ${s}; }; umount /mnt/t`)
   } finally {
-    execFileSync('wsl.exe', ['--unmount', `\\\\.\\PHYSICALDRIVE${n}`])
+    execFileSync('wsl.exe', ['--unmount', `\\\\.\\PHYSICALDRIVE${n}`], { timeout: 120000 })
   }
 }
 inExt('dd if=/dev/urandom of=/mnt/t/a bs=1M count=300 2>/dev/null; cd /mnt/t; sha256sum a > sum; cd /')

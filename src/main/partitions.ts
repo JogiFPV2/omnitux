@@ -8,7 +8,7 @@ import {
 } from '../shared/partplan'
 import { EXT_MIN, EXT_RESIZE } from './disk-scripts'
 import { NATIVE_PS } from './disknative'
-import { ensureDiskTools, formatLinux, guard, intArg, physical, ps, takeDisks, UTF8 } from './diskops'
+import { ensureDiskTools, formatLinux, guard, intArg, mountBare, ps, takeDisks, unmountBare, UTF8 } from './diskops'
 import { nextJobId } from './gui'
 import { ensureHelper, exec, HELPER, wslRoot } from './isoinstall'
 import { log } from './log'
@@ -155,13 +155,11 @@ export async function listPartitions(): Promise<{ ok: true; layouts: DiskLayout[
 async function withWsl<T>(disk: number, out: Out, work: () => Promise<T>): Promise<T> {
   await ensureHelper(out)
   await ensureDiskTools(out)
-  out(tr('Podłączam dysk do WSL…\n'))
-  const m = await exec('wsl.exe', ['--mount', physical(disk), '--bare'], out)
-  if (m.code !== 0) throw new Error(tr('wsl --mount nie powiódł się. Zamknij programy, które używają tego dysku.'))
+  await mountBare(disk, out)
   try {
     return await work()
   } finally {
-    await exec('wsl.exe', ['--unmount', physical(disk)], out)
+    await unmountBare(disk, out)
   }
 }
 

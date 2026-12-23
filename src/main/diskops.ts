@@ -64,19 +64,38 @@ export async function ps(script: string, timeoutMs = 120000) {
 
 export const physical = (disk: number) => `\\\\.\\PHYSICALDRIVE${disk}`
 
+/** Podlacza caly dysk do WSL. Zawieszone polecenie konczymy po 2 minutach (na tym etapie nic nie jest zapisywane). */
+export async function mountBare(disk: number, out: Out) {
+  out(tr('Podłączam dysk do WSL…\n'))
+  const ctl: { child: ChildProcess | null } = { child: null }
+  const t = setTimeout(() => ctl.child?.kill(), 120000)
+  const m = await exec('wsl.exe', ['--mount', physical(disk), '--bare'], out, undefined, ctl)
+  clearTimeout(t)
+  if (m.code !== 0) {
+    // Po nieudanej probie dysk moze zostac w polowie odlaczony od Windows.
+    await unmountBare(disk, out)
+    throw new Error(tr('wsl --mount nie powiódł się. Zamknij programy, które używają tego dysku.'))
+  }
+}
+
+export async function unmountBare(disk: number, out: Out) {
+  const ctl: { child: ChildProcess | null } = { child: null }
+  const t = setTimeout(() => ctl.child?.kill(), 120000)
+  await exec('wsl.exe', ['--unmount', physical(disk)], out, undefined, ctl)
+  clearTimeout(t)
+}
+
 /** Formatowanie partycji systemem Linuxa: dysk podlaczony do WSL na chwile (wsl --mount --bare). */
 export async function formatLinux(disk: number, partGuid: string, fs: PartitionFs, label: string, out: Out) {
   if (!/^\{?[0-9a-f-]{36}\}?$/i.test(partGuid)) throw new Error(tr('Formatowanie systemem Linuxa działa tylko na dyskach GPT.'))
   await ensureHelper(out)
   await ensureDiskTools(out)
-  out(tr('Podłączam dysk do WSL…\n'))
-  const m = await exec('wsl.exe', ['--mount', physical(disk), '--bare'], out)
-  if (m.code !== 0) throw new Error(tr('wsl --mount nie powiódł się. Zamknij programy, które używają tego dysku.'))
+  await mountBare(disk, out)
   try {
     const r = await exec('wsl.exe', wslRoot(HELPER, FORMAT_PART, [partGuid, fs, label]), out)
     if (r.code !== 0) throw new Error(tr('Formatowanie nie powiodło się (szczegóły w dzienniku).'))
   } finally {
-    await exec('wsl.exe', ['--unmount', physical(disk)], out)
+    await unmountBare(disk, out)
   }
 }
 

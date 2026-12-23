@@ -13,7 +13,7 @@ permissions:
 jobs:
   disk:
     runs-on: windows-2025
-    timeout-minutes: 40
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
