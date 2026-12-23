@@ -1152,6 +1152,7 @@ const d: Record<string, string> = {
   "Własny…": "Власний…",
   "Szerokość": "Ширина",
   "Wysokość": "Висота",
-  "Nowy rozmiar zadziała po ponownym uruchomieniu pulpitu.": "Новий розмір застосується після перезапуску робочого столу."
+  "Nowy rozmiar zadziała po ponownym uruchomieniu pulpitu.": "Новий розмір застосується після перезапуску робочого столу.",
+  "Nowy GNOME (od wersji 49) sam wybiera rozmiar na start. Rozciągnij okno myszką, a rozdzielczość się dopasuje.": "Новий GNOME (від версії 49) сам обирає початковий розмір. Розтягніть вікно мишею, і роздільна здатність підлаштується."
 }
 export default d

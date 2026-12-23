@@ -271,6 +271,7 @@ export function DesktopSection({ distro, busy, startJob, reloadKey }: { distro: 
         )}
       </div>
 
+      {desktop === 'gnome-wayland' && <p className="text-xs text-muted-foreground">{tr('Nowy GNOME (od wersji 49) sam wybiera rozmiar na start. Rozciągnij okno myszką, a rozdzielczość się dopasuje.')}</p>}
       {effMode === 'wslg' && running?.mode === 'wslg' && <p className="text-xs text-muted-foreground">{tr('Nowy rozmiar zadziała po ponownym uruchomieniu pulpitu.')}</p>}
 
       {/* Brakujace czesci */}

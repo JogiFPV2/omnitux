@@ -1151,3 +1151,4 @@
 1150|Largeur
 1151|Hauteur
 1152|La nouvelle taille s’appliquera après le redémarrage du bureau.
+1153|Le nouveau GNOME (à partir de la version 49) choisit sa taille de départ. Étirez la fenêtre à la souris et la résolution s’adaptera.

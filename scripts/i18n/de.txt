@@ -1151,3 +1151,4 @@
 1150|Breite
 1151|Höhe
 1152|Die neue Größe gilt nach einem Neustart des Desktops.
+1153|Neues GNOME (ab Version 49) wählt die Startgröße selbst. Ziehe das Fenster größer, die Auflösung passt sich an.

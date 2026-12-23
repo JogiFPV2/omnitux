@@ -1151,3 +1151,4 @@
 1150|Width
 1151|Height
 1152|The new size takes effect after you restart the desktop.
+1153|New GNOME (49 and later) picks its own starting size. Drag the window edge and the resolution will follow.

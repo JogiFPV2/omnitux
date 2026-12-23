@@ -1151,3 +1151,4 @@
 1150|Ancho
 1151|Alto
 1152|El nuevo tamaño se aplicará al reiniciar el escritorio.
+1153|El nuevo GNOME (desde la 49) elige su propio tamaño inicial. Estira la ventana con el ratón y la resolución se ajustará.

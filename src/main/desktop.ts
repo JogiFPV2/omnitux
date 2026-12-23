@@ -50,8 +50,9 @@ export const DESKTOPS: { id: DesktopEnv; label: string; cmd: string; debian: str
   { id: 'enlightenment', label: 'Enlightenment', cmd: 'enlightenment_start', debian: 'enlightenment terminology', arch: 'enlightenment terminology' },
   // Wayland
   { id: 'kde-wayland', label: 'KDE Plasma (Wayland)', cmd: 'startplasma-wayland', debian: 'kde-plasma-desktop konsole dolphin', arch: 'plasma-desktop konsole dolphin', optional: 'plasma-session-wayland kwin-wayland kwin', wayland: true },
+  // Okno mutter-devkit (GNOME 49+) ma staly rozmiar startowy, ale rozciaga sie razem z rozdzielczoscia. --virtual-monitor dodalby drugi, niewidoczny ekran.
   { id: 'gnome-wayland', label: 'GNOME (Wayland)', cmd: 'gnome-shell', debian: 'gnome-shell gnome-session gnome-terminal nautilus', arch: 'gnome-shell gnome-session gnome-terminal nautilus', optional: 'mutter-dev-bin', wayland: true,
-    run: 'if gnome-shell --help 2>&1 | grep -q -- --devkit; then exec gnome-shell --devkit --wayland --virtual-monitor "$OMX_SIZE"; else MUTTER_DEBUG_DUMMY_MODE_SPECS=$OMX_SIZE exec gnome-shell --nested --wayland; fi' },
+    run: 'if gnome-shell --help 2>&1 | grep -q -- --devkit; then exec gnome-shell --devkit --wayland; else MUTTER_DEBUG_DUMMY_MODE_SPECS=$OMX_SIZE exec gnome-shell --nested --wayland; fi' },
   { id: 'cosmic', label: 'COSMIC', cmd: 'start-cosmic', debian: 'cosmic-session cosmic-term cosmic-files', arch: 'cosmic-session cosmic-terminal cosmic-files', wayland: true },
   { id: 'niri', label: 'niri', cmd: 'niri', debian: 'niri foot fuzzel waybar', arch: 'niri foot fuzzel waybar', optional: 'xwayland-satellite', wayland: true },
   { id: 'hyprland', label: 'Hyprland', cmd: 'Hyprland', debian: 'hyprland kitty wofi waybar', arch: 'hyprland kitty wofi waybar', optional: 'xdg-desktop-portal-hyprland', wayland: true },

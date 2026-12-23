@@ -1152,6 +1152,7 @@ const d: Record<string, string> = {
   "Własny…": "自定义…",
   "Szerokość": "宽度",
   "Wysokość": "高度",
-  "Nowy rozmiar zadziała po ponownym uruchomieniu pulpitu.": "新尺寸将在重新启动桌面后生效。"
+  "Nowy rozmiar zadziała po ponownym uruchomieniu pulpitu.": "新尺寸将在重新启动桌面后生效。",
+  "Nowy GNOME (od wersji 49) sam wybiera rozmiar na start. Rozciągnij okno myszką, a rozdzielczość się dopasuje.": "新版 GNOME(49 及以上)会自行决定初始大小。用鼠标拖动窗口边缘,分辨率会随之调整。"
 }
 export default d
