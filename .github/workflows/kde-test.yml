@@ -37,8 +37,3 @@ jobs:
           wsl -d Ubuntu-26.04 -u root -- bash -c "export DEBIAN_FRONTEND=noninteractive; apt-get update -q 2>&1 | tail -1; apt-get install -y -q kde-plasma-desktop konsole dolphin x11-utils imagemagick 2>&1 | tail -2"
           exit 0
       - run: node scripts/wsl-test/run.mjs kde.ts
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: kde
-          path: kde.png
