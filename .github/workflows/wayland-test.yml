@@ -1,30 +1,32 @@
-# Test pulpitu KDE Plasma (Wayland) w WSLg na Ubuntu 26.04, na prawdziwym WSL2.
-name: Test KDE
+# Test pulpitów Wayland w WSLg na Ubuntu 26.04, na prawdziwym WSL2.
+name: Test pulpitów Wayland
 
 on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: ['.github/workflows/kde-test.yml', 'scripts/wsl-test/kde.ts', 'scripts/wsl-test/sizes.sh', 'src/main/desktop.ts']
+    paths: ['.github/workflows/wayland-test.yml', 'scripts/wsl-test/wayland.ts', 'src/main/desktop.ts']
 
 permissions:
   contents: read
 
 concurrency:
-  group: kde-test-${{ github.ref }}
+  group: wayland-test-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  kde:
+  pulpit:
     runs-on: windows-2025
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { co: kde, pakiety: 'kde-plasma-desktop konsole dolphin' }
-          - { co: sway, pakiety: 'sway foot' }
-          - { co: labwc, pakiety: 'labwc foot wlr-randr' }
-          - { co: gnome, pakiety: 'gnome-shell gnome-session mutter-dev-bin' }
+          - { de: kde-wayland, proces: kwin_wayland, pakiety: 'kde-plasma-desktop konsole dolphin' }
+          - { de: gnome-wayland, proces: gnome-shell, pakiety: 'gnome-shell gnome-session gnome-terminal nautilus mutter-dev-bin' }
+          - { de: sway, proces: sway, pakiety: 'sway foot wmenu swaybg' }
+          - { de: labwc, proces: labwc, pakiety: 'labwc foot fuzzel wlr-randr' }
+          - { de: wayfire, proces: wayfire, pakiety: 'wayfire wf-shell foot wlr-randr' }
+    name: ${{ matrix.de }}
     timeout-minutes: 25
     env:
       WSL_UTF8: '1'
@@ -35,7 +37,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      - name: Ubuntu 26.04 z KDE
+      - name: Ubuntu 26.04 z pulpitem
         shell: pwsh
         run: |
           wsl --install --no-distribution
@@ -44,11 +46,5 @@ jobs:
           wsl --terminate Ubuntu-26.04
           wsl -d Ubuntu-26.04 -u root -- bash -c "export DEBIAN_FRONTEND=noninteractive; apt-get update -q 2>&1 | tail -1; apt-get install -y -q ${{ matrix.pakiety }} x11-utils imagemagick xdotool 2>&1 | tail -2"
           exit 0
-      - if: matrix.co == 'kde'
-        run: node scripts/wsl-test/run.mjs kde.ts
-      - if: matrix.co != 'kde'
+      - run: node scripts/wsl-test/run.mjs wayland.ts ${{ matrix.de }} ${{ matrix.proces }}
         timeout-minutes: 5
-        shell: pwsh
-        run: |
-          wsl -d Ubuntu-26.04 -- bash -c "tr -d '\r' < scripts/wsl-test/sizes.sh > /tmp/sizes.sh"
-          wsl -d Ubuntu-26.04 -- bash /tmp/sizes.sh ${{ matrix.co }}
