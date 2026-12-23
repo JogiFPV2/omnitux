@@ -173,6 +173,119 @@ true
 `
 
 /**
+ * Szybka instalacja, krok 1: malenka dystrybucja startowa (statyczny busybox, ok. 1 MB) jako plik tar.
+ * WSL tworzy z niej pusty dysk ext4, a wlasciwy system rozpakowujemy potem prosto na ten dysk.
+ * $1 = plik wynikowy, $2 = ID systemu, $3 = pelna nazwa (WSL zapisuje je przy imporcie).
+ */
+export const SEED = String.raw`
+set -e
+case "$1" in [A-Za-z]:*) OUT=$(wslpath -u "$1") ;; *) OUT=$1 ;; esac
+miss=""
+[ -x /bin/busybox.static ] || miss="$miss busybox-static"
+command -v unsquashfs >/dev/null 2>&1 || miss="$miss squashfs-tools"
+find --version 2>/dev/null | grep -q GNU || miss="$miss findutils"
+[ -z "$miss" ] || apk add --no-cache $miss >/dev/null 2>&1 || { echo "Brak narzędzi do szybkiego rozpakowania:$miss" >&2; exit 5; }
+S=$(mktemp -d /tmp/omnitux-seed-XXXXXX)
+trap 'rm -rf "$S"' EXIT
+mkdir -p $S/bin $S/etc $S/proc $S/sys $S/dev $S/run $S/tmp $S/mnt $S/root $S/usr/bin
+cp /bin/busybox.static $S/bin/busybox
+for a in sh mount umount mkdir sleep cat echo true sync; do ln -s busybox $S/bin/$a; done
+echo 'root:x:0:0:root:/root:/bin/sh' > $S/etc/passwd
+echo 'root:x:0:' > $S/etc/group
+printf 'ID=%s\nNAME="%s"\nPRETTY_NAME="%s"\n' "$2" "$3" "$3" > $S/etc/os-release
+printf '[automount]\nenabled=false\n[interop]\nenabled=false\nappendWindowsPath=false\n[boot]\nsystemd=false\n' > $S/etc/wsl.conf
+tar --numeric-owner --owner=0 --group=0 -cf "$OUT" -C $S .
+`
+
+/** Krok 2 (w nowej dystrybucji): jej dysk staje sie widoczny dla pomocnika w /mnt/wsl. $1 = folder w /mnt/wsl. */
+export const SHARE_ROOT = String.raw`
+mkdir -p "$1" && mount --bind / "$1" && echo "@@SHARED" || exit 9
+while :; do sleep 600; done
+`
+
+/**
+ * Krok 3 (w pomocniku): wielowatkowe rozpakowanie systemu na dysk nowej dystrybucji.
+ * $1 = ISO, $2 = folder z kroku 2, dalej warstwy. Postep: "@@P bajty" z zajetego miejsca na dysku.
+ */
+export const EXTRACT = MOUNT + String.raw`
+T=$OUTF
+case "$T" in /mnt/wsl/omnitux-*) ;; *) echo "Zły folder docelowy: $T" >&2; exit 20 ;; esac
+grep -q " $T ext4 " /proc/mounts || { echo "Nie widzę dysku nowej dystrybucji ($T)." >&2; exit 21; }
+N=$T/.omnitux-new
+O=$T/.omnitux-old
+rm -rf "$N" "$O"
+mkdir "$O"
+used() { df -k "$T" | awk 'END {print $(NF-3)}'; }
+B0=$(used)
+( while sleep 1; do echo "@@P $(( ($(used) - B0) * 1024 ))"; done ) &
+PP=$!
+trap 'kill $PP 2>/dev/null; cleanup' EXIT
+trap 'exit 130' INT TERM
+
+SQ=1
+[ "$R" = "$W/root" ] || SQ=0
+for spec in $SPECS; do
+  case "$(echo "$spec" | cut -d: -f3)" in squashfs|squashfuse|"") ;; *) SQ=0 ;; esac
+done
+command -v unsquashfs >/dev/null 2>&1 || SQ=0
+
+if [ $SQ = 1 ]; then
+  echo ">>> Rozpakowanie wielowątkowe (rdzenie: $(nproc))"
+  for spec in $SPECS; do
+    rc=0
+    unsquashfs -f -q -n -xattrs-include '^security.capability$' -o "$(echo "$spec" | cut -d: -f1)" -d "$N" "$ISO" >$W/unsq.log 2>&1 || rc=$?
+    # Kod 2 = drobne bledy (np. pojedynczy atrybut), system jest rozpakowany. Kod 1 = przerwane rozpakowanie.
+    if [ $rc != 0 ]; then tail -n 5 $W/unsq.log; fi
+    [ $rc = 0 ] || [ $rc = 2 ] || exit 22
+  done
+  if [ $i -gt 1 ]; then
+    # Warstwy Ubuntu/Manjaro: usuniecia zapisane w gornych warstwach. Porownujemy z widokiem overlay i poprawiamy roznice.
+    echo ">>> Łączenie warstw"
+    (cd $R && find . -mindepth 1 -printf '%y %p\n' | LC_ALL=C sort) > $W/want
+    (cd $N && find . -mindepth 1 -printf '%y %p\n' | LC_ALL=C sort) > $W/have
+    LC_ALL=C comm -13 $W/want $W/have | cut -c3- | while IFS= read -r p; do rm -rf "$N/$p"; done
+    (cd $N && find . -mindepth 1 -printf '%y %p\n' | LC_ALL=C sort) > $W/have
+    LC_ALL=C comm -23 $W/want $W/have | cut -c3- > $W/miss
+    if [ -s $W/miss ]; then
+      echo "Uzupełniam: $(wc -l < $W/miss)"
+      (cd $R && tar --numeric-owner --xattrs --xattrs-include=security.capability --no-recursion -cpf - -T $W/miss) | tar -C $N --numeric-owner --xattrs --xattrs-include=security.capability -xpf -
+    fi
+  fi
+else
+  echo ">>> Kopiowanie systemu prosto na dysk"
+  mkdir -p "$N"
+  mk_tar | tar -C "$N" --numeric-owner --xattrs --xattrs-include=security.capability -xpf -
+fi
+[ -d "$N/etc" ] && [ -e "$N/bin" ] || { echo "Rozpakowany system jest niepełny." >&2; exit 23; }
+
+for d in proc sys dev run tmp; do
+  rm -rf "$N/$d"
+  mkdir "$N/$d"
+done
+chmod 1777 "$N/tmp"
+rm -f "$N/swapfile" "$N/swap.img"
+
+# Zamiana: system startowy na bok, nowy na jego miejsce (na tym samym dysku, wiec natychmiast).
+for e in "$T"/* "$T"/.[!.]*; do
+  [ -e "$e" ] || [ -L "$e" ] || continue
+  case "$(basename "$e")" in .omnitux-new|.omnitux-old|lost+found) continue ;; esac
+  mv "$e" "$O/"
+done
+for e in "$N"/* "$N"/.[!.]*; do
+  [ -e "$e" ] || [ -L "$e" ] || continue
+  case "$(basename "$e")" in lost+found) continue ;; esac
+  mv "$e" "$T/"
+done
+chmod 755 "$T"
+rm -rf "$O" "$N"
+kill $PP 2>/dev/null || true
+echo "@@P $(( ($(used) - B0) * 1024 ))"
+sync
+umount "$T" 2>/dev/null || umount -l "$T" || true
+echo "@@EXTRACTED"
+`
+
+/**
  * Konfiguracja nowej dystrybucji (jako root, raz po imporcie).
  * $1 = uzytkownik, $2 = hostname, $3 = systemd (1/0). Haslo: pierwsza linia stdin.
  */

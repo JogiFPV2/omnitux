@@ -96,6 +96,8 @@ export interface IsoInstallOptions {
   hostname: string
   systemd: boolean
   makeDefault: boolean
+  /** Uzyj hasla zapisanego w Ustawieniach (gdy password jest puste). */
+  savedPassword?: boolean
 }
 
 export interface IsoInstallApi {
@@ -105,7 +107,7 @@ export interface IsoInstallApi {
   detect(iso: string): Promise<number>
   install(opts: IsoInstallOptions): Promise<number>
   onProgress(cb: (id: number, doneKb: number, totalKb: number) => void): () => void
-  onDone(cb: (id: number, res: { ok: true; info?: IsoInfo; path?: string } | { ok: false; error: string }) => void): () => void
+  onDone(cb: (id: number, res: { ok: true; info?: IsoInfo; path?: string; timings?: number[] } | { ok: false; error: string }) => void): () => void
 }
 
 /** Dystrybucja do pobrania z oficjalnego serwera. */
@@ -428,4 +430,14 @@ export interface TasksApi {
 export interface TraySettings {
   tray: boolean
   eco: boolean
+}
+
+/** Domyslne ustawienia instalacji i aplikacji. Haslo zostaje w procesie glownym (zaszyfrowane przez Windows). */
+export interface AppPrefs {
+  distroFolder: string
+  user: string
+  hasPassword: boolean
+  notify: boolean
+  updateCheck: boolean
+  updateTest: boolean
 }

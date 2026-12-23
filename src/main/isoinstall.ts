@@ -1,14 +1,15 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { mkdir, rm, statfs, writeFile } from 'node:fs/promises'
+import { mkdir, rm, stat, statfs, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import os from 'node:os'
 import { net, type WebContents } from 'electron'
 import type { IsoInfo, IsoInstallOptions } from '../shared/types'
-import { BUILD, CONFIGURE, DETECT } from './iso-scripts'
+import { BUILD, CONFIGURE, DETECT, EXTRACT, SEED, SHARE_ROOT } from './iso-scripts'
 import { nextJobId } from './gui'
-import { isCancelled, taskSender } from './tasks'
+import { isCancelled, killLinux, taskSender, wrapLinux } from './tasks'
+import { savedPassword } from './prefs'
 import { readLayout, type IsoLayout } from './isofs'
 import { log } from './log'
 import { tr } from './i18n'
@@ -167,15 +168,29 @@ const KERNEL_SQUASHFS = ['xz', 'gzip', 'lzo', 'lz4']
 export const specs = (l: IsoLayout) =>
   l.layers.map((e, i) => `${e.offset}:${e.size}:${e.fs === 'squashfs' && !KERNEL_SQUASHFS.includes(l.compression[i]) ? 'squashfuse' : e.fs}`)
 
+/** Ile odczytow ISO trwa teraz w pomocniku (nie wolno go wtedy zatrzymac). */
+let helperUsers = 0
+const detected = new Map<string, { info: IsoInfo; layout: IsoLayout }>()
+
 /** Uklad ISO (czytany w Windows) i dane systemu (os-release z zamontowanych warstw w pomocniku). */
 export async function detect(iso: string, out: Out = () => {}): Promise<{ info: IsoInfo; layout: IsoLayout }> {
   if (!existsSync(iso)) throw new Error(tr('Nie ma takiego pliku ISO.'))
+  // Ten sam plik (sciezka, rozmiar, data) odczytany juz po wyborze: nie analizujemy go drugi raz przy instalacji.
+  const st = await stat(iso)
+  const key = `${iso}|${st.size}|${st.mtimeMs}`
+  const known = detected.get(key)
+  if (known) {
+    await ensureHelper(out)
+    out(tr('Znaleziono: {0}, ok. {1} GB po rozpakowaniu\n', known.info.name, (known.info.sizeKb / 1048576).toFixed(1)))
+    return known
+  }
   out(tr('Czytam układ ISO…\n'))
   const layout = await readLayout(iso)
   out(`${layout.label || 'ISO'}\nWarstwy systemu: ${layout.layers.map((l) => l.name).join(', ')} (${layout.compression.join(', ')})\n`)
   await ensureHelper(out)
   out(tr('Odczytuję system z ISO…\n'))
-  const r = await exec('wsl.exe', wslRoot(HELPER, DETECT, [iso, '-', ...specs(layout)]))
+  helperUsers++
+  const r = await exec('wsl.exe', wslRoot(HELPER, DETECT, [iso, '-', ...specs(layout)])).finally(() => helperUsers--)
   const body = between(r.text)
   if (r.code !== 0 || !body) throw new Error(r.text.trim().split(/\r?\n/).slice(-3).join('\n') || tr('Nie udało się odczytać ISO.'))
   const kv = new Map(body.split(/\r?\n/).filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]))
@@ -193,10 +208,13 @@ export async function detect(iso: string, out: Out = () => {}): Promise<{ info: 
     family: familyOf(g('id'), g('idLike'), layout.kind)
   }
   out(tr('Znaleziono: {0}, ok. {1} GB po rozpakowaniu\n', info.name, (info.sizeKb / 1048576).toFixed(1)))
+  detected.set(key, { info, layout })
   return { info, layout }
 }
 
 export function validateOptions(o: IsoInstallOptions) {
+  // Domyslne haslo z Ustawien nie trafia do okna: okno prosi o nie znacznikiem, a odszyfrowuje je proces glowny.
+  if (o.savedPassword && !o.password) o.password = savedPassword()
   if (!NAME_RE.test(o.name)) throw new Error(tr('Nazwa dystrybucji: tylko litery, cyfry, kropka, „-” i „_”.'))
   if (o.name === HELPER) throw new Error(tr('Ta nazwa jest zarezerwowana.'))
   if (!USER_RE.test(o.user) || o.user === 'root') throw new Error(tr('Nieprawidłowa nazwa użytkownika.'))
@@ -204,6 +222,52 @@ export function validateOptions(o: IsoInstallOptions) {
   if (!o.password || /[\r\n:]/.test(o.password)) throw new Error(tr('Podaj hasło (bez dwukropka i nowej linii).'))
   if (!o.folder) throw new Error(tr('Wybierz folder instalacji.'))
   if (!existsSync(o.iso)) throw new Error(tr('Nie ma takiego pliku ISO.'))
+}
+
+
+/**
+ * Szybkie rozpakowanie: WSL tworzy dystrybucje z malenkiego systemu startowego, jej dysk udostepniamy pomocnikowi
+ * w /mnt/wsl (wspolnym dla wszystkich dystrybucji), a unsquashfs zapisuje tam system wszystkimi rdzeniami naraz.
+ * Stara droga (jeden strumien tar do "wsl --import") zostaje jako zapasowa.
+ */
+async function fastExtract(o: IsoInstallOptions, info: IsoInfo, layout: IsoLayout, id: number, onLog: Out, out: Out, ctl: { child: ChildProcess | null }): Promise<void> {
+  const seed = join(o.folder, `${o.name}-start.tar`)
+  const share = `/mnt/wsl/omnitux-${process.pid}-${id}`
+  let keeper: ChildProcess | null = null
+  try {
+    const clean = (v: string) => v.replace(/["\\$`\r\n]/g, '')
+    const s = await exec('wsl.exe', wslRoot(HELPER, SEED, [seed, clean(info.id || 'linux'), clean(info.name)]), out, undefined, ctl)
+    if (s.code !== 0) throw new Error('seed: ' + s.text.trim().slice(-300))
+    if (isCancelled(id)) throw new Error(tr('Anulowano.'))
+    const imp = await exec('wsl.exe', ['--import', o.name, o.folder, seed, '--version', '2'], out, undefined, ctl)
+    if (imp.code !== 0) throw new Error('import: ' + imp.text.trim().slice(-300))
+    await rm(seed, { force: true })
+    // Ten proces trzyma nowa dystrybucje wlaczona, dopoki na jej dysk trafia system.
+    keeper = spawn('wsl.exe', wslRoot(o.name, SHARE_ROOT, [share]), { windowsHide: true, env: ENV })
+    const k = keeper
+    await new Promise<void>((resolve, reject) => {
+      let text = ''
+      const t = setTimeout(() => reject(new Error('share: ' + text.slice(-300))), 60000)
+      const on = (d: Buffer) => {
+        text += String(d).replace(/\0/g, '')
+        if (text.includes('@@SHARED')) {
+          clearTimeout(t)
+          resolve()
+        }
+      }
+      k.stdout!.on('data', on)
+      k.stderr!.on('data', on)
+      k.on('error', (e) => { clearTimeout(t); reject(e) })
+      k.on('close', () => { clearTimeout(t); reject(new Error('share: ' + text.trim().slice(-300))) })
+    })
+    if (isCancelled(id)) throw new Error(tr('Anulowano.'))
+    const x = await exec('wsl.exe', wrapLinux(wslRoot(HELPER, EXTRACT, [o.iso, share, ...specs(layout)]), `iso-${id}`), onLog, undefined, ctl)
+    if (x.code !== 0 || !x.text.includes('@@EXTRACTED')) throw new Error('extract: ' + x.text.replace(/@@P \d+\r?\n/g, '').trim().slice(-400))
+  } finally {
+    keeper?.kill()
+    await rm(seed, { force: true }).catch(() => {})
+    await exec('wsl.exe', ['--terminate', o.name])
+  }
 }
 
 interface Step {
@@ -228,6 +292,10 @@ export function install(sender: WebContents, o: IsoInstallOptions): number {
   let layout: IsoLayout | null = null
   // Nowe WSL (ze Sklepu, ma "wsl --version") przyjmuje tar ze stdin: wtedy bez pliku tymczasowego.
   let stream = false
+  // Dystrybucja o tej nazwie zostala utworzona przez nas (przy bledzie albo anulowaniu wolno ja usunac).
+  let created = false
+  let imported = false
+  const timings: number[] = []
 
   const steps: Step[] = [
     {
@@ -240,9 +308,9 @@ export function install(sender: WebContents, o: IsoInstallOptions): number {
         const fs = await statfs(o.folder)
         const free = Number(fs.bavail) * Number(fs.bsize)
         stream = (await exec('wsl.exe', ['--version'])).code === 0
-        const need = info.sizeKb * 1024 * (stream ? 1.3 : 2.2)
+        const need = info.sizeKb * 1024 * 1.3
         out(tr('Rozmiar systemu: {0} GB, wolne miejsce: {1} GB\n', (info.sizeKb / 1048576).toFixed(1), (free / 1073741824).toFixed(1)))
-        if (need > free) throw new Error(tr('Za mało miejsca. Potrzeba ok. {0} GB (plik tymczasowy i dysk WSL).', (need / 1073741824).toFixed(1)))
+        if (need > free) throw new Error(tr('Za mało miejsca. Potrzeba ok. {0} GB.', (need / 1073741824).toFixed(1)))
       }
     },
     {
@@ -258,8 +326,23 @@ export function install(sender: WebContents, o: IsoInstallOptions): number {
           for (const l of lines) {
             const p = l.match(/^(?:@@P )?(\d+)$/)
             if (p) send('job:progress', Math.round(Number(p[1]) / 1024), total)
-            else if (l.trim()) out(l + '\n')
+            else if (l.trim() && !l.startsWith('@@')) out(l + '\n')
           }
+        }
+        created = true
+        try {
+          if (process.env.OMNITUX_NO_FAST) throw new Error('OMNITUX_NO_FAST')
+          await fastExtract(o, info!, layout!, id, onLog, out, ctl)
+          imported = true
+          send('job:progress', total, total)
+          return
+        } catch (e) {
+          if (isCancelled(id)) throw e
+          // Zapasowa droga: usuwamy niedokonczona dystrybucje i rozpakowujemy jednym strumieniem.
+          log('iso-install', id, 'szybkie rozpakowanie nie wyszlo', String(e))
+          out(tr('Szybkie rozpakowanie nie wyszło, używam wolniejszej metody. ({0})\n', e instanceof Error ? e.message : String(e)))
+          if ((await distroNames()).includes(o.name)) await exec('wsl.exe', ['--unregister', o.name])
+          await mkdir(o.folder, { recursive: true })
         }
         if (stream) {
           // Bez pliku tymczasowego: tar z pomocnika idzie potokiem prosto do "wsl --import ... -".
@@ -279,7 +362,7 @@ export function install(sender: WebContents, o: IsoInstallOptions): number {
     {
       label: tr('Import do WSL'),
       run: async (out) => {
-        if (stream) {
+        if (stream || imported) {
           if (!(await distroNames()).includes(o.name)) throw new Error(tr('wsl --import nie powiódł się.'))
           out(tr('Zaimportowano razem z rozpakowaniem.\n'))
           return
@@ -300,7 +383,7 @@ export function install(sender: WebContents, o: IsoInstallOptions): number {
       label: tr('Sprzątanie i pierwszy start'),
       run: async (out) => {
         await rm(tarPath, { force: true })
-        await run('wsl.exe', ['--terminate', HELPER])
+        if (!helperUsers) await run('wsl.exe', ['--terminate', HELPER])
         const names = await distroNames()
         const r0 = await run('wsl.exe', ['--list', '--verbose'])
         const helperIsDefault = r0.text.split(/\r?\n/).some((l) => l.trim().startsWith('*') && l.includes(HELPER))
@@ -325,10 +408,11 @@ export function install(sender: WebContents, o: IsoInstallOptions): number {
       bytesStep: [1, 4, 86],
       unit: 1024,
       cancel: async () => {
+        // Rozpakowanie dziala w pomocniku: konczymy jego grupe procesow, a gdy nikt inny go nie uzywa, takze pomocnika.
+        await killLinux(HELPER, `iso-${id}`)
         ctl.child?.kill()
         ctl.child2?.kill()
-        // Rozpakowanie dziala w pomocniku – jego zatrzymanie konczy prace w Linuksie.
-        await exec('wsl.exe', ['--terminate', HELPER])
+        if (!helperUsers) await exec('wsl.exe', ['--terminate', HELPER])
       }
     },
     steps.map((s) => s.label)
@@ -339,17 +423,20 @@ export function install(sender: WebContents, o: IsoInstallOptions): number {
     for (let i = 0; i < steps.length; i++) {
       out(`\n>>> [${i + 1}/${steps.length}] ${steps[i].label}\n`)
       send('job:step', i, 'running')
+      const t0 = Date.now()
       try {
         if (isCancelled(id)) throw new Error(tr('Anulowano.'))
         await steps[i].run(out)
         if (isCancelled(id)) throw new Error(tr('Anulowano.'))
+        timings[i] = Date.now() - t0
+        out(tr('Czas kroku: {0} s\n', (timings[i] / 1000).toFixed(1)))
         send('job:step', i, 'ok')
       } catch (e) {
         failed = true
         const cancelled = isCancelled(id)
         const msg = cancelled ? tr('Anulowano.') : e instanceof Error ? e.message : String(e)
-        // Po anulowaniu w trakcie importu albo konfiguracji usuwamy niedokonczona, nowa dystrybucje.
-        if (cancelled && i >= 2 && (await distroNames()).includes(o.name)) {
+        // Po anulowaniu albo bledzie rozpakowania usuwamy niedokonczona, nowa dystrybucje.
+        if (created && (cancelled || i <= 3) && (await distroNames()).includes(o.name)) {
           out(tr('Usuwam niedokończoną dystrybucję {0}…\n', o.name))
           await exec('wsl.exe', ['--unregister', o.name])
         }
@@ -364,7 +451,8 @@ export function install(sender: WebContents, o: IsoInstallOptions): number {
     }
     if (!failed) {
       out(tr('\nGotowe. Dystrybucja „{0}” jest zainstalowana.\n', o.name))
-      send('job:done', { ok: true })
+      out(tr('Łączny czas: {0} s\n', (timings.reduce((a, b) => a + b, 0) / 1000).toFixed(1)))
+      send('job:done', { ok: true, timings })
     }
   })()
   return id
