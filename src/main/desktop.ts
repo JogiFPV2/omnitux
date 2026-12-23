@@ -372,11 +372,11 @@ true
 `
 
 /**
- * Sesja jako domyslny uzytkownik. $1 = tryb (vnc|wslg), $2 = szer., $3 = wys., $4 = polecenie pulpitu.
+ * Sesja jako domyslny uzytkownik. $1 = tryb (vnc|wslg), $2 = szer., $3 = wys., $4 = polecenie pulpitu, $5 = szer. okna w trybie wl.
  * Wypisuje "@@PASS <hex>" (haslo VNC w formacie vncpasswd), "@@READY <port>", a konczy sie razem z pulpitem.
  */
 const SESSION = String.raw`
-MODE=$1; W=$2; H=$3; DE=$4
+MODE=$1; W=$2; H=$3; DE=$4; WW=$5
 CFG=$HOME/.config/omnitux
 mkdir -p "$CFG"
 D=""
@@ -417,20 +417,50 @@ private_runtime() {
 # Czy pulpit przezyl podana liczbe polsekund.
 alive() { n=0; while [ $n -lt "$1" ]; do kill -0 $DP 2>/dev/null || return 1; sleep 0.5; n=$((n + 1)); done; return 0; }
 
+# KWin (od Plasmy 6.6) wymaga od kompozytora wp_single_pixel_buffer_manager_v1, a WSLg go nie ma i KWin od razu pada.
+# Dlatego okno Plasmy idzie przez X11 z WSLg; w srodku dalej dziala sesja Wayland.
+KDE=""
+kde_host() {
+  [ -S /tmp/.X11-unix/X0 ] || return 0
+  KDE=1
+  export DISPLAY=:0
+  unset WAYLAND_DISPLAY
+  # startplasma-wayland nie przekazuje rozmiaru okna (domyslnie 1024x768), wiec dopisuje go nakladka na kwin_wayland.
+  real=$(command -v kwin_wayland) || return 0
+  mkdir -p "$CFG/bin"
+  printf '#!/bin/sh\nexec %s --width %s --height %s "$@"\n' "$real" "$WW" "$H" > "$CFG/bin/kwin_wayland"
+  chmod +x "$CFG/bin/kwin_wayland"
+  export PATH="$CFG/bin:$PATH"
+}
+# Plasma: sam proces sesji zyje takze wtedy, gdy KWin pada w kolko. Gotowe, gdy ten sam KWin i plasmashell dzialaja 3 s.
+wl_ready() {
+  [ -n "$KDE" ] && command -v pgrep >/dev/null 2>&1 || { alive 10; return; }
+  n1=0
+  while [ $n1 -lt 7 ]; do
+    k=$(pgrep -u "$(id -u)" -x kwin_wayland | head -n1)
+    alive 6 || return 1
+    [ -n "$k" ] && kill -0 "$k" 2>/dev/null && pgrep -u "$(id -u)" -x plasmashell >/dev/null && return 0
+    n1=$((n1 + 1))
+  done
+  [ -n "$k" ] && kill -0 "$k" 2>/dev/null
+}
+
 if [ "$MODE" = wl ]; then
   # Kompozytor Wayland jako okno w WSLg (zagniezdzony). $W = polecenie startu (sh).
   wslg_runtime || { echo "Nie widzę Wayland z WSLg. Zaktualizuj WSL („wsl --update”)."; exit 2; }
   unset DISPLAY
   export XDG_SESSION_TYPE=wayland WLR_NO_HARDWARE_CURSORS=1
+  case "$W" in *startplasma-wayland*) kde_host ;; esac
   ( run_de "$W" ) > "$CFG/session.log" 2>&1 &
   DP=$!
-  if ! alive 10; then
+  if ! wl_ready; then
     echo "Pierwsza próba nie wyszła, ponawiam z renderowaniem programowym."
     cp "$CFG/session.log" "$CFG/session-gpu.log" 2>/dev/null
+    kill $DP 2>/dev/null && sleep 2
     soft
     ( run_de "$W" ) > "$CFG/session.log" 2>&1 &
     DP=$!
-    if ! alive 10; then
+    if ! wl_ready; then
       echo "Pulpit nie wystartował:"
       tail -n 12 "$CFG/session.log"
       case "$DE" in [Hh]yprland) echo "Hyprland potrzebuje karty graficznej, której WSL mu nie udostępnia. Podobnie działa Sway." ;; esac
@@ -615,7 +645,7 @@ export async function startDesktop(name: string, mode: DesktopMode, desktop: Des
   // W trybie "ext" drugi argument to numer ekranu VcXsrv, w trybie "wl" polecenie startu kompozytora.
   const arg2 = de.wayland ? (de.run ?? `exec ${de.cmd}`) : mode === 'seamless' ? String(VCX_DISPLAY) : String(w)
   // Wlasna grupa procesow (setsid): Zatrzymaj pulpit konczy cala sesje, takze kompozytor Wayland bez serwera X.
-  const child = spawn('wsl.exe', wrapLinux(['-d', name, '--exec', 'sh', '-c', SESSION, 'sh', xmode, arg2, String(h), de.cmd], 'desk'), { windowsHide: true, env: ENV })
+  const child = spawn('wsl.exe', wrapLinux(['-d', name, '--exec', 'sh', '-c', SESSION, 'sh', xmode, arg2, String(h), de.cmd, String(w)], 'desk'), { windowsHide: true, env: ENV })
   let out = ''
   return new Promise<OpResult>((resolve) => {
     let done = false

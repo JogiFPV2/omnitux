@@ -1,0 +1,44 @@
+# Test pulpitu KDE Plasma (Wayland) w WSLg na Ubuntu 26.04, na prawdziwym WSL2.
+name: Test KDE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/kde-test.yml', 'scripts/wsl-test/kde.ts', 'src/main/desktop.ts']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kde-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kde:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      WSL_UTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Ubuntu 26.04 z KDE
+        shell: pwsh
+        run: |
+          wsl --install --no-distribution
+          wsl --install -d Ubuntu-26.04 --no-launch
+          wsl -d Ubuntu-26.04 -u root -- bash -c "useradd -m -s /bin/bash -G sudo tester; printf '[boot]\nsystemd=true\n[user]\ndefault=tester\n' > /etc/wsl.conf"
+          wsl --terminate Ubuntu-26.04
+          wsl -d Ubuntu-26.04 -u root -- bash -c "export DEBIAN_FRONTEND=noninteractive; apt-get update -q 2>&1 | tail -1; apt-get install -y -q kde-plasma-desktop konsole dolphin x11-utils imagemagick 2>&1 | tail -2"
+          exit 0
+      - run: node scripts/wsl-test/run.mjs kde.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kde
+          path: kde.png
