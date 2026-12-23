@@ -1036,3 +1036,112 @@
 1035|This version of WSL cannot move distros. Update WSL on the WSL distros page.
 1036|Moving {0}
 1037|The desktop did not start within a minute.\n
+1038|Dynamic disk or storage pool. View only here.
+1039|The disk is offline.
+1040|The disk is read-only.
+1041|Windows reports a problem with this disk. Copy your data off it first.
+1042|This partition holds the running Windows.
+1043|This partition starts the computer.
+1044|Windows needs this partition.
+1045|This partition holds the Windows page file.
+1046|MBR disk with an extended partition. I do not change its sizes.
+1047|BitLocker is encrypting or decrypting this partition. Wait until it finishes.
+1048|The partition is locked by BitLocker. Unlock it first.
+1049|A Linux partition on the Windows disk cannot be changed without a restart.
+1050|I change Linux partitions only on GPT disks.
+1051|Only NTFS and ext4 partitions can be resized.
+1052|Windows cannot change the label of this file system.
+1053|Only a Windows data partition can have a letter.
+1054|This file system cannot be created here.
+1055|Label: letters, digits, space, dot, “-” and “_”, up to {0} characters.
+1056|This space on the disk is not free.
+1057|This disk contains Windows. OMNITUX will not wipe it.
+1058|Prepare the disk first (GPT).
+1059|An MBR disk can have only 4 partitions.
+1060|On an MBR disk a partition must end before 2 TB.
+1061|This partition is no longer on the disk.
+1062|There is not enough free space after the partition. Free space must be right after it.
+1063|Not enough room for the data on this partition.
+1064|new
+1065|to be formatted
+1066|new size
+1067|new label
+1068|new letter
+1069|to be restored
+1070|BitLocker: locked
+1071|{0} free
+1072|Split in two…
+1073|Change label…
+1074|Change letter…
+1075|Delete partition
+1076|Deleted partition: {0}
+1077|Restore
+1078|Wipe the whole disk and create an empty GPT table
+1079|Create partition {0}, {1}
+1080|Format partition {0} as {1}
+1081|Shrink partition {0} from {1} to {2}
+1082|Extend partition {0} from {1} to {2}
+1083|Change the label of {0} to “{1}”
+1084|Change the letter of {0} to {1}:
+1085|Remove the letter of partition {0}
+1086|Restore partition {0}
+1087|Now
+1088|After changes
+1089|Planned changes. Nothing on the disk has changed yet.
+1090|Apply changes ({0})
+1091|Undo last
+1092|Discard plan
+1093|Split, create and change partitions without a restart, also on the Windows disk. Changes go to a plan first and reach the disk only after “Apply”.
+1094|Only Windows file systems can be created on the Windows disk.
+1095|Letter
+1096|First free
+1097|No letter
+1098|Label of partition {0}
+1099|Letter of partition {0}
+1100|Programs and shortcuts that use the old letter will stop working.
+1101|Split partition {0}
+1102|The partition shrinks and a second one is created in the freed space. Your files stay.
+1103|This partition cannot be shrunk right now.
+1104|Stays for {0} (GB)
+1105|New partition: {0}
+1106|To extend it, free space must be right after this partition.
+1107|It cannot go lower because Windows cannot move the file {0}.
+1108|It cannot go lower because Windows keeps files it cannot move near the end of the partition.
+1109|Turning off hibernation often helps. It also turns off Fast Startup. No restart needed.
+1110|Turn off hibernation and check again
+1111|Add to plan
+1112|Apply changes on disk {0}
+1113|Hide window
+1114|Do not turn off the computer or unplug the disk.
+1115|Done. Everything works right away, no restart needed.
+1116|This data will be deleted
+1117|{0} used
+1118|It also holds WSL distros: {0}
+1119|This plan does not delete any files.
+1120|First I check the disk and save a copy of the partition table. After each step I compare the disk with the plan and stop if anything differs.
+1121|A copy of important files on another disk is still a good idea: nothing else protects you from a disk or power failure.
+1122|Another disk operation is running. Wait until it finishes.
+1123|The disk has changed since the plan was made. I am not changing anything else. Refresh and make the plan again.
+1124|There are open files on the partition. Close the programs and windows that use it and try again.
+1125|The file system check found errors. Repair them in Windows first (disk Properties → Tools → Check).
+1126|The computer is running on a low battery. Plug in the charger.
+1127|I can no longer see disk {0}.
+1128|Copy of the partition table: {0}\n
+1129|The Linux file system has errors. Repair it with e2fsck first.
+1130|New partition {0}
+1131|Restoring partition {0}
+1132|Changing the label of {0}
+1133|Changing the letter of {0}
+1134|Checking that partition {0} is not in use…\n
+1135|Checking the file system of {0} (this can take a few minutes on a large disk)…\n
+1136|This partition can be shrunk to {0} at most.
+1137|The data of this partition is no longer there, so it cannot be restored.
+1138|Resizing the Linux partition failed (details in the log).
+1139|Disk check
+1140|Copy of the partition table
+1141|Check after changes
+1142|Changes on disk {0}
+1143|Windows gives no identifier for this disk, so I cannot change it safely.
+1144|After the operation the disk looks different than planned ({0}). I am stopping the remaining changes.
+1145|Operations already done stay, the rest of the plan did not run.
+1146|Nothing on the disk has changed.

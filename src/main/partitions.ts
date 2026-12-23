@@ -264,7 +264,7 @@ if ($b.Count -and $b[0].BatteryStatus -eq 1 -and $b[0].EstimatedChargeRemaining 
       if (op.size < p.sizeBytes) {
         const res = await run(`${target(l, p)}\n$s = $p | Get-PartitionSupportedSize\nWrite-Output ('@@MIN ' + $s.SizeMin)`)
         const min = Number(res.match(/@@MIN (\d+)/)?.[1] ?? NaN)
-        if (!(min <= op.size)) throw new Error(tr('Windows pozwala zmniejszyć tę partycję najwyżej do {0}.', gb(min)))
+        if (!(min <= op.size)) throw new Error(tr('Tę partycję można zmniejszyć najwyżej do {0}.', gb(min)))
       }
     }
   }
@@ -275,7 +275,7 @@ if ($b.Count -and $b[0].BatteryStatus -eq 1 -and $b[0].EstimatedChargeRemaining 
         const p = l.partitions.find((x) => x.offsetBytes === op.offset && x.kind !== 'free')!
         if (!isExt(p)) continue
         const min = await extMin(p, out)
-        if (min > op.size) throw new Error(tr('Windows pozwala zmniejszyć tę partycję najwyżej do {0}.', gb(min)))
+        if (min > op.size) throw new Error(tr('Tę partycję można zmniejszyć najwyżej do {0}.', gb(min)))
       }
     })
   }

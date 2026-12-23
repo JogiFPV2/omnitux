@@ -30,6 +30,43 @@ public static class OmxDisk {
       }
     }
   }
+  /// Dopisuje jeden wpis do tablicy partycji. Pozostale wpisy przechodza bajt w bajt, a dane na dysku zostaja nietkniete
+  /// (New-Partition zeruje poczatek nowej partycji, wiec nie nadaje sie do przywracania).
+  public static void AddEntry(int disk, long offset, long size, string type, string id, int mbrType) {
+    using (SafeFileHandle h = CreateFileW("\\\\.\\PhysicalDrive" + disk, 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero)) {
+      if (h.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error());
+      int cap = 48 + 144 * 260, r;
+      IntPtr m = Marshal.AllocHGlobal(cap);
+      try {
+        for (int i = 0; i < cap; i++) Marshal.WriteByte(m, i, 0);
+        if (!DeviceIoControl(h, 0x00070050, IntPtr.Zero, 0, m, cap - 144, out r, IntPtr.Zero)) throw new Win32Exception(Marshal.GetLastWin32Error());
+        int style = Marshal.ReadInt32(m), count = Marshal.ReadInt32(m, 4), at = -1;
+        for (int i = 0; i < count; i++) {
+          int e = 48 + 144 * i;
+          long o = Marshal.ReadInt64(m, e + 8), l = Marshal.ReadInt64(m, e + 16);
+          if (l > 0 && offset < o + l && o < offset + size) throw new Exception("OMX:changed");
+          if (style == 0 && at < 0 && Marshal.ReadByte(m, e + 32) == 0 && i < 4) at = e;
+        }
+        if (style == 1) { at = 48 + 144 * count; Marshal.WriteInt32(m, 4, count + 1); }
+        else if (style != 0 || at < 0) throw new Exception("OMX:changed");
+        for (int i = 0; i < 144; i++) Marshal.WriteByte(m, at + i, 0);
+        Marshal.WriteInt32(m, at, style);
+        Marshal.WriteInt64(m, at + 8, offset);
+        Marshal.WriteInt64(m, at + 16, size);
+        Marshal.WriteByte(m, at + 28, 1);
+        if (style == 1) {
+          Marshal.Copy(new Guid(type).ToByteArray(), 0, new IntPtr(m.ToInt64() + at + 32), 16);
+          Marshal.Copy((id == "" ? Guid.NewGuid() : new Guid(id)).ToByteArray(), 0, new IntPtr(m.ToInt64() + at + 48), 16);
+        } else {
+          Marshal.WriteByte(m, at + 32, (byte)mbrType);
+          Marshal.WriteByte(m, at + 34, 1);
+          Marshal.WriteInt32(m, at + 36, (int)(offset / 512));
+        }
+        if (!DeviceIoControl(h, 0x0007C054, m, 48 + 144 * Marshal.ReadInt32(m, 4), IntPtr.Zero, 0, out r, IntPtr.Zero)) throw new Win32Exception(Marshal.GetLastWin32Error());
+        DeviceIoControl(h, 0x00070140, IntPtr.Zero, 0, IntPtr.Zero, 0, out r, IntPtr.Zero);
+      } finally { Marshal.FreeHGlobal(m); }
+    }
+  }
   public static bool CanLock(string volume) {
     using (SafeFileHandle h = CreateFileW(volume.TrimEnd('\\'), 0xC0000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero)) {
       if (h.IsInvalid) return false;
