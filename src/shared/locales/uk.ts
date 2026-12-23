@@ -1147,6 +1147,7 @@ const d: Record<string, string> = {
   "Dysk po operacji wygląda inaczej niż w planie ({0}). Zatrzymuję resztę zmian.": "Після операції диск відрізняється від плану ({0}). Зупиняю решту змін.",
   "Wykonane wcześniej operacje zostają, reszta planu nie ruszyła.": "Уже виконані операції залишаються, решта плану не запускалася.",
   "Na dysku nic się nie zmieniło.": "На диску нічого не змінилося.",
-  "Włącz dysk": "Увімкнути диск"
+  "Włącz dysk": "Увімкнути диск",
+  "Na partycji są otwarte pliki. Trzyma je pewnie działające WSL ({0}). Zatrzymaj te dystrybucje i zamknij programy, które korzystają z partycji, potem spróbuj ponownie.": "На розділі є відкриті файли. Ймовірно, їх утримує запущений WSL ({0}). Зупиніть ці дистрибутиви, закрийте програми, що використовують розділ, і спробуйте ще раз."
 }
 export default d

@@ -8,7 +8,7 @@ import {
 } from '../shared/partplan'
 import { EXT_MIN, EXT_RESIZE } from './disk-scripts'
 import { NATIVE_PS } from './disknative'
-import { ensureDiskTools, formatLinux, guard, intArg, mountBare, ps, setOnline, takeDisks, unmountBare, UTF8 } from './diskops'
+import { ensureDiskTools, formatLinux, guard, intArg, mountBare, ps, setOnline, takeDisks, unmountBare, UTF8, withoutWsl } from './diskops'
 import { nextJobId } from './gui'
 import { ensureHelper, exec, HELPER, wslRoot } from './isoinstall'
 import { log } from './log'
@@ -47,6 +47,15 @@ function psError(e: unknown): Error {
 async function run(script: string, timeoutMs = 0) {
   try {
     return await ps(script, timeoutMs)
+  } catch (e) {
+    throw psError(e)
+  }
+}
+
+/** Jak run, ale dla skryptow z NOT_BUSY: partycje moze trzymac samo WSL. */
+async function runFree(script: string) {
+  try {
+    return await withoutWsl(() => ps(script, 0))
   } catch (e) {
     throw psError(e)
   }
@@ -263,13 +272,13 @@ if ($b.Count -and $b[0].BatteryStatus -eq 1 -and $b[0].EstimatedChargeRemaining 
   const wslOps = ops.some((o, i) => needsWsl(simulate(l, ops.slice(0, i)), o))
   for (const op of existing) {
     if (op.type === 'clear') {
-      for (const p of l.partitions.filter((x) => x.kind !== 'free')) await run(`${target(l, p)}\n${NOT_SYSTEM}\n${NOT_BUSY}`, 120000)
+      for (const p of l.partitions.filter((x) => x.kind !== 'free')) await runFree(`${target(l, p)}\n${NOT_SYSTEM}\n${NOT_BUSY}`)
       continue
     }
     const p = l.partitions.find((x) => 'offset' in op && x.offsetBytes === op.offset && x.kind !== 'free')!
     if (op.type === 'delete' || op.type === 'format') {
       out(tr('Sprawdzam, czy partycja {0} nie jest używana…\n', p.driveLetter ? `${p.driveLetter}:` : `#${p.number}`))
-      await run(`${target(l, p)}\n${NOT_SYSTEM}\n${NOT_BUSY}`, 120000)
+      await runFree(`${target(l, p)}\n${NOT_SYSTEM}\n${NOT_BUSY}`)
     }
     if (op.type === 'resize' && isNtfs(p)) {
       out(tr('Sprawdzam system plików {0} (na dużym dysku może to potrwać kilka minut)…\n', p.driveLetter ? `${p.driveLetter}:` : `#${p.number}`))
@@ -349,12 +358,12 @@ Write-Output ('@@GUID ' + $np.Guid)`)
   const head = target(l, p)
   switch (op.type) {
     case 'delete':
-      await run(`${head}\n${NOT_SYSTEM}\n${NOT_BUSY}\n$p | Remove-Partition -Confirm:$false`)
+      await runFree(`${head}\n${NOT_SYSTEM}\n${NOT_BUSY}\n$p | Remove-Partition -Confirm:$false`)
       return
     case 'format': {
       const type = gptForFs(op.fs)
       const retype = gpt && (p.gptType ?? '').toLowerCase() !== type
-      await run(`${head}
+      await runFree(`${head}
 ${NOT_SYSTEM}
 ${NOT_BUSY}
 ${isLinuxFs(op.fs) ? `foreach ($a in @($p.AccessPaths | Where-Object { $_ -match '^[A-Z]:' })) { $p | Remove-PartitionAccessPath -AccessPath $a }` : ''}

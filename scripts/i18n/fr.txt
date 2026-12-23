@@ -1146,3 +1146,4 @@
 1145|Les opérations déjà faites restent, le reste du plan n'a pas été exécuté.
 1146|Rien n'a changé sur le disque.
 1147|Activer le disque
+1148|Des fichiers sont ouverts sur la partition. WSL ({0}) en cours d'exécution les retient probablement. Arrêtez ces distributions, fermez les programmes qui utilisent la partition et réessayez.

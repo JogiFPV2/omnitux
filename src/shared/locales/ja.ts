@@ -1147,6 +1147,7 @@ const d: Record<string, string> = {
   "Dysk po operacji wygląda inaczej niż w planie ({0}). Zatrzymuję resztę zmian.": "操作後のディスクが計画と異なります ({0})。残りの変更を停止します。",
   "Wykonane wcześniej operacje zostają, reszta planu nie ruszyła.": "完了した操作はそのまま残り、残りの計画は実行されていません。",
   "Na dysku nic się nie zmieniło.": "ディスクは何も変わっていません。",
-  "Włącz dysk": "ディスクをオンラインにする"
+  "Włącz dysk": "ディスクをオンラインにする",
+  "Na partycji są otwarte pliki. Trzyma je pewnie działające WSL ({0}). Zatrzymaj te dystrybucje i zamknij programy, które korzystają z partycji, potem spróbuj ponownie.": "パーティションに開いているファイルがあります。実行中の WSL ({0}) が使用している可能性があります。これらのディストリビューションを停止し、使用中のプログラムを閉じて、もう一度お試しください。"
 }
 export default d

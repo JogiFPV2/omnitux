@@ -78,13 +78,32 @@ async function wslTimed(args: string[], out: Out) {
   }
 }
 
+class WslBusyError extends Error {}
+
+/**
+ * Dzialajace WSL montuje wszystkie litery Windows (/mnt/d…) i trzyma je otwarte, wiec blokuje partycje.
+ * Jesli dziala tylko nasz pomocnik, wylaczamy WSL i probujemy jeszcze raz. Dystrybucji uzytkownika nie ruszamy.
+ */
+export async function withoutWsl<T>(work: () => Promise<T>): Promise<T> {
+  try {
+    return await work()
+  } catch (e) {
+    if (!String(e).includes('OMX:busy')) throw e
+    const r = await wslTimed(['--list', '--running', '--quiet'], () => {})
+    const names = r.code === 0 ? r.text.split(/\r?\n/).map((x) => x.trim()).filter((x) => x && x !== HELPER) : []
+    if (names.length) throw new WslBusyError(tr('Na partycji są otwarte pliki. Trzyma je pewnie działające WSL ({0}). Zatrzymaj te dystrybucje i zamknij programy, które korzystają z partycji, potem spróbuj ponownie.', names.join(', ')))
+    await wslTimed(['--shutdown'], () => {})
+    return await work()
+  }
+}
+
 /**
  * Podlacza caly dysk do WSL. Windows musi go najpierw oddac (tryb offline), inaczej wsl --mount konczy sie
  * bledem ERROR_DRIVE_LOCKED. Tryb offline odcina otwarte pliki, dlatego wczesniej sprawdzamy, czy ich nie ma.
  */
 export async function mountBare(disk: number, out: Out) {
   try {
-    await ps(`${guard(disk)}
+    await withoutWsl(() => ps(`${guard(disk)}
 ${NATIVE_PS}
 foreach ($p in @(Get-Partition -DiskNumber ${disk} -ErrorAction SilentlyContinue)) {
   $v = $null; try { $v = $p | Get-Volume -ErrorAction Stop } catch {}
@@ -92,10 +111,11 @@ foreach ($p in @(Get-Partition -DiskNumber ${disk} -ErrorAction SilentlyContinue
   $ok = $false; for ($i = 0; $i -lt 6 -and -not $ok; $i++) { $ok = [OmxDisk]::CanLock($v.Path); if (-not $ok) { Start-Sleep -Milliseconds 700 } }
   if (-not $ok) { throw 'OMX:busy' }
 }
-if ($d.BusType -ne 'USB') { Set-Disk -Number ${disk} -IsOffline $true } else { try { Set-Disk -Number ${disk} -IsOffline $true } catch {} }`)
+if ($d.BusType -ne 'USB') { Set-Disk -Number ${disk} -IsOffline $true } else { try { Set-Disk -Number ${disk} -IsOffline $true } catch {} }`))
   } catch (e) {
     log('disk', 'offline', disk, String(e))
     await setOnline(disk)
+    if (e instanceof WslBusyError) throw e
     throw new Error(String(e).includes('OMX:busy') ? tr('Na partycji są otwarte pliki. Zamknij programy i okna, które z niej korzystają, i spróbuj ponownie.') : MOUNT_FAILED())
   }
   out(tr('Podłączam dysk do WSL…\n'))

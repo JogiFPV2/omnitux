@@ -1146,3 +1146,4 @@
 1145|Bereits ausgeführte Vorgänge bleiben, der Rest des Plans lief nicht.
 1146|Auf dem Datenträger hat sich nichts geändert.
 1147|Datenträger einschalten
+1148|Auf der Partition sind Dateien geöffnet. Wahrscheinlich hält das laufende WSL ({0}) sie offen. Stoppe diese Distributionen, schließe Programme, die die Partition nutzen, und versuche es erneut.
