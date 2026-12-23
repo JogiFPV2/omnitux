@@ -959,7 +959,7 @@ const d: Record<string, string> = {
   "Pulpit XFCE": "Desktop XFCE",
   "Przenieś…": "Mover…",
   "Przenieś {0}": "Mover {0}",
-  "Dystrybucja zostanie zatrzymana na czas przenoszenia. Pliki i konta zostają bez zmian. Nie da się tego przerwać w połowie.": "A distribuição será parada durante a mudança. Arquivos e contas não mudam. Não é possível interromper no meio.",
+  "Na czas przenoszenia zatrzymają się wszystkie działające dystrybucje. Pliki i konta zostają bez zmian. Nie da się tego przerwać w połowie.": "Todas as distribuições em execução serão paradas durante a mudança. Arquivos e contas não mudam. Não é possível interromper no meio.",
   "Przeniesiono {0}": "{0} movida",
   "Przenieś": "Mover",
   "Teraz: {0}": "Agora: {0}",

@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [move]
+        mode: [speed, desktop]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

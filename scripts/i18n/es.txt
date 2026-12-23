@@ -957,7 +957,7 @@
 956|Escritorio XFCE
 957|Mover…
 958|Mover {0}
-959|La distribución se detendrá mientras se mueve. Los archivos y cuentas no cambian. No se puede interrumpir a la mitad.
+959|Todas las distribuciones en ejecución se detendrán mientras se mueve. Los archivos y cuentas no cambian. No se puede interrumpir a la mitad.
 960|{0} movida
 961|Mover
 962|Ahora: {0}

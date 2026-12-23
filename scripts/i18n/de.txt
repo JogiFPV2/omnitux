@@ -957,7 +957,7 @@
 956|XFCE-Desktop
 957|Verschieben…
 958|{0} verschieben
-959|Die Distribution wird während des Verschiebens angehalten. Dateien und Konten bleiben gleich. Der Vorgang lässt sich nicht unterbrechen.
+959|Während des Verschiebens werden alle laufenden Distributionen angehalten. Dateien und Konten bleiben gleich. Der Vorgang lässt sich nicht unterbrechen.
 960|{0} verschoben
 961|Verschieben
 962|Jetzt: {0}

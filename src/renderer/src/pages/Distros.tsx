@@ -335,7 +335,7 @@ function NewDistroDialog({ state, existing, onClose, onDone }: { state: DialogSt
         open
         onClose={onClose}
         title={tr('Przenieś {0}', state.source)}
-        description={tr('Dystrybucja zostanie zatrzymana na czas przenoszenia. Pliki i konta zostają bez zmian. Nie da się tego przerwać w połowie.')}
+        description={tr('Na czas przenoszenia zatrzymają się wszystkie działające dystrybucje. Pliki i konta zostają bez zmian. Nie da się tego przerwać w połowie.')}
         footer={
           <>
             <Button variant="outline" onClick={onClose}>

@@ -959,7 +959,7 @@ const d: Record<string, string> = {
   "Pulpit XFCE": "XFCE 桌面",
   "Przenieś…": "移动…",
   "Przenieś {0}": "移动 {0}",
-  "Dystrybucja zostanie zatrzymana na czas przenoszenia. Pliki i konta zostają bez zmian. Nie da się tego przerwać w połowie.": "移动期间发行版会停止。文件和账户保持不变。过程无法中途中断。",
+  "Na czas przenoszenia zatrzymają się wszystkie działające dystrybucje. Pliki i konta zostają bez zmian. Nie da się tego przerwać w połowie.": "移动期间所有正在运行的发行版都会停止。文件和账户保持不变。过程无法中途中断。",
   "Przeniesiono {0}": "已移动 {0}",
   "Przenieś": "移动",
   "Teraz: {0}": "当前位置：{0}",

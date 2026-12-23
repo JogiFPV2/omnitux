@@ -957,7 +957,7 @@
 956|Bureau XFCE
 957|Déplacer…
 958|Déplacer {0}
-959|La distribution sera arrêtée pendant le déplacement. Les fichiers et comptes ne changent pas. L'opération ne peut pas être interrompue.
+959|Toutes les distributions en cours seront arrêtées pendant le déplacement. Les fichiers et comptes ne changent pas. L'opération ne peut pas être interrompue.
 960|{0} déplacée
 961|Déplacer
 962|Actuellement : {0}

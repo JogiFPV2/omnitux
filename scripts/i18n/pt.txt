@@ -957,7 +957,7 @@
 956|Desktop XFCE
 957|Mover…
 958|Mover {0}
-959|A distribuição será parada durante a mudança. Arquivos e contas não mudam. Não é possível interromper no meio.
+959|Todas as distribuições em execução serão paradas durante a mudança. Arquivos e contas não mudam. Não é possível interromper no meio.
 960|{0} movida
 961|Mover
 962|Agora: {0}
