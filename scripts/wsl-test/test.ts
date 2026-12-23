@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import * as iso from '../../src/main/isoinstall'
 import * as desk from '../../src/main/desktop'
@@ -66,6 +66,23 @@ check('systemd', /systemd/.test(sh('fast', 'cat /proc/1/comm', 'root')), sh('fas
 check('dpkg --verify', !sh('fast', "dpkg --verify 2>/dev/null | grep -c '^missing' || true", 'root').startsWith('EXC'), sh('fast', "dpkg --verify 2>/dev/null | grep '^missing' | head -n 5", 'root'))
 
 check('apt-get check', sh('fast', 'apt-get check >/dev/null 2>&1; echo $?', 'root') === '0', sh('fast', 'apt-get check 2>&1 | tail -n 4', 'root'))
+if (MODE === 'move') {
+  const w = (...a: string[]) => { try { return execFileSync('wsl.exe', a, { env: { ...process.env, WSL_UTF8: '1' }, encoding: 'utf8', stdio: 'pipe' }).trim() || 'ok' } catch (e) { return 'EXC ' + String((e as { stdout?: string }).stdout ?? e).trim().slice(0, 160) } }
+  const info = () => console.log('  helper: ' + sh('omnitux-helper', "cat /proc/partitions | awk '$4 ~ /^sd/ {printf \"%s:%s \", $4, $3}'; echo; grep -E 'omnitux|ext4' /proc/self/mountinfo", 'root') + '\n  ' + w('-l', '-v'))
+  let n = 0
+  const mv1 = (label: string, d: string) => { n++; const to = (n % 2 ? 'C' : 'D') + ':\\mv-' + d + n; mkdirSync(to, { recursive: true }); console.log('MOVE ' + label + ' ' + d + ' -> ' + to + ': ' + w('--manage', d, '--move', to)) }
+  info()
+  w('--terminate', 'fast'); info()
+  mv1('po terminate', 'fast')
+  w('--export', 'omnitux-helper', 'D:\\h.tar'); w('--import', 'ctl', 'D:\\ctl', 'D:\\h.tar')
+  mv1('kontrolna, nigdy nie startowala', 'ctl')
+  sh('ctl', 'true'); w('--terminate', 'ctl'); mv1('kontrolna po terminate', 'ctl')
+  w('--terminate', 'omnitux-helper'); mv1('po zatrzymaniu pomocnika', 'fast')
+  await new Promise((r) => setTimeout(r, 15000)); mv1('po 15 s', 'fast')
+  w('--shutdown'); mv1('po shutdown', 'fast'); mv1('po shutdown', 'ctl')
+  await new Promise((r) => setTimeout(r, 10000)); mv1('po shutdown + 10 s', 'fast')
+  finish()
+}
 if (MODE === 'desktop') {
   await desktops()
   finish()
