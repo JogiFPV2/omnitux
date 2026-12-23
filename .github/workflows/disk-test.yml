@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: disk-test-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   disk:
     runs-on: windows-2025

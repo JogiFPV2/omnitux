@@ -53,6 +53,7 @@ Czyści wybrany dysk, tworzy partycje EFI i ext4 i dodaje Linuxa do menu startow
 | **Dystrybucje** | Rodziny Ubuntu, Debian, Arch, Fedora, openSUSE i inne. Pobieranie ISO w aplikacji ze sprawdzeniem SHA-256. |
 | **Pulpity** | 13 środowisk: KDE Plasma, GNOME, Hyprland, niri, Sway, XFCE… W oknie, na pełnym ekranie, bezszwowo, przez WSLg albo Pulpit zdalny. |
 | **Zarządzanie** | Zwijane karty z akcjami: terminal, pulpit, pliki, pakiety, eksport, klonowanie, WSL 1/2, usuwanie. |
+| **Partycje** | Dzielenie, tworzenie, zmiana rozmiaru i przywracanie partycji bez restartu, także na dysku z Windowsem. Najpierw plan i podgląd, potem zapis ze sprawdzeniem po każdym kroku. |
 | **Zestawy pakietów** | Popularne programy dla kilku dystrybucji naraz, z postępem, prędkością pobierania i anulowaniem. |
 | **Pluginy** | 20 wbudowanych (bazy danych z Supabase, Docker, kopie zapasowe, monitor zasobów, USB w WSL…) i własne z pliku .zip. |
 | **Most CLI** | `claude`, `codex`, `gh` i inne narzędzia z WSL dostępne prosto z terminala Windows. |

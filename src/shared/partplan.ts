@@ -80,10 +80,10 @@ export const alignDown = (n: number) => Math.floor(n / MiB) * MiB
 
 export const isWindowsDisk = (l: DiskLayout) => l.disk.isSystem || l.disk.isBoot
 
-/** Odcisk: tozsamosc dysku i dokladne polozenie wszystkich partycji. */
+/** Odcisk: tozsamosc dysku i wszystko, po czym uzytkownik rozpoznaje partycje. */
 export function fingerprint(l: DiskLayout): string {
   const d = l.disk
-  return [d.number, d.uniqueId, d.sizeBytes, d.partitionStyle, ...l.partitions.filter((p) => p.kind !== 'free').map((p) => `${p.offsetBytes}+${p.sizeBytes}:${p.guid ?? ''}:${p.gptType ?? p.mbrType ?? ''}:${p.fileSystem ?? ''}`)].join('|')
+  return [d.number, d.uniqueId, d.sizeBytes, d.partitionStyle, ...l.partitions.filter((p) => p.kind !== 'free').map((p) => `${p.offsetBytes}+${p.sizeBytes}:${p.guid ?? ''}:${p.gptType ?? p.mbrType ?? ''}:${p.fileSystem ?? ''}:${p.driveLetter ?? ''}:${p.label ?? ''}`)].join('|')
 }
 
 const freePart = (offsetBytes: number, sizeBytes: number): DiskPartition => ({
