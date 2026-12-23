@@ -1147,3 +1147,7 @@
 1146|Nothing on the disk has changed.
 1147|Bring disk online
 1148|There are open files on the partition. Running WSL ({0}) is probably holding them. Stop these distros, close the programs that use the partition and try again.
+1149|Custom…
+1150|Width
+1151|Height
+1152|The new size takes effect after you restart the desktop.

@@ -1148,6 +1148,10 @@ const d: Record<string, string> = {
   "Wykonane wcześniej operacje zostają, reszta planu nie ruszyła.": "Operations already done stay, the rest of the plan did not run.",
   "Na dysku nic się nie zmieniło.": "Nothing on the disk has changed.",
   "Włącz dysk": "Bring disk online",
-  "Na partycji są otwarte pliki. Trzyma je pewnie działające WSL ({0}). Zatrzymaj te dystrybucje i zamknij programy, które korzystają z partycji, potem spróbuj ponownie.": "There are open files on the partition. Running WSL ({0}) is probably holding them. Stop these distros, close the programs that use the partition and try again."
+  "Na partycji są otwarte pliki. Trzyma je pewnie działające WSL ({0}). Zatrzymaj te dystrybucje i zamknij programy, które korzystają z partycji, potem spróbuj ponownie.": "There are open files on the partition. Running WSL ({0}) is probably holding them. Stop these distros, close the programs that use the partition and try again.",
+  "Własny…": "Custom…",
+  "Szerokość": "Width",
+  "Wysokość": "Height",
+  "Nowy rozmiar zadziała po ponownym uruchomieniu pulpitu.": "The new size takes effect after you restart the desktop."
 }
 export default d

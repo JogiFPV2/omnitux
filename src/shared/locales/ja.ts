@@ -1148,6 +1148,10 @@ const d: Record<string, string> = {
   "Wykonane wcześniej operacje zostają, reszta planu nie ruszyła.": "完了した操作はそのまま残り、残りの計画は実行されていません。",
   "Na dysku nic się nie zmieniło.": "ディスクは何も変わっていません。",
   "Włącz dysk": "ディスクをオンラインにする",
-  "Na partycji są otwarte pliki. Trzyma je pewnie działające WSL ({0}). Zatrzymaj te dystrybucje i zamknij programy, które korzystają z partycji, potem spróbuj ponownie.": "パーティションに開いているファイルがあります。実行中の WSL ({0}) が使用している可能性があります。これらのディストリビューションを停止し、使用中のプログラムを閉じて、もう一度お試しください。"
+  "Na partycji są otwarte pliki. Trzyma je pewnie działające WSL ({0}). Zatrzymaj te dystrybucje i zamknij programy, które korzystają z partycji, potem spróbuj ponownie.": "パーティションに開いているファイルがあります。実行中の WSL ({0}) が使用している可能性があります。これらのディストリビューションを停止し、使用中のプログラムを閉じて、もう一度お試しください。",
+  "Własny…": "カスタム…",
+  "Szerokość": "幅",
+  "Wysokość": "高さ",
+  "Nowy rozmiar zadziała po ponownym uruchomieniu pulpitu.": "新しいサイズはデスクトップの再起動後に反映されます。"
 }
 export default d

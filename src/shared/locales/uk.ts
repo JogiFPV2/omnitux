@@ -1148,6 +1148,10 @@ const d: Record<string, string> = {
   "Wykonane wcześniej operacje zostają, reszta planu nie ruszyła.": "Уже виконані операції залишаються, решта плану не запускалася.",
   "Na dysku nic się nie zmieniło.": "На диску нічого не змінилося.",
   "Włącz dysk": "Увімкнути диск",
-  "Na partycji są otwarte pliki. Trzyma je pewnie działające WSL ({0}). Zatrzymaj te dystrybucje i zamknij programy, które korzystają z partycji, potem spróbuj ponownie.": "На розділі є відкриті файли. Ймовірно, їх утримує запущений WSL ({0}). Зупиніть ці дистрибутиви, закрийте програми, що використовують розділ, і спробуйте ще раз."
+  "Na partycji są otwarte pliki. Trzyma je pewnie działające WSL ({0}). Zatrzymaj te dystrybucje i zamknij programy, które korzystają z partycji, potem spróbuj ponownie.": "На розділі є відкриті файли. Ймовірно, їх утримує запущений WSL ({0}). Зупиніть ці дистрибутиви, закрийте програми, що використовують розділ, і спробуйте ще раз.",
+  "Własny…": "Власний…",
+  "Szerokość": "Ширина",
+  "Wysokość": "Висота",
+  "Nowy rozmiar zadziała po ponownym uruchomieniu pulpitu.": "Новий розмір застосується після перезапуску робочого столу."
 }
 export default d

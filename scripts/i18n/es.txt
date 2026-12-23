@@ -1147,3 +1147,7 @@
 1146|En el disco no ha cambiado nada.
 1147|Activar disco
 1148|Hay archivos abiertos en la partición. Probablemente los retiene WSL ({0}) en ejecución. Detén estas distribuciones, cierra los programas que usan la partición e inténtalo de nuevo.
+1149|Personalizado…
+1150|Ancho
+1151|Alto
+1152|El nuevo tamaño se aplicará al reiniciar el escritorio.

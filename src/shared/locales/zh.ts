@@ -1148,6 +1148,10 @@ const d: Record<string, string> = {
   "Wykonane wcześniej operacje zostają, reszta planu nie ruszyła.": "已完成的操作会保留，计划的其余部分未执行。",
   "Na dysku nic się nie zmieniło.": "磁盘上没有任何变化。",
   "Włącz dysk": "联机磁盘",
-  "Na partycji są otwarte pliki. Trzyma je pewnie działające WSL ({0}). Zatrzymaj te dystrybucje i zamknij programy, które korzystają z partycji, potem spróbuj ponownie.": "分区上有打开的文件。可能是正在运行的 WSL ({0}) 占用了它们。请停止这些发行版，关闭使用该分区的程序，然后重试。"
+  "Na partycji są otwarte pliki. Trzyma je pewnie działające WSL ({0}). Zatrzymaj te dystrybucje i zamknij programy, które korzystają z partycji, potem spróbuj ponownie.": "分区上有打开的文件。可能是正在运行的 WSL ({0}) 占用了它们。请停止这些发行版，关闭使用该分区的程序，然后重试。",
+  "Własny…": "自定义…",
+  "Szerokość": "宽度",
+  "Wysokość": "高度",
+  "Nowy rozmiar zadziała po ponownym uruchomieniu pulpitu.": "新尺寸将在重新启动桌面后生效。"
 }
 export default d

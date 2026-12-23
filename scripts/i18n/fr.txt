@@ -1147,3 +1147,7 @@
 1146|Rien n'a changé sur le disque.
 1147|Activer le disque
 1148|Des fichiers sont ouverts sur la partition. WSL ({0}) en cours d'exécution les retient probablement. Arrêtez ces distributions, fermez les programmes qui utilisent la partition et réessayez.
+1149|Personnalisée…
+1150|Largeur
+1151|Hauteur
+1152|La nouvelle taille s’appliquera après le redémarrage du bureau.
