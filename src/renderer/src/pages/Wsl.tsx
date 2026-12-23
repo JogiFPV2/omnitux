@@ -109,10 +109,10 @@ export function useIsoJob() {
 
 function StepIcon({ state }: { state?: StepState }) {
   if (state === 'running') return <LoaderCircle className="size-4 animate-spin text-primary" />
-  if (state === 'ok') return <CircleCheck className="size-4 text-emerald-500" />
-  if (state === 'error') return <CircleAlert className="size-4 text-destructive" />
+  if (state === 'ok') return <CircleCheck className="size-4 shrink-0 text-emerald-500" />
+  if (state === 'error') return <CircleAlert className="size-4 shrink-0 text-destructive" />
   if (state === 'skipped') return <X className="size-4 text-muted-foreground" />
-  return <Circle className="size-4 text-muted-foreground/50" />
+  return <Circle className="size-4 shrink-0 text-muted-foreground/50" />
 }
 
 const gb = (kb: number) => (kb / 1048576).toFixed(1).replace('.', ',') + ' GB'

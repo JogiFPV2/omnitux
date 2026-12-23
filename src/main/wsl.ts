@@ -302,7 +302,13 @@ export async function moveDistro(name: string, folder: string): Promise<OpResult
       if (done && size) taskBytes(id, Math.min(done, size), size)
     }, 1000)
     try {
-      return await runLong('wsl.exe', ['--manage', name, '--move', folder])
+      // WSL odpina dysk dopiero chwile po zatrzymaniu; do tego czasu plik jest zajety.
+      for (let i = 1; ; i++) {
+        const r = await runLong('wsl.exe', ['--manage', name, '--move', folder])
+        if (r.ok || i >= 15 || !/SHARING_VIOLATION/.test(r.error)) return r
+        await new Promise((ok) => setTimeout(ok, 2000))
+        await run('wsl.exe', ['--terminate', name], 60000)
+      }
     } finally {
       clearInterval(t)
     }

@@ -9,6 +9,7 @@ import type { DesktopEnv, DesktopMode, DesktopStatus, DesktopTool, OpResult } fr
 import { RDP_PORT, startJob } from './gui'
 import { log } from './log'
 import { killLinux, wrapLinux } from './tasks'
+import { LIVE_SOURCES } from './iso-scripts'
 import { tr } from './i18n'
 
 /**
@@ -217,7 +218,7 @@ export function installDesktopParts(sender: WebContents, name: string, family: '
     family === 'debian'
       ? `set -e; export DEBIAN_FRONTEND=noninteractive
 ${net}
-sed -i 's/^[[:space:]]*deb cdrom:/# &/' /etc/apt/sources.list 2>/dev/null || true
+${LIVE_SOURCES}
 APT="apt-get -o DPkg::Lock::Timeout=180 -o Acquire::Retries=3"
 echo ">>> apt-get update"; $APT update || echo "Część źródeł pakietów nie odpowiada, próbuję dalej."
 echo ">>> Naprawa niedokończonych instalacji"; dpkg --configure -a; $APT install -y -f`

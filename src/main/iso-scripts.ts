@@ -296,6 +296,18 @@ echo "@@EXTRACTED"
 `
 
 /**
+ * Zrodla apt wskazujace na plyte live ("deb cdrom:", "file:/run/live/medium") psuja kazde apt-get update.
+ * Uzywane przy instalacji i przed doinstalowaniem pulpitu (starsze instalacje).
+ */
+export const LIVE_SOURCES = String.raw`for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.list; do
+  [ -f "$f" ] && sed -i -E '/^[[:space:]]*deb(-src)?[[:space:]].*(cdrom:|file:\/+(run\/live|lib\/live|cdrom))/s/^/# /' "$f"
+done
+for f in /etc/apt/sources.list.d/*.sources; do
+  [ -f "$f" ] && grep -q -E '^URIs:.*(cdrom:|file:/+(run/live|lib/live|cdrom))' "$f" && ! grep -q -E '^URIs:.*https?:' "$f" && mv "$f" "$f.disabled"
+done
+true`
+
+/**
  * Konfiguracja nowej dystrybucji (jako root, raz po imporcie).
  * $1 = uzytkownik, $2 = hostname, $3 = systemd (1/0). Haslo: pierwsza linia stdin.
  */
@@ -326,12 +338,19 @@ rm -f /etc/sudoers.d/casper /etc/sudoers.d/live /etc/sudoers.d/g_wheel 2>/dev/nu
 if [ $fam = debian ]; then
   export DEBIAN_FRONTEND=noninteractive
   rm -f /var/lib/dpkg/lock* /var/cache/apt/archives/lock 2>/dev/null || true
-  # Zrodlo "plyta" z obrazu live zatrzymuje kazde apt-get update.
-  sed -i 's/^[[:space:]]*deb cdrom:/# &/' /etc/apt/sources.list 2>/dev/null || true
+  ${LIVE_SOURCES}
   # WSL ma wlasne jadro: budowanie initramfs przy kazdej zmianie pakietow to tylko strata czasu.
   [ -f /etc/initramfs-tools/update-initramfs.conf ] && sed -i 's/^update_initramfs=.*/update_initramfs=no/' /etc/initramfs-tools/update-initramfs.conf
-  live=$(dpkg -l casper live-boot live-boot-initramfs-tools live-boot-doc live-config live-config-doc live-config-systemd live-tools ubiquity ubiquity-casper 'calamares*' 2>/dev/null | awk '/^ii/ {print $2}' | tr '\n' ' ')
-  if [ -n "$live" ]; then dpkg --purge --force-depends $live >/dev/null 2>&1 || true; fi
+  live=$(dpkg -l casper live-boot live-boot-initramfs-tools live-boot-doc live-config live-config-doc live-config-systemd live-tools 'live-task-*' ubiquity ubiquity-casper 'calamares*' 2>/dev/null | awk '/^ii/ {print $2}' | tr '\n' ' ')
+  if [ -n "$live" ]; then
+    # Metapakiety live-task-* trzymaja pulpit z ISO: po ich usunieciu apt autoremove nie moze go skasowac.
+    case "$live" in *live-task-*) apt-mark showauto 2>/dev/null | xargs -r apt-mark manual >/dev/null 2>&1 || true ;; esac
+    # Bez przebudowy bazy stron man przy usuwaniu (kilkanascie sekund).
+    [ -f /var/lib/man-db/auto-update ] && mv /var/lib/man-db/auto-update /var/lib/man-db/auto-update.omnitux
+    dpkg --purge --force-depends $live 2>/dev/null || true
+    [ -f /var/lib/man-db/auto-update.omnitux ] && mv /var/lib/man-db/auto-update.omnitux /var/lib/man-db/auto-update
+    true
+  fi
 elif [ $fam = arch ]; then
   rm -rf /etc/systemd/system/getty@tty1.service.d /etc/mkinitcpio.conf.d/archiso.conf /etc/systemd/system/pacman-init.service /etc/systemd/system/choose-mirror.service /etc/systemd/system/etc-pacman.d-gnupg.mount 2>/dev/null || true
   rm -f /etc/systemd/system/multi-user.target.wants/pacman-init.service /etc/systemd/system/multi-user.target.wants/choose-mirror.service 2>/dev/null || true
@@ -388,6 +407,22 @@ done
 if [ -d /usr/lib/systemd/system ] || [ -d /lib/systemd/system ]; then
   ln -sf /lib/systemd/system/multi-user.target /etc/systemd/system/default.target 2>/dev/null || true
   [ -e /lib/systemd/system/multi-user.target ] || ln -sf /usr/lib/systemd/system/multi-user.target /etc/systemd/system/default.target
+fi
+
+# Obraz live tworzy jezyk systemu dopiero przy starcie z plyty, wiec w WSL trzeba to zrobic tutaj.
+LNG=$(cat /etc/default/locale /etc/locale.conf 2>/dev/null | sed -n 's/^LANG=//p' | tr -d '"' | head -n 1)
+[ -n "$LNG" ] || LNG=en_US.UTF-8
+if [ $fam = debian ] || [ $fam = arch ]; then
+  have() { locale -a 2>/dev/null | tr 'A-Z' 'a-z' | tr -d - | grep -qx "$(echo "$LNG" | tr 'A-Z' 'a-z' | tr -d -)"; }
+  if ! have; then
+    echo ">>> Język systemu: $LNG"
+    if command -v locale-gen >/dev/null 2>&1; then
+      grep -q "^$LNG " /etc/locale.gen 2>/dev/null || echo "$LNG UTF-8" >> /etc/locale.gen
+      locale-gen >/dev/null 2>&1 || true
+    fi
+    have || LNG=C.UTF-8
+  fi
+  if [ $fam = debian ]; then echo "LANG=$LNG" > /etc/default/locale; else echo "LANG=$LNG" > /etc/locale.conf; fi
 fi
 
 echo ">>> Nazwa komputera: $H"
