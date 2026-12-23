@@ -1,0 +1,37 @@
+# Test partycji na prawdziwym Windows: podział działającego C: i pełny obieg na dyskach wirtualnych.
+name: Test partycji
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/disk-test.yml', 'scripts/disk-test/**', 'src/main/partitions.ts', 'src/main/disk*.ts', 'src/main/system.ts', 'src/shared/partplan.ts']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: disk-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  disk:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/wsl-test/run.mjs ../disk-test/unit.ts
+      - name: WSL
+        shell: pwsh
+        run: |
+          wsl --install --no-distribution
+          wsl --version
+          exit 0
+      - run: node scripts/wsl-test/run.mjs ../disk-test/windows.ts
+        env:
+          WSL_UTF8: '1'

@@ -10,3 +10,4 @@ export const net = { fetch: (...a) => fetch(...a) }
 export const safeStorage = { isEncryptionAvailable: () => true, encryptString: (s) => Buffer.from(s), decryptString: (b) => b.toString() }
 export class Notification { static isSupported() { return false } }
 export const shell = {}, dialog = {}, ipcMain = {}, Menu = {}, Tray = {}, nativeImage = {}
+export const powerSaveBlocker = { start: () => 1, stop: () => {} }

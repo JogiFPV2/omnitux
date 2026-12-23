@@ -3,9 +3,11 @@ import * as trayMod from './tray'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { statSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { getSystemInfo, listDisks, listPartitions } from './system'
+import { getSystemInfo, listDisks } from './system'
 import * as diskops from './diskops'
-import type { DiskInstallOptions, PartitionFs, TraySettings } from '../shared/types'
+import * as parts from './partitions'
+import type { DiskPlan } from '../shared/partplan'
+import type { DiskInstallOptions, TraySettings } from '../shared/types'
 import { log, logPath } from './log'
 import * as wsl from './wsl'
 import * as gui from './gui'
@@ -233,7 +235,7 @@ ipcMain.handle('update:install', (e) =>
   })
 )
 ipcMain.handle('disks:list', () => listDisks())
-ipcMain.handle('disks:partitions', () => listPartitions())
+ipcMain.handle('disks:partitions', () => parts.listPartitions())
 ipcMain.handle('app:logPath', () => logPath())
 ipcMain.handle('app:version', () => app.getVersion())
 let applyTray = () => {}
@@ -320,12 +322,9 @@ ipcMain.handle('desk:viewer', () => guarded('desk:viewer', desk.downloadViewer))
 ipcMain.handle('iso:helperState', () => guarded('iso:helperState', isoinst.helperState))
 ipcMain.handle('iso:removeHelper', () => guarded('iso:removeHelper', isoinst.removeHelper))
 ipcMain.handle('iso:detect', (e, iso: string) => isoinst.detectJob(e.sender, iso))
-ipcMain.handle('disk:clear', (e, d: number) => diskops.clearDisk(e.sender, Number(d)))
-ipcMain.handle('disk:create', (e, d: number, size: number | null, fs: PartitionFs, label: string) => diskops.createPartition(e.sender, Number(d), size === null ? null : Number(size), fs, String(label ?? '')))
-ipcMain.handle('disk:remove', (e, d: number, p: number) => diskops.deletePartition(e.sender, Number(d), Number(p)))
-ipcMain.handle('disk:format', (e, d: number, p: number, fs: PartitionFs, label: string) => diskops.formatPartition(e.sender, Number(d), Number(p), fs, String(label ?? '')))
-ipcMain.handle('disk:resize', (e, d: number, p: number, size: number) => diskops.resizePartition(e.sender, Number(d), Number(p), Number(size)))
-ipcMain.handle('disk:supportedSize', (_e, d: number, p: number) => diskops.supportedSize(Number(d), Number(p)))
+ipcMain.handle('disk:apply', (e, plan: DiskPlan) => parts.applyPlan(e.sender, plan))
+ipcMain.handle('disk:supportedSize', (_e, d: number, offset: number) => parts.supportedSize(Number(d), Number(offset)))
+ipcMain.handle('disk:hibernateOff', () => parts.hibernateOff())
 ipcMain.handle('disk:install', (e, o: DiskInstallOptions) => diskops.installToDisk(e.sender, o))
 ipcMain.handle('dl:catalog', () => distrodl.catalog())
 ipcMain.handle('dl:resolve', (_e, id: string, v: string) => guarded('dl:resolve', async () => ({ ok: true as const, info: await distrodl.resolveDistro(String(id), String(v)) })))

@@ -65,12 +65,9 @@ const api: OmnituxApi = {
     }
   },
   disk: {
-    clear: (d) => ipcRenderer.invoke('disk:clear', d),
-    create: (d, size, fs, label) => ipcRenderer.invoke('disk:create', d, size, fs, label),
-    remove: (d, p) => ipcRenderer.invoke('disk:remove', d, p),
-    format: (d, p, fs, label) => ipcRenderer.invoke('disk:format', d, p, fs, label),
-    resize: (d, p, size) => ipcRenderer.invoke('disk:resize', d, p, size),
-    supportedSize: (d, p) => ipcRenderer.invoke('disk:supportedSize', d, p),
+    apply: (plan) => ipcRenderer.invoke('disk:apply', plan),
+    supportedSize: (d, offset) => ipcRenderer.invoke('disk:supportedSize', d, offset),
+    hibernateOff: () => ipcRenderer.invoke('disk:hibernateOff'),
     install: (o) => ipcRenderer.invoke('disk:install', o)
   },
   distros: {

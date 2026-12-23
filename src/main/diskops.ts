@@ -1,5 +1,6 @@
-import type { WebContents } from 'electron'
+import { powerSaveBlocker, type WebContents } from 'electron'
 import type { DiskInstallOptions, PartitionFs } from '../shared/types'
+import { GPT_TYPE } from '../shared/partplan'
 import { powershell } from './system'
 import { exec, wslRoot, HELPER, ensureHelper, detect, specs } from './isoinstall'
 import { DISK_INSTALL, FORMAT_PART } from './disk-scripts'
@@ -12,26 +13,17 @@ import { log } from './log'
 import { tr } from './i18n'
 
 /**
- * Operacje na dyskach fizycznych. Zasada: dysk z Windowsem (systemowy albo rozruchowy) jest zawsze odrzucany,
- * sprawdzamy to w PowerShell tuz przed kazda zmiana, a nie na podstawie danych z okna.
+ * Instalacja na dysk fizyczny i wspolne narzedzia. Instalacja czysci caly dysk, wiec dysk z Windowsem
+ * (systemowy albo rozruchowy) jest zawsze odrzucany; sprawdzamy to w PowerShell tuz przed zmiana.
+ * Zmiany pojedynczych partycji (takze na dysku z Windowsem) sa w partitions.ts.
  */
 
 type Out = (s: string) => void
 
-const GPT = {
-  efi: '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}',
-  basic: '{ebd0a0a2-b9e5-4433-87c0-68b6b72699c7}',
-  linux: '{0fc63daf-8483-4772-8e79-3d69d8477de4}',
-  swap: '{0657fd6d-a4ab-43c4-84e5-0933c84b4f4f}'
-}
-const WINDOWS_FS: Partial<Record<PartitionFs, string>> = { ntfs: 'NTFS', exfat: 'exFAT', fat32: 'FAT32' }
-const LINUX_FS: PartitionFs[] = ['ext4', 'btrfs', 'xfs', 'swap']
-const LABEL_RE = /^[\p{L}\p{N} ._-]{0,32}$/u
-
-const UTF8 = '[Console]::OutputEncoding = [Text.Encoding]::UTF8; $ErrorActionPreference = "Stop"; $ProgressPreference = "SilentlyContinue";'
+export const UTF8 = '[Console]::OutputEncoding = [Text.Encoding]::UTF8; $ErrorActionPreference = "Stop"; $ProgressPreference = "SilentlyContinue";'
 
 /** Fragment PowerShell, ktory przerywa, jesli dysk jest dyskiem Windows. */
-function guard(disk: number) {
+export function guard(disk: number) {
   return `${UTF8}
 $d = Get-Disk -Number ${disk}
 if ($d.IsSystem -or $d.IsBoot) { throw 'Ten dysk zawiera Windows. OMNITUX go nie zmienia.' }
@@ -40,18 +32,26 @@ if ($win -eq ${disk}) { throw 'Ten dysk zawiera Windows. OMNITUX go nie zmienia.
 `
 }
 
-function intArg(n: unknown, name: string, min = 0) {
+export function intArg(n: unknown, name: string, min = 0) {
   if (typeof n !== 'number' || !Number.isInteger(n) || n < min) throw new Error(tr('Nieprawidłowy parametr: {0}', name))
   return n
 }
 
-/** Etykieta trafia do PowerShell w pojedynczych cudzyslowach; dopuszczamy tylko bezpieczne znaki. */
-function labelArg(label: string) {
-  if (!LABEL_RE.test(label)) throw new Error(tr('Etykieta: litery, cyfry, spacja, kropka, „-” i „_”, do 32 znaków.'))
-  return label.replace(/'/g, "''")
+let diskBusy = false
+/** Tylko jedna operacja na dyskach naraz (partycje i instalacja na dysk). Zwraca funkcje zwalniajaca. */
+export function takeDisks(): () => void {
+  if (diskBusy) throw new Error(tr('Trwa już inna operacja na dyskach. Poczekaj, aż się skończy.'))
+  diskBusy = true
+  // W trakcie zmian komputer nie moze zasnac.
+  const id = powerSaveBlocker.start('prevent-app-suspension')
+  return () => {
+    diskBusy = false
+    powerSaveBlocker.stop(id)
+  }
 }
 
-async function ps(script: string, timeoutMs = 120000) {
+/** timeoutMs = 0: bez limitu (zapis na dysk nie moze zostac przerwany w polowie). */
+export async function ps(script: string, timeoutMs = 120000) {
   const r = await powershell(script, timeoutMs)
   const err = r.stderr.replace(/\r/g, '').trim()
   if (r.code !== 0) {
@@ -62,10 +62,10 @@ async function ps(script: string, timeoutMs = 120000) {
   return r.stdout
 }
 
-const physical = (disk: number) => `\\\\.\\PHYSICALDRIVE${disk}`
+export const physical = (disk: number) => `\\\\.\\PHYSICALDRIVE${disk}`
 
 /** Formatowanie partycji systemem Linuxa: dysk podlaczony do WSL na chwile (wsl --mount --bare). */
-async function formatLinux(disk: number, partGuid: string, fs: PartitionFs, label: string, out: Out) {
+export async function formatLinux(disk: number, partGuid: string, fs: PartitionFs, label: string, out: Out) {
   if (!/^\{?[0-9a-f-]{36}\}?$/i.test(partGuid)) throw new Error(tr('Formatowanie systemem Linuxa działa tylko na dyskach GPT.'))
   await ensureHelper(out)
   await ensureDiskTools(out)
@@ -82,134 +82,11 @@ async function formatLinux(disk: number, partGuid: string, fs: PartitionFs, labe
 
 /** Narzedzia do systemow plikow w pomocniku. */
 export async function ensureDiskTools(out: Out) {
-  const ok = await exec('wsl.exe', wslRoot(HELPER, 'command -v mkfs.ext4 && command -v mkfs.vfat && command -v mkfs.btrfs && command -v mkfs.xfs && command -v lsblk && command -v blkid'))
+  const ok = await exec('wsl.exe', wslRoot(HELPER, 'command -v mkfs.ext4 && command -v mkfs.vfat && command -v mkfs.btrfs && command -v mkfs.xfs && command -v lsblk && command -v blkid && command -v sfdisk && command -v partx && command -v resize2fs && command -v dumpe2fs'))
   if (ok.code === 0) return
   out(tr('Instaluję narzędzia do dysków w pomocniku (e2fsprogs, dosfstools, btrfs-progs, xfsprogs)…\n'))
-  const r = await exec('wsl.exe', wslRoot(HELPER, 'apk update >/dev/null && apk add --no-cache e2fsprogs dosfstools btrfs-progs xfsprogs util-linux lsblk blkid'), out)
+  const r = await exec('wsl.exe', wslRoot(HELPER, 'apk update >/dev/null && apk add --no-cache e2fsprogs dosfstools btrfs-progs xfsprogs e2fsprogs-extra util-linux lsblk blkid sfdisk partx'), out)
   if (r.code !== 0) throw new Error(tr('Nie udało się doinstalować narzędzi w pomocniku (potrzebny internet w WSL).'))
-}
-
-/** Uruchamia operacje jako zadanie z dziennikiem (job:output, job:done). */
-function job(sender: WebContents, name: string, run: (out: Out) => Promise<void>, title = name): number {
-  const id = nextJobId()
-  const send = taskSender(sender, id, { kind: 'disk-op', title })
-  const out: Out = (s) => send('job:output', s)
-  run(out)
-    .then(() => {
-      out(tr('Gotowe.\n'))
-      send('job:done', { ok: true })
-    })
-    .catch((e) => {
-      const msg = e instanceof Error ? e.message : String(e)
-      log('disk', name, msg)
-      out(`!!! ${msg}\n`)
-      send('job:done', { ok: false, error: msg })
-    })
-  return id
-}
-
-// ---------- Partycje ----------
-
-export function clearDisk(sender: WebContents, disk: number) {
-  intArg(disk, 'disk')
-  return job(sender, 'clear', async (out) => {
-    out(tr('Czyszczę dysk {0} i tworzę pustą tablicę GPT…\n', disk))
-    await ps(`${guard(disk)}
-if ($d.IsOffline) { Set-Disk -Number ${disk} -IsOffline $false }
-if ($d.IsReadOnly) { Set-Disk -Number ${disk} -IsReadOnly $false }
-if ($d.PartitionStyle -ne 'RAW') { Clear-Disk -Number ${disk} -RemoveData -RemoveOEM -Confirm:$false }
-Initialize-Disk -Number ${disk} -PartitionStyle GPT`)
-  }, tr('Czyszczenie dysku {0}', disk))
-}
-
-export function createPartition(sender: WebContents, disk: number, sizeBytes: number | null, fs: PartitionFs, label: string) {
-  intArg(disk, 'disk')
-  if (sizeBytes !== null) intArg(sizeBytes, 'size', 16 * 1024 * 1024)
-  const l = labelArg(label)
-  if (!WINDOWS_FS[fs] && !LINUX_FS.includes(fs) && fs !== 'none') throw new Error(tr('Nieznany system plików.'))
-  const type = fs === 'swap' ? GPT.swap : LINUX_FS.includes(fs) ? GPT.linux : GPT.basic
-  return job(sender, 'create', async (out) => {
-    out(tr('Tworzę partycję na dysku {0}…\n', disk))
-    const size = sizeBytes === null ? '-UseMaximumSize' : `-Size ${sizeBytes}`
-    const res = await ps(`${guard(disk)}
-if ($d.PartitionStyle -eq 'RAW') { Initialize-Disk -Number ${disk} -PartitionStyle GPT; $d = Get-Disk -Number ${disk} }
-if ($d.PartitionStyle -eq 'GPT') { $p = New-Partition -DiskNumber ${disk} ${size} -GptType '${type}' }
-elseif ('${type}' -ne '${GPT.basic}') { throw 'Partycje Linuxa tworzę tylko na dyskach GPT. Najpierw wyczyść dysk.' }
-else { $p = New-Partition -DiskNumber ${disk} ${size} }
-${WINDOWS_FS[fs] ? `$p | Format-Volume -FileSystem ${WINDOWS_FS[fs]} -NewFileSystemLabel '${l}' -Confirm:$false | Out-Null
-$p | Add-PartitionAccessPath -AssignDriveLetter -ErrorAction SilentlyContinue` : ''}
-Write-Output ('@@PART ' + $p.PartitionNumber + ' ' + $p.Guid)`)
-    const m = res.match(/@@PART (\d+) (\S*)/)
-    if (!m) throw new Error(tr('Nie udało się odczytać nowej partycji.'))
-    out(tr('Partycja #{0} utworzona.\n', m[1]))
-    if (LINUX_FS.includes(fs)) await formatLinux(disk, m[2], fs, label, out)
-  }, tr('Nowa partycja na dysku {0}', disk))
-}
-
-export function deletePartition(sender: WebContents, disk: number, part: number) {
-  intArg(disk, 'disk')
-  intArg(part, 'partition', 1)
-  return job(sender, 'delete', async (out) => {
-    out(tr('Usuwam partycję #{0} z dysku {1}…\n', part, disk))
-    await ps(`${guard(disk)}
-Remove-Partition -DiskNumber ${disk} -PartitionNumber ${part} -Confirm:$false`)
-  }, tr('Usuwanie partycji {0}', part))
-}
-
-export function formatPartition(sender: WebContents, disk: number, part: number, fs: PartitionFs, label: string) {
-  intArg(disk, 'disk')
-  intArg(part, 'partition', 1)
-  const l = labelArg(label)
-  if (!WINDOWS_FS[fs] && !LINUX_FS.includes(fs)) throw new Error(tr('Nieznany system plików.'))
-  return job(sender, 'format', async (out) => {
-    out(tr('Formatuję partycję #{0} na dysku {1}…\n', part, disk))
-    const type = fs === 'swap' ? GPT.swap : LINUX_FS.includes(fs) ? GPT.linux : GPT.basic
-    const res = await ps(`${guard(disk)}
-$p = Get-Partition -DiskNumber ${disk} -PartitionNumber ${part}
-if ($d.PartitionStyle -eq 'GPT' -and $p.GptType -ne '${type}') {
-  $p | Get-PartitionAccessPath -ErrorAction SilentlyContinue | Where-Object { $_ -match '^[A-Z]:\\\\$' } | ForEach-Object { Remove-PartitionAccessPath -DiskNumber ${disk} -PartitionNumber ${part} -AccessPath $_ -ErrorAction SilentlyContinue }
-  Set-Partition -DiskNumber ${disk} -PartitionNumber ${part} -GptType '${type}'
-}
-${WINDOWS_FS[fs] ? `Format-Volume -Partition (Get-Partition -DiskNumber ${disk} -PartitionNumber ${part}) -FileSystem ${WINDOWS_FS[fs]} -NewFileSystemLabel '${l}' -Confirm:$false -Force | Out-Null
-Get-Partition -DiskNumber ${disk} -PartitionNumber ${part} | Where-Object { -not $_.DriveLetter } | Add-PartitionAccessPath -AssignDriveLetter -ErrorAction SilentlyContinue` : ''}
-Write-Output ('@@GUID ' + $p.Guid)`)
-    if (LINUX_FS.includes(fs)) {
-      const g = res.match(/@@GUID (\S*)/)?.[1] ?? ''
-      await formatLinux(disk, g, fs, label, out)
-    }
-  }, tr('Formatowanie partycji {0}', part))
-}
-
-/** Zmiana rozmiaru dziala dla partycji z systemem plikow Windows (NTFS) i dla pustych partycji. */
-export function resizePartition(sender: WebContents, disk: number, part: number, sizeBytes: number) {
-  intArg(disk, 'disk')
-  intArg(part, 'partition', 1)
-  intArg(sizeBytes, 'size', 16 * 1024 * 1024)
-  return job(sender, 'resize', async (out) => {
-    out(tr('Zmieniam rozmiar partycji #{0}…\n', part))
-    await ps(`${guard(disk)}
-$s = Get-PartitionSupportedSize -DiskNumber ${disk} -PartitionNumber ${part}
-$want = [UInt64]${sizeBytes}
-if ($want -lt $s.SizeMin) { throw ('Za mało. Najmniejszy możliwy rozmiar: {0:N1} GB' -f ($s.SizeMin / 1GB)) }
-if ($want -gt $s.SizeMax) { $want = $s.SizeMax }
-Resize-Partition -DiskNumber ${disk} -PartitionNumber ${part} -Size $want`, 600000)
-  }, tr('Zmiana rozmiaru partycji {0}', part))
-}
-
-/** Najmniejszy i najwiekszy mozliwy rozmiar partycji (do okna zmiany rozmiaru). */
-export async function supportedSize(disk: number, part: number) {
-  intArg(disk, 'disk')
-  intArg(part, 'partition', 1)
-  try {
-    const out = await ps(`${guard(disk)}
-$s = Get-PartitionSupportedSize -DiskNumber ${disk} -PartitionNumber ${part}
-Write-Output ('@@SIZE ' + $s.SizeMin + ' ' + $s.SizeMax)`)
-    const m = out.match(/@@SIZE (\d+) (\d+)/)
-    if (!m) throw new Error(tr('Nie udało się odczytać możliwych rozmiarów.'))
-    return { ok: true as const, min: Number(m[1]), max: Number(m[2]) }
-  } catch (e) {
-    return { ok: false as const, error: e instanceof Error ? e.message : String(e) }
-  }
 }
 
 // ---------- Instalacja na dysk ----------
@@ -244,6 +121,7 @@ interface Step {
 
 export function installToDisk(sender: WebContents, o: DiskInstallOptions): number {
   validateDiskOptions(o)
+  const release = takeDisks()
   const id = nextJobId()
   const ctl: { child: ChildProcess | null } = { child: null }
   let current = 0
@@ -300,8 +178,8 @@ if ($d.IsOffline) { Set-Disk -Number ${o.disk} -IsOffline $false }
 if ($d.IsReadOnly) { Set-Disk -Number ${o.disk} -IsReadOnly $false }
 if ($d.PartitionStyle -ne 'RAW') { Clear-Disk -Number ${o.disk} -RemoveData -RemoveOEM -Confirm:$false }
 Initialize-Disk -Number ${o.disk} -PartitionStyle GPT
-$e = New-Partition -DiskNumber ${o.disk} -Size 512MB -GptType '${GPT.efi}'
-$r = New-Partition -DiskNumber ${o.disk} -UseMaximumSize -GptType '${GPT.linux}'
+$e = New-Partition -DiskNumber ${o.disk} -Size 512MB -GptType '${GPT_TYPE.efi}'
+$r = New-Partition -DiskNumber ${o.disk} -UseMaximumSize -GptType '${GPT_TYPE.linux}'
 $ss = (Get-Disk -Number ${o.disk}).LogicalSectorSize
 foreach ($p in @($e, $r)) { Write-Output ('@@P ' + $p.PartitionNumber + ' ' + $p.Offset + ' ' + $p.Size + ' ' + $p.Guid + ' ' + $ss) }`, 300000)
         const rows = [...res.matchAll(/@@P (\d+) (\d+) (\d+) (\{[0-9a-f-]+\}) (\d+)/gi)].map((m) => ({ number: Number(m[1]), offset: BigInt(m[2]), size: BigInt(m[3]), guid: m[4], sector: BigInt(m[5]) }))
@@ -403,7 +281,7 @@ foreach ($p in @($e, $r)) { Write-Output ('@@P ' + $p.PartitionNumber + ' ' + $p
     }
     out(tr('\nGotowe. Uruchom komputer ponownie i wybierz „{0}” w menu startowym (zwykle F12, F11 albo F8).\n', name))
     send('job:done', { ok: true })
-  })()
+  })().finally(release)
   return id
 }
 
