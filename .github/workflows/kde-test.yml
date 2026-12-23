@@ -34,6 +34,6 @@ jobs:
           wsl --install -d Ubuntu-26.04 --no-launch
           wsl -d Ubuntu-26.04 -u root -- bash -c "useradd -m -s /bin/bash -G sudo tester; printf '[boot]\nsystemd=true\n[user]\ndefault=tester\n' > /etc/wsl.conf"
           wsl --terminate Ubuntu-26.04
-          wsl -d Ubuntu-26.04 -u root -- bash -c "export DEBIAN_FRONTEND=noninteractive; apt-get update -q 2>&1 | tail -1; apt-get install -y -q kde-plasma-desktop konsole dolphin x11-utils imagemagick 2>&1 | tail -2"
+          wsl -d Ubuntu-26.04 -u root -- bash -c "export DEBIAN_FRONTEND=noninteractive; apt-get update -q 2>&1 | tail -1; apt-get install -y -q kde-plasma-desktop konsole dolphin x11-utils imagemagick xdotool sway foot labwc wlr-randr gnome-shell gnome-session mutter-dev-bin 2>&1 | tail -2"
           exit 0
       - run: node scripts/wsl-test/run.mjs kde.ts
