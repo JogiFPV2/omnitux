@@ -131,7 +131,7 @@ mk_tar() {
     sqfs2tar -r . "$dev"
   else
     cd $R
-    tar --warning=no-xattr-write --numeric-owner --xattrs --xattrs-include="$XINC" -cpf - \
+    tar --numeric-owner --xattrs --xattrs-include="$XINC" -cpf - \
       --exclude=./proc/* --exclude=./sys/* --exclude=./dev/* --exclude=./run/* --exclude=./tmp/* \
       --exclude=./swapfile --exclude=./swap.img .
     cd /

@@ -926,3 +926,113 @@
 925|Le X masque la fenêtre près de l’horloge. Pour quitter, utilisez « Quitter » dans le menu de l’icône.
 926|Mode économie dans la zone de notification
 927|La fenêtre masquée est libérée quand rien ne tourne : moins de mémoire et de CPU. Elle s’ouvre alors en une seconde.
+928|Nouvelle version de test : {0}
+929|Nouvelle version : {0}
+930|Télécharge {0}, vérifie la somme de contrôle et redémarre l'application.
+931|Nouveautés
+932|Mettre à jour
+933|WSL est installé. Redémarrez l'ordinateur pour terminer.
+934|WSL est prêt.
+935|Vérification de l'ordinateur…
+936|L'ordinateur est prêt pour l'installation.
+937|WSL n'est pas installé sur cet ordinateur. L'application peut l'installer, sans terminal.
+938|WSL est trop ancien. L'application peut le mettre à jour.
+939|Redémarrez l'ordinateur pour terminer l'installation de WSL.
+940|La virtualisation est désactivée. Activez-la dans le BIOS/UEFI (Intel VT-x ou AMD SVM), puis revenez ici.
+941|Pas assez d'espace sur le disque choisi.
+942|Installer WSL
+943|Redémarrage…
+944|L'ordinateur redémarrera dans 5 secondes
+945|Redémarrer l'ordinateur
+946|Virtualisation
+947|inconnu
+948|activée
+949|désactivée
+950|Espace disque
+951|{0} requis, {1} libres
+952|encore environ {0} s
+953|encore environ {0} min
+954|Pour l'instant, les bureaux s'installent seulement sur les familles Debian/Ubuntu et Arch.
+955|Développeur
+956|Bureau XFCE
+957|Déplacer…
+958|Déplacer {0}
+959|La distribution sera arrêtée pendant le déplacement. Les fichiers et comptes ne changent pas. L'opération ne peut pas être interrompue.
+960|{0} déplacée
+961|Déplacer
+962|Actuellement : {0}
+963|La distribution est déjà dans ce dossier.
+964|Aller à l'installation de WSL
+965|Le journal est vide.
+966|Copier le journal
+967|Journal du bureau
+968|en attente
+969|installation du système
+970|installation des paquets
+971|installation du bureau
+972|terminé
+973|annulé
+974|système en {0}
+975|Le système fonctionne, mais certains éléments n'ont pas été installés :
+976|Terminez d'abord l'installation de WSL (en haut de la page).
+977|File d'installation
+978|Profil
+979|Aucun profil
+980|Enregistrer comme profil
+981|Supprimer le profil
+982|Le profil définit les paquets, le bureau et systemd.
+983|Rempli automatiquement après la lecture de l'ISO. Vous pouvez le modifier.
+984|Définir comme dossier par défaut
+985|Le mot de passe sert à sudo. L'identifiant et le mot de passe par défaut se règlent dans les Paramètres.
+986|Vide = mot de passe enregistré dans les Paramètres.
+987|mot de passe enregistré
+988|Paquets et bureau après l'installation
+989|Installés automatiquement juste après la création de la distribution.
+990|Aucun bureau supplémentaire
+991|Enregistre les paquets, le bureau et systemd choisis. Le profil ne contient pas de mot de passe.
+992|Nom du profil
+993|Ajouter à la file
+994|Nouvelles distributions WSL
+995|Ces valeurs remplissent le formulaire d'installation WSL. Vous pouvez les y modifier.
+996|Dossier par défaut
+997|Chaque distribution y aura son propre sous-dossier.
+998|Dossier enregistré
+999|Identifiant par défaut
+1000|Mot de passe par défaut
+1001|Le mot de passe est enregistré.
+1002|Aucun mot de passe enregistré.
+1003|Le mot de passe est chiffré par Windows et ne fonctionne que pour votre compte sur cet ordinateur.
+1004|Mot de passe enregistré supprimé
+1005|Supprimer le mot de passe
+1006|Enregistré
+1007|Notifications
+1008|Windows signale la fin d'une longue tâche quand la fenêtre est en arrière-plan.
+1009|Rechercher les mises à jour au démarrage
+1010|L'application demande à GitHub la dernière version.
+1011|Versions de test
+1012|Proposer aussi les versions de test avant leur diffusion à tous.
+1013|Vous avez la dernière version.
+1014|Mises à jour
+1015|Vérifier maintenant
+1016|Terminé : {0}
+1017|Échec : {0}
+1018|Le chiffrement Windows n'est pas disponible, le mot de passe n'a donc pas été enregistré.
+1019|Impossible de lire le mot de passe enregistré. Saisissez-le à nouveau dans les Paramètres.
+1020|Recherchez d'abord les mises à jour.
+1021|Attendez la fin des tâches en cours.
+1022|Mise à jour d'OMNITUX vers {0}
+1023|Cette version n'a pas de somme de contrôle et n'a pas été installée. Téléchargez-la depuis le site.
+1024|Installation de WSL
+1025|Composants Windows
+1026|Téléchargement et installation de WSL
+1027|Impossible d'activer le composant Windows {0} (code {1}). Lancez l'application en tant qu'administrateur.
+1028|Windows n'a pas installé WSL. Les détails sont dans le journal.
+1029|Terminé. Redémarrez l'ordinateur pour terminer l'installation de WSL.\n
+1030|Windows a refusé de redémarrer.
+1031|Pas assez d'espace. Environ {0} Go requis.
+1032|L'extraction rapide a échoué, méthode plus lente utilisée. ({0})\n
+1033|Durée de l'étape : {0} s\n
+1034|Durée totale : {0} s\n
+1035|Cette version de WSL ne sait pas déplacer les distributions. Mettez WSL à jour sur la page Distributions WSL.
+1036|Déplacement de {0}
+1037|Le bureau n'a pas démarré en une minute.\n

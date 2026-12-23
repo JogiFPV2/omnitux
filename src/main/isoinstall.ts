@@ -326,7 +326,7 @@ export function install(sender: WebContents, o: IsoInstallOptions): number {
           for (const l of lines) {
             const p = l.match(/^(?:@@P )?(\d+)$/)
             if (p) send('job:progress', Math.round(Number(p[1]) / 1024), total)
-            else if (l.trim() && !l.startsWith('@@')) out(l + '\n')
+            else if (l.trim() && !l.startsWith('@@') && !/listxattr/.test(l)) out(l + '\n')
           }
         }
         created = true

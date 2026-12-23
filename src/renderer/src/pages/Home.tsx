@@ -3,6 +3,7 @@ import type { SystemInfo } from '../../../shared/types'
 import type { PageId } from '@/components/Sidebar'
 import { PageHeader } from '@/components/PageHeader'
 import { Section, TaskBanner } from '@/components/layout'
+import { UpdateBanner } from '@/components/UpdateBanner'
 import { useTaskList } from '@/lib/tasks'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -47,10 +48,18 @@ function Status({ ok, label, detail }: { ok: boolean | null; label: string; deta
 
 export function HomePage({ system, onNavigate }: { system: { info: SystemInfo | null; refresh(): void }; onNavigate(p: PageId): void }) {
   const info = system.info
-  const tasks = useTaskList(() => true)
+  const tasks = useTaskList((t) => t.kind !== 'app-update')
   return (
     <>
       <PageHeader title={tr('Zainstaluj Linuxa z pliku ISO')} description={tr('Wybierz obraz ISO i zdecyduj, gdzie ma trafić system.')} />
+      <UpdateBanner />
+      {info && info.platform === 'win32' && !info.wsl.installed && (
+        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
+          <CircleAlert className="size-4 shrink-0 text-amber-500" />
+          <p className="min-w-0 flex-1">{tr('Na tym komputerze nie ma WSL. Zainstaluję je z aplikacji, bez terminala.')}</p>
+          <Button size="sm" onClick={() => onNavigate('wsl')}>{tr('Przejdź do instalacji WSL')}</Button>
+        </div>
+      )}
       {tasks.length > 0 && (
         <Section title={tr('Trwające zadania')} count={tasks.filter((t) => t.state === 'running').length}>
           {tasks.map((t) => (

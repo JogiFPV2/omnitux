@@ -8,6 +8,13 @@ import { usePluginBar, type BarMode } from '@/lib/pluginbar'
 import { cn } from '@/lib/utils'
 import { lang, languageSetting, setLanguage, tr } from '@/lib/i18n'
 import { LANGUAGES, isLang } from '../../../shared/i18n'
+import { FolderOpen, LoaderCircle, RefreshCw } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Field, Input } from '@/components/ui/input'
+import { useToast } from '@/components/ui/toast'
+import { UpdateBanner } from '@/components/UpdateBanner'
+import { errText, usePrefs } from '@/lib/prefs'
+import { useUpdates } from '@/lib/updates'
 
 const MODES: { id: BarMode; label: string }[] = [
   { id: 'dropdown', label: tr('Okno rozwijane') },
@@ -117,6 +124,108 @@ function TraySettingsRows() {
   )
 }
 
+/** Domyslny folder, login i haslo dla nowych dystrybucji WSL. */
+function InstallDefaults() {
+  const toast = useToast()
+  const { prefs, update } = usePrefs()
+  const [user, setUser] = useState('')
+  const [pass, setPass] = useState('')
+  const [pass2, setPass2] = useState('')
+  const savedUser = prefs?.user
+  useEffect(() => setUser(savedUser ?? ''), [savedUser])
+  if (!prefs) return null
+  const save = async (next: Parameters<typeof update>[0], done: string) => {
+    try {
+      await update(next)
+      toast.push('success', done)
+      return true
+    } catch (e) {
+      toast.push('error', errText(e), 9000)
+      return false
+    }
+  }
+  const passError = pass && pass2 && pass !== pass2 ? tr('Hasła się różnią.') : pass.includes(':') ? tr('Hasło nie może zawierać dwukropka.') : ''
+  const dirty = user !== prefs.user || !!pass
+  return (
+    <Card>
+      <CardHeader title={tr('Nowe dystrybucje WSL')} description={tr('Te wartości wypełniają formularz instalacji w WSL. W formularzu możesz je zmienić.')} />
+      <CardBody className="grid gap-4">
+        <Field label={tr('Domyślny folder')} hint={tr('Każda dystrybucja dostanie w nim własny podfolder.')}>
+          <div className="flex gap-2">
+            <Input value={prefs.distroFolder} readOnly placeholder="C:\\WSL" />
+            <Button variant="outline" size="icon" title={tr('Wybierz folder')} onClick={async () => { const p = await window.omnitux.pickFolder(); if (p) await save({ distroFolder: p }, tr('Zapisano folder')) }}>
+              <FolderOpen />
+            </Button>
+          </div>
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label={tr('Domyślny login')} hint={tr('Małe litery, cyfry, „-” i „_”.')}>
+            <Input value={user} onChange={(e) => setUser(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''))} placeholder={tr('np. pawel')} />
+          </Field>
+          <Field label={tr('Domyślne hasło')} hint={passError || (prefs.hasPassword ? tr('Hasło jest zapisane.') : tr('Hasło nie jest zapisane.'))}>
+            <Input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder={prefs.hasPassword ? '••••••••' : ''} />
+          </Field>
+          <Field label={tr('Powtórz hasło')}>
+            <Input type="password" value={pass2} onChange={(e) => setPass2(e.target.value)} />
+          </Field>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="min-w-0 flex-1 text-xs text-muted-foreground">{tr('Hasło jest szyfrowane przez Windows i działa tylko na Twoim koncie na tym komputerze.')}</p>
+          {prefs.hasPassword && (
+            <Button variant="ghost" size="sm" onClick={() => save({ password: null }, tr('Usunięto zapisane hasło'))}>
+              {tr('Usuń hasło')}
+            </Button>
+          )}
+          <Button
+            size="sm"
+            disabled={!dirty || !!passError || pass !== pass2}
+            onClick={async () => {
+              if (await save({ user, ...(pass ? { password: pass } : {}) }, tr('Zapisano'))) {
+                setPass('')
+                setPass2('')
+              }
+            }}
+          >
+            {tr('Zapisz')}
+          </Button>
+        </div>
+      </CardBody>
+    </Card>
+  )
+}
+
+/** Powiadomienia i aktualizacje aplikacji. */
+function AppRows() {
+  const { prefs, update } = usePrefs()
+  const u = useUpdates()
+  if (!prefs) return null
+  const toggles = [
+    { key: 'notify', label: tr('Powiadomienia'), text: tr('Windows powiadomi o końcu dłuższego zadania, gdy okno jest w tle.') },
+    { key: 'updateCheck', label: tr('Sprawdzaj aktualizacje przy starcie'), text: tr('Aplikacja pyta GitHub o najnowsze wydanie.') },
+    { key: 'updateTest', label: tr('Wersje testowe'), text: tr('Proponuj też wydania testowe, zanim trafią do wszystkich.') }
+  ] as const
+  return (
+    <>
+      {toggles.map((t) => (
+        <div key={t.key} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+          <div>
+            <p>{t.label}</p>
+            <p className="text-xs text-muted-foreground">{t.text}</p>
+          </div>
+          <Switch checked={prefs[t.key]} onChange={(v) => void update({ [t.key]: v }).then(() => { if (t.key === 'updateTest') void u.check() })} />
+        </div>
+      ))}
+      <div className="flex items-center justify-between gap-3 py-2.5 text-sm">
+        <span className={u.error ? 'text-destructive' : 'text-muted-foreground'}>{u.error || (u.update ? tr('Nowa wersja: {0}', u.update.version) : u.checked ? tr('Masz najnowszą wersję.') : tr('Aktualizacje'))}</span>
+        <Button variant="outline" size="sm" disabled={u.checking} onClick={u.check}>
+          {u.checking ? <LoaderCircle className="animate-spin" /> : <RefreshCw />}
+          {tr('Sprawdź teraz')}
+        </Button>
+      </div>
+    </>
+  )
+}
+
 export function SettingsPage({ system }: { system: SystemInfo | null }) {
   const [logPath, setLogPath] = useState('…')
   const [version, setVersion] = useState('…')
@@ -127,7 +236,9 @@ export function SettingsPage({ system }: { system: SystemInfo | null }) {
   return (
     <>
       <PageHeader title={tr('Ustawienia')} />
+      <UpdateBanner />
       <div className="grid gap-4">
+        <InstallDefaults />
         <Card>
           <CardHeader title={tr('Ogólne')} />
           <CardBody className="divide-y">
@@ -149,6 +260,7 @@ export function SettingsPage({ system }: { system: SystemInfo | null }) {
               </select>
             </div>
             <TraySettingsRows />
+            <AppRows />
             <Row label={tr('Wersja aplikacji')} value={version} />
             <Row label={tr('Plik logu')} value={logPath} />
           </CardBody>

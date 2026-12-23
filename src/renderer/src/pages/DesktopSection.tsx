@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AppWindow, Download, LoaderCircle, Maximize, Monitor, MonitorOff, MonitorSmartphone, PanelTop, Play, ScreenShare } from 'lucide-react'
+import { AppWindow, Copy, ScrollText, Download, LoaderCircle, Maximize, Monitor, MonitorOff, MonitorSmartphone, PanelTop, Play, ScreenShare } from 'lucide-react'
 import type { DesktopEnv, DesktopMode, DesktopStatus, DesktopTool } from '../../../shared/types'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -108,6 +108,7 @@ export function DesktopSection({ distro, busy, startJob, reloadKey }: { distro: 
   const [toInstall, setToInstall] = useState<DesktopEnv>('xfce')
   const [size, setSize] = useState(saved?.size ?? 'screen')
   const [starting, setStarting] = useState(false)
+  const [log, setLog] = useState<string | null>(null)
   // Pulpit, ktory wlasnie instalujemy: po instalacji wybieramy go od razu.
   const [installing, setInstalling] = useState<DesktopEnv | null>(null)
   const [justInstalled, setJustInstalled] = useState<DesktopEnv | null>(null)
@@ -262,6 +263,18 @@ export function DesktopSection({ distro, busy, startJob, reloadKey }: { distro: 
         )
       )}
 
+      {log !== null && (
+        <div className="grid gap-2">
+          <pre className="max-h-48 overflow-auto rounded-lg border bg-background p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-muted-foreground">{log || tr('Dziennik jest pusty.')}</pre>
+          {log && (
+            <Button size="sm" variant="ghost" className="justify-self-start" onClick={() => navigator.clipboard.writeText(log).then(() => toast.push('success', tr('Skopiowano')))}>
+              <Copy />
+              {tr('Kopiuj dziennik')}
+            </Button>
+          )}
+        </div>
+      )}
+
       {/* Start / stop */}
       <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-3">
         {running && (
@@ -271,6 +284,18 @@ export function DesktopSection({ distro, busy, startJob, reloadKey }: { distro: 
             {running.port > 0 && running.mode !== 'rdp' && tr(' (VNC localhost:{0})', running.port)}
           </span>
         )}
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={async () => {
+            if (log !== null) return setLog(null)
+            const r = await gui.desktopLog(distro)
+            setLog(r.ok ? r.text : r.error)
+          }}
+        >
+          <ScrollText />
+          {log === null ? tr('Dziennik pulpitu') : tr('Ukryj dziennik')}
+        </Button>
         {running && (
           <Button size="sm" variant="ghost" onClick={() => toast.run(tr('Zatrzymywanie pulpitu…'), tr('Pulpit zatrzymany'), () => gui.stopSession(distro)).then(load)}>
             <MonitorOff />
