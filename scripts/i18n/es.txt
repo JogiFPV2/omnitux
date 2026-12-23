@@ -1036,3 +1036,119 @@
 1035|Esta versión de WSL no puede mover distribuciones. Actualiza WSL en la página Distribuciones WSL.
 1036|Moviendo {0}
 1037|El escritorio no se inició en un minuto.\n
+1038|Disco dinámico o grupo de almacenamiento. Aquí solo se puede ver.
+1039|El disco está sin conexión.
+1040|El disco es de solo lectura.
+1041|Windows informa de un problema con este disco. Copia primero tus datos.
+1042|Esta partición contiene el Windows en uso.
+1043|Esta partición arranca el ordenador.
+1044|Windows necesita esta partición.
+1045|En esta partición está el archivo de paginación de Windows.
+1046|Disco MBR con partición extendida. No cambio sus tamaños.
+1047|BitLocker está cifrando o descifrando esta partición. Espera a que termine.
+1048|La partición está bloqueada por BitLocker. Desbloquéala primero.
+1049|Una partición de Linux en el disco de Windows no se puede cambiar sin reiniciar.
+1050|Solo cambio particiones de Linux en discos GPT.
+1051|Solo se puede cambiar el tamaño de NTFS y ext4.
+1052|Windows no puede cambiar la etiqueta de este sistema de archivos.
+1053|Solo una partición de datos de Windows puede tener letra.
+1054|Este sistema de archivos no se puede crear aquí.
+1055|Etiqueta: letras, cifras, espacio, punto, «-» y «_», hasta {0} caracteres.
+1056|Este espacio del disco no está libre.
+1057|Este disco contiene Windows. OMNITUX no lo borrará.
+1058|Prepara primero el disco (GPT).
+1059|Un disco MBR solo puede tener 4 particiones.
+1060|En un disco MBR la partición debe terminar antes de 2 TB.
+1061|Esta partición ya no está en el disco.
+1062|No hay suficiente espacio libre detrás de la partición. Debe estar justo detrás de ella.
+1063|No hay espacio suficiente para los datos de esta partición.
+1064|nueva
+1065|se formateará
+1066|nuevo tamaño
+1067|nueva etiqueta
+1068|nueva letra
+1069|se restaurará
+1070|BitLocker: bloqueada
+1071|{0} libres
+1072|Dividir en dos…
+1073|Cambiar etiqueta…
+1074|Cambiar letra…
+1075|Eliminar partición
+1076|Partición eliminada: {0}
+1077|Restaurar
+1078|Borrar todo el disco y crear una tabla GPT vacía
+1079|Crear partición {0}, {1}
+1080|Formatear la partición {0} como {1}
+1081|Reducir la partición {0} de {1} a {2}
+1082|Ampliar la partición {0} de {1} a {2}
+1083|Cambiar la etiqueta de {0} a «{1}»
+1084|Cambiar la letra de {0} a {1}:
+1085|Quitar la letra de la partición {0}
+1086|Restaurar la partición {0}
+1087|Ahora
+1088|Después de los cambios
+1089|Cambios previstos. En el disco aún no ha cambiado nada.
+1090|Aplicar cambios ({0})
+1091|Deshacer el último
+1092|Descartar plan
+1093|Divide, crea y cambia particiones sin reiniciar, también en el disco de Windows. Los cambios van primero a un plan y llegan al disco solo tras «Aplicar».
+1094|En el disco de Windows solo se pueden crear sistemas de archivos de Windows.
+1095|Letra
+1096|Primera libre
+1097|Sin letra
+1098|Etiqueta de la partición {0}
+1099|Letra de la partición {0}
+1100|Los programas y accesos directos que usan la letra antigua dejarán de funcionar.
+1101|Dividir la partición {0}
+1102|La partición se reduce y en el espacio liberado se crea otra. Tus archivos se quedan.
+1103|Ahora no se puede reducir esta partición.
+1104|Queda para {0} (GB)
+1105|Nueva partición: {0}
+1106|Para ampliarla, el espacio libre debe estar justo detrás de esta partición.
+1107|No se puede reducir más porque Windows no puede mover el archivo {0}.
+1108|No se puede reducir más porque Windows guarda al final de la partición archivos que no puede mover.
+1109|Suele ayudar desactivar la hibernación. También desactiva el inicio rápido. No hace falta reiniciar.
+1110|Desactivar hibernación y comprobar de nuevo
+1111|Añadir al plan
+1112|Aplicar cambios en el disco {0}
+1113|Ocultar ventana
+1114|No apagues el ordenador ni desconectes el disco.
+1115|Listo. Todo funciona al momento, sin reiniciar.
+1116|Se eliminarán estos datos
+1117|{0} usados
+1118|También hay distribuciones WSL: {0}
+1119|Este plan no elimina ningún archivo.
+1120|Primero compruebo el disco y guardo una copia de la tabla de particiones. Tras cada paso comparo el disco con el plan y me detengo si algo difiere.
+1121|Sigue siendo buena idea copiar los archivos importantes en otro disco: nada más protege de un fallo del disco o de la corriente.
+1122|Ya hay otra operación de disco en curso. Espera a que termine.
+1123|El disco ha cambiado desde que se hizo el plan. No cambio nada más. Actualiza y haz el plan de nuevo.
+1124|Hay archivos abiertos en la partición. Cierra los programas y ventanas que la usan e inténtalo de nuevo.
+1125|La comprobación del sistema de archivos encontró errores. Repáralos primero en Windows (Propiedades del disco → Herramientas → Comprobar).
+1126|El ordenador funciona con poca batería. Conecta el cargador.
+1127|Ya no veo el disco {0}.
+1128|Copia de la tabla de particiones: {0}\n
+1129|El sistema de archivos de Linux tiene errores. Repáralo primero con e2fsck.
+1130|Nueva partición {0}
+1131|Restaurando la partición {0}
+1132|Cambio de etiqueta de {0}
+1133|Cambio de letra de {0}
+1134|Compruebo que la partición {0} no esté en uso…\n
+1135|Compruebo el sistema de archivos de {0} (en un disco grande puede tardar unos minutos)…\n
+1136|Esta partición se puede reducir como máximo a {0}.
+1137|Los datos de esta partición ya no están, así que no se puede restaurar.
+1138|No se pudo cambiar el tamaño de la partición de Linux (detalles en el registro).
+1139|Comprobación del disco
+1140|Copia de la tabla de particiones
+1141|Comprobación tras los cambios
+1142|Cambios en el disco {0}
+1143|Windows no da un identificador de este disco, así que no puedo cambiarlo con seguridad.
+1144|Tras la operación el disco no coincide con el plan ({0}). Detengo los demás cambios.
+1145|Las operaciones ya hechas se mantienen, el resto del plan no se ejecutó.
+1146|En el disco no ha cambiado nada.
+1147|Activar disco
+1148|Hay archivos abiertos en la partición. Probablemente los retiene WSL ({0}) en ejecución. Detén estas distribuciones, cierra los programas que usan la partición e inténtalo de nuevo.
+1149|Personalizado…
+1150|Ancho
+1151|Alto
+1152|El nuevo tamaño se aplicará al reiniciar el escritorio.
+1153|El nuevo GNOME (desde la 49) elige su propio tamaño inicial. Estira la ventana con el ratón y la resolución se ajustará.

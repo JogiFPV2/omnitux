@@ -1,0 +1,50 @@
+# Test pulpitów Wayland w WSLg na Ubuntu 26.04, na prawdziwym WSL2.
+name: Test pulpitów Wayland
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/wayland-test.yml', 'scripts/wsl-test/wayland.ts', 'src/main/desktop.ts']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wayland-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pulpit:
+    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { de: kde-wayland, proces: kwin_wayland, pakiety: 'kde-plasma-desktop konsole dolphin' }
+          - { de: gnome-wayland, proces: gnome-shell, pakiety: 'gnome-shell gnome-session gnome-terminal nautilus mutter-dev-bin' }
+          - { de: sway, proces: sway, pakiety: 'sway foot wmenu swaybg' }
+          - { de: labwc, proces: labwc, pakiety: 'labwc foot fuzzel wlr-randr' }
+          - { de: wayfire, proces: wayfire, pakiety: 'wayfire wf-shell foot wlr-randr' }
+    name: ${{ matrix.de }}
+    timeout-minutes: 25
+    env:
+      WSL_UTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Ubuntu 26.04 z pulpitem
+        shell: pwsh
+        run: |
+          wsl --install --no-distribution
+          wsl --install -d Ubuntu-26.04 --no-launch
+          wsl -d Ubuntu-26.04 -u root -- bash -c "useradd -m -s /bin/bash -G sudo tester; printf '[boot]\nsystemd=true\n[user]\ndefault=tester\n' > /etc/wsl.conf"
+          wsl --terminate Ubuntu-26.04
+          wsl -d Ubuntu-26.04 -u root -- bash -c "export DEBIAN_FRONTEND=noninteractive; apt-get update -q 2>&1 | tail -1; apt-get install -y -q ${{ matrix.pakiety }} x11-utils imagemagick xdotool 2>&1 | tail -2"
+          exit 0
+      - run: node scripts/wsl-test/run.mjs wayland.ts ${{ matrix.de }} ${{ matrix.proces }}
+        timeout-minutes: 5

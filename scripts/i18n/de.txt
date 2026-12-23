@@ -1036,3 +1036,119 @@
 1035|Diese WSL-Version kann Distributionen nicht verschieben. Aktualisiere WSL auf der Seite WSL-Distributionen.
 1036|{0} wird verschoben
 1037|Der Desktop ist nicht innerhalb einer Minute gestartet.\n
+1038|Dynamischer Datenträger oder Speicherpool. Hier nur Ansicht.
+1039|Der Datenträger ist offline.
+1040|Der Datenträger ist schreibgeschützt.
+1041|Windows meldet ein Problem mit diesem Datenträger. Sichere zuerst deine Daten.
+1042|Auf dieser Partition läuft Windows.
+1043|Diese Partition startet den Computer.
+1044|Windows braucht diese Partition.
+1045|Auf dieser Partition liegt die Windows-Auslagerungsdatei.
+1046|MBR-Datenträger mit erweiterter Partition. Größen ändere ich hier nicht.
+1047|BitLocker ver- oder entschlüsselt diese Partition gerade. Warte, bis es fertig ist.
+1048|Die Partition ist durch BitLocker gesperrt. Entsperre sie zuerst.
+1049|Eine Linux-Partition auf dem Windows-Datenträger lässt sich nicht ohne Neustart ändern.
+1050|Linux-Partitionen ändere ich nur auf GPT-Datenträgern.
+1051|Nur NTFS und ext4 lassen sich in der Größe ändern.
+1052|Bei diesem Dateisystem kann Windows die Bezeichnung nicht ändern.
+1053|Nur eine Windows-Datenpartition kann einen Buchstaben haben.
+1054|Dieses Dateisystem kann hier nicht angelegt werden.
+1055|Bezeichnung: Buchstaben, Ziffern, Leerzeichen, Punkt, „-“ und „_“, bis {0} Zeichen.
+1056|Dieser Platz auf dem Datenträger ist nicht frei.
+1057|Dieser Datenträger enthält Windows. OMNITUX löscht ihn nicht.
+1058|Bereite zuerst den Datenträger vor (GPT).
+1059|Ein MBR-Datenträger kann nur 4 Partitionen haben.
+1060|Auf einem MBR-Datenträger muss eine Partition vor 2 TB enden.
+1061|Diese Partition gibt es auf dem Datenträger nicht mehr.
+1062|Hinter der Partition ist nicht genug Platz frei. Der freie Platz muss direkt dahinter liegen.
+1063|Zu wenig Platz für die Daten auf dieser Partition.
+1064|neu
+1065|wird formatiert
+1066|neue Größe
+1067|neue Bezeichnung
+1068|neuer Buchstabe
+1069|wird wiederhergestellt
+1070|BitLocker: gesperrt
+1071|{0} frei
+1072|In zwei teilen…
+1073|Bezeichnung ändern…
+1074|Buchstaben ändern…
+1075|Partition löschen
+1076|Gelöschte Partition: {0}
+1077|Wiederherstellen
+1078|Ganzen Datenträger löschen und leere GPT-Tabelle anlegen
+1079|Partition {0} erstellen, {1}
+1080|Partition {0} als {1} formatieren
+1081|Partition {0} von {1} auf {2} verkleinern
+1082|Partition {0} von {1} auf {2} vergrößern
+1083|Bezeichnung von {0} in „{1}“ ändern
+1084|Buchstaben von {0} in {1}: ändern
+1085|Buchstaben der Partition {0} entfernen
+1086|Partition {0} wiederherstellen
+1087|Jetzt
+1088|Nach den Änderungen
+1089|Geplante Änderungen. Auf dem Datenträger hat sich noch nichts geändert.
+1090|Änderungen anwenden ({0})
+1091|Letzte zurücknehmen
+1092|Plan verwerfen
+1093|Teile, erstelle und ändere Partitionen ohne Neustart, auch auf dem Windows-Datenträger. Änderungen kommen zuerst in einen Plan und erst nach „Anwenden“ auf den Datenträger.
+1094|Auf dem Windows-Datenträger lassen sich nur Windows-Dateisysteme anlegen.
+1095|Buchstabe
+1096|Erster freier
+1097|Kein Buchstabe
+1098|Bezeichnung der Partition {0}
+1099|Buchstabe der Partition {0}
+1100|Programme und Verknüpfungen, die den alten Buchstaben nutzen, funktionieren dann nicht mehr.
+1101|Partition {0} teilen
+1102|Die Partition wird kleiner, im frei gewordenen Platz entsteht eine zweite. Deine Dateien bleiben.
+1103|Diese Partition lässt sich gerade nicht verkleinern.
+1104|Bleibt für {0} (GB)
+1105|Neue Partition: {0}
+1106|Zum Vergrößern muss der freie Platz direkt hinter dieser Partition liegen.
+1107|Kleiner geht es nicht, weil Windows die Datei {0} nicht verschieben kann.
+1108|Kleiner geht es nicht, weil Windows am Ende der Partition Dateien hält, die es nicht verschieben kann.
+1109|Oft hilft es, den Ruhezustand auszuschalten. Das schaltet auch den Schnellstart aus. Ein Neustart ist nicht nötig.
+1110|Ruhezustand ausschalten und neu prüfen
+1111|Zum Plan hinzufügen
+1112|Änderungen auf Datenträger {0} anwenden
+1113|Fenster ausblenden
+1114|Schalte den Computer nicht aus und trenne den Datenträger nicht.
+1115|Fertig. Alles funktioniert sofort, ohne Neustart.
+1116|Diese Daten werden gelöscht
+1117|{0} belegt
+1118|Dort liegen auch WSL-Distributionen: {0}
+1119|Dieser Plan löscht keine Dateien.
+1120|Zuerst prüfe ich den Datenträger und sichere die Partitionstabelle. Nach jedem Schritt vergleiche ich den Datenträger mit dem Plan und halte bei Abweichungen an.
+1121|Eine Kopie wichtiger Dateien auf einem anderen Datenträger bleibt sinnvoll: Vor einem Defekt oder Stromausfall schützt sonst nichts.
+1122|Es läuft bereits ein anderer Datenträgervorgang. Warte, bis er fertig ist.
+1123|Der Datenträger hat sich seit der Planung geändert. Ich ändere nichts weiter. Aktualisiere und erstelle den Plan neu.
+1124|Auf der Partition sind Dateien geöffnet. Schließe die Programme und Fenster, die sie nutzen, und versuche es erneut.
+1125|Die Prüfung des Dateisystems hat Fehler gefunden. Repariere sie zuerst in Windows (Eigenschaften des Laufwerks → Tools → Prüfen).
+1126|Der Computer läuft mit schwachem Akku. Schließe das Netzteil an.
+1127|Datenträger {0} ist nicht mehr zu sehen.
+1128|Kopie der Partitionstabelle: {0}\n
+1129|Das Linux-Dateisystem hat Fehler. Repariere es zuerst mit e2fsck.
+1130|Neue Partition {0}
+1131|Partition {0} wird wiederhergestellt
+1132|Bezeichnung von {0} wird geändert
+1133|Buchstabe von {0} wird geändert
+1134|Ich prüfe, ob Partition {0} benutzt wird…\n
+1135|Ich prüfe das Dateisystem von {0} (bei großen Datenträgern kann das einige Minuten dauern)…\n
+1136|Diese Partition lässt sich höchstens auf {0} verkleinern.
+1137|Die Daten dieser Partition sind nicht mehr da, sie lässt sich nicht wiederherstellen.
+1138|Die Größe der Linux-Partition konnte nicht geändert werden (Details im Protokoll).
+1139|Datenträger prüfen
+1140|Kopie der Partitionstabelle
+1141|Prüfung nach den Änderungen
+1142|Änderungen auf Datenträger {0}
+1143|Windows liefert keine Kennung für diesen Datenträger, daher kann ich ihn nicht sicher ändern.
+1144|Der Datenträger sieht nach dem Vorgang anders aus als geplant ({0}). Ich stoppe die übrigen Änderungen.
+1145|Bereits ausgeführte Vorgänge bleiben, der Rest des Plans lief nicht.
+1146|Auf dem Datenträger hat sich nichts geändert.
+1147|Datenträger einschalten
+1148|Auf der Partition sind Dateien geöffnet. Wahrscheinlich hält das laufende WSL ({0}) sie offen. Stoppe diese Distributionen, schließe Programme, die die Partition nutzen, und versuche es erneut.
+1149|Eigene…
+1150|Breite
+1151|Höhe
+1152|Die neue Größe gilt nach einem Neustart des Desktops.
+1153|Neues GNOME (ab Version 49) wählt die Startgröße selbst. Ziehe das Fenster größer, die Auflösung passt sich an.

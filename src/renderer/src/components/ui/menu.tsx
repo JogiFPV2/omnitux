@@ -7,6 +7,8 @@ export interface MenuItem {
   onClick(): void
   danger?: boolean
   disabled?: boolean
+  /** Dopisek pod nazwa, np. powod blokady. */
+  hint?: string
   separatorBefore?: boolean
 }
 
@@ -40,7 +42,14 @@ export function Menu({ trigger, items }: { trigger: (toggle: () => void) => Reac
                 )}
               >
                 {it.icon}
-                {it.label}
+                {it.hint ? (
+                  <span className="min-w-0">
+                    {it.label}
+                    <span className="block max-w-60 text-[11px] leading-snug text-muted-foreground">{it.hint}</span>
+                  </span>
+                ) : (
+                  it.label
+                )}
               </button>
             </div>
           ))}

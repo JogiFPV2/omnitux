@@ -50,15 +50,16 @@ export const DESKTOPS: { id: DesktopEnv; label: string; cmd: string; debian: str
   { id: 'enlightenment', label: 'Enlightenment', cmd: 'enlightenment_start', debian: 'enlightenment terminology', arch: 'enlightenment terminology' },
   // Wayland
   { id: 'kde-wayland', label: 'KDE Plasma (Wayland)', cmd: 'startplasma-wayland', debian: 'kde-plasma-desktop konsole dolphin', arch: 'plasma-desktop konsole dolphin', optional: 'plasma-session-wayland kwin-wayland kwin', wayland: true },
+  // Okno mutter-devkit (GNOME 49+) ma staly rozmiar startowy, ale rozciaga sie razem z rozdzielczoscia. --virtual-monitor dodalby drugi, niewidoczny ekran.
   { id: 'gnome-wayland', label: 'GNOME (Wayland)', cmd: 'gnome-shell', debian: 'gnome-shell gnome-session gnome-terminal nautilus', arch: 'gnome-shell gnome-session gnome-terminal nautilus', optional: 'mutter-dev-bin', wayland: true,
-    run: 'if gnome-shell --help 2>&1 | grep -q -- --devkit; then exec gnome-shell --devkit --wayland; else exec gnome-shell --nested --wayland; fi' },
+    run: 'if gnome-shell --help 2>&1 | grep -q -- --devkit; then exec gnome-shell --devkit --wayland; else MUTTER_DEBUG_DUMMY_MODE_SPECS=$OMX_SIZE exec gnome-shell --nested --wayland; fi' },
   { id: 'cosmic', label: 'COSMIC', cmd: 'start-cosmic', debian: 'cosmic-session cosmic-term cosmic-files', arch: 'cosmic-session cosmic-terminal cosmic-files', wayland: true },
   { id: 'niri', label: 'niri', cmd: 'niri', debian: 'niri foot fuzzel waybar', arch: 'niri foot fuzzel waybar', optional: 'xwayland-satellite', wayland: true },
   { id: 'hyprland', label: 'Hyprland', cmd: 'Hyprland', debian: 'hyprland kitty wofi waybar', arch: 'hyprland kitty wofi waybar', optional: 'xdg-desktop-portal-hyprland', wayland: true },
   { id: 'sway', label: 'Sway', cmd: 'sway', debian: 'sway foot wmenu swaybg', arch: 'sway foot wmenu swaybg', optional: 'suckless-tools dmenu', wayland: true },
-  { id: 'wayfire', label: 'Wayfire', cmd: 'wayfire', debian: 'wayfire wf-shell foot', arch: 'wayfire wf-shell foot', wayland: true },
-  { id: 'labwc', label: 'labwc', cmd: 'labwc', debian: 'labwc foot fuzzel', arch: 'labwc foot fuzzel', wayland: true },
-  { id: 'river', label: 'river', cmd: 'river', debian: 'river foot', arch: 'river foot', wayland: true }
+  { id: 'wayfire', label: 'Wayfire', cmd: 'wayfire', debian: 'wayfire wf-shell foot', arch: 'wayfire wf-shell foot', optional: 'wlr-randr', wayland: true },
+  { id: 'labwc', label: 'labwc', cmd: 'labwc', debian: 'labwc foot fuzzel', arch: 'labwc foot fuzzel', optional: 'wlr-randr', wayland: true },
+  { id: 'river', label: 'river', cmd: 'river', debian: 'river foot', arch: 'river foot', optional: 'wlr-randr', wayland: true }
 ]
 
 /** Pakiety dla trybow wyswietlania. */
@@ -372,11 +373,11 @@ true
 `
 
 /**
- * Sesja jako domyslny uzytkownik. $1 = tryb (vnc|wslg), $2 = szer., $3 = wys., $4 = polecenie pulpitu.
+ * Sesja jako domyslny uzytkownik. $1 = tryb (vnc|wslg), $2 = szer., $3 = wys., $4 = polecenie pulpitu, $5 = szer. okna w trybie wl.
  * Wypisuje "@@PASS <hex>" (haslo VNC w formacie vncpasswd), "@@READY <port>", a konczy sie razem z pulpitem.
  */
 const SESSION = String.raw`
-MODE=$1; W=$2; H=$3; DE=$4
+MODE=$1; W=$2; H=$3; DE=$4; WW=$5
 CFG=$HOME/.config/omnitux
 mkdir -p "$CFG"
 D=""
@@ -417,26 +418,82 @@ private_runtime() {
 # Czy pulpit przezyl podana liczbe polsekund.
 alive() { n=0; while [ $n -lt "$1" ]; do kill -0 $DP 2>/dev/null || return 1; sleep 0.5; n=$((n + 1)); done; return 0; }
 
+# KWin (od Plasmy 6.6) wymaga od kompozytora wp_single_pixel_buffer_manager_v1, a WSLg go nie ma i KWin od razu pada.
+# Dlatego okno Plasmy idzie przez X11 z WSLg; w srodku dalej dziala sesja Wayland.
+KDE=""
+kde_host() {
+  [ -S /tmp/.X11-unix/X0 ] || return 0
+  KDE=1
+  export DISPLAY=:0
+  unset WAYLAND_DISPLAY
+  # startplasma-wayland nie przekazuje rozmiaru okna (domyslnie 1024x768), wiec dopisuje go nakladka na kwin_wayland.
+  real=$(command -v kwin_wayland) || return 0
+  mkdir -p "$CFG/bin"
+  printf '#!/bin/sh\nexec %s --width %s --height %s "$@"\n' "$real" "$WW" "$H" > "$CFG/bin/kwin_wayland"
+  chmod +x "$CFG/bin/kwin_wayland"
+  export PATH="$CFG/bin:$PATH"
+}
+# Kompozytory wlroots: okno przez X11 z WSLg ma pasek tytulu i da sie je rozciagac myszka (przez Wayland WSLg nie rysuje ramki).
+WLR=""
+wlr_host() {
+  [ -S /tmp/.X11-unix/X0 ] || return 0
+  WLR=1
+  export DISPLAY=:0 WLR_BACKENDS=x11
+  unset WAYLAND_DISPLAY
+}
+# Rozmiar okna wlroots ustawia sie dopiero w dzialajacym kompozytorze (domyslnie 1024x768).
+wlr_size() {
+  if [ "$DE" = sway ]; then
+    s1=$(ls -t "$XDG_RUNTIME_DIR"/sway-ipc.* 2>/dev/null | head -n1)
+    [ -n "$s1" ] && SWAYSOCK=$s1 timeout 5 swaymsg -- output '*' mode --custom "$WW"x"$H"
+  elif command -v wlr-randr >/dev/null 2>&1; then
+    w1=$(ls -t "$XDG_RUNTIME_DIR" 2>/dev/null | grep -E '^wayland-[0-9]+$' | grep -vx "$HOST_WL" | head -n1)
+    [ -n "$w1" ] || return 0
+    o1=$(WAYLAND_DISPLAY=$w1 timeout 5 wlr-randr 2>/dev/null | awk '/^[^ ]/ {print $1; exit}')
+    [ -n "$o1" ] && WAYLAND_DISPLAY=$w1 timeout 5 wlr-randr --output "$o1" --custom-mode "$WW"x"$H"
+  fi
+}
+# Plasma: sam proces sesji zyje takze wtedy, gdy KWin pada w kolko. Gotowe, gdy ten sam KWin i plasmashell dzialaja 3 s.
+wl_ready() {
+  [ -n "$KDE" ] && command -v pgrep >/dev/null 2>&1 || { alive 10; return; }
+  n1=0
+  while [ $n1 -lt 7 ]; do
+    k=$(pgrep -u "$(id -u)" -x kwin_wayland | head -n1)
+    alive 6 || return 1
+    [ -n "$k" ] && kill -0 "$k" 2>/dev/null && pgrep -u "$(id -u)" -x plasmashell >/dev/null && return 0
+    n1=$((n1 + 1))
+  done
+  [ -n "$k" ] && kill -0 "$k" 2>/dev/null
+}
+
 if [ "$MODE" = wl ]; then
   # Kompozytor Wayland jako okno w WSLg (zagniezdzony). $W = polecenie startu (sh).
   wslg_runtime || { echo "Nie widzę Wayland z WSLg. Zaktualizuj WSL („wsl --update”)."; exit 2; }
   unset DISPLAY
   export XDG_SESSION_TYPE=wayland WLR_NO_HARDWARE_CURSORS=1
+  HOST_WL=$WAYLAND_DISPLAY
+  export OMX_SIZE="$WW"x"$H"
+  case "$W" in *startplasma-wayland*) kde_host ;; esac
+  case "$DE" in sway|labwc|wayfire|river) wlr_host ;; esac
   ( run_de "$W" ) > "$CFG/session.log" 2>&1 &
   DP=$!
-  if ! alive 10; then
+  if ! wl_ready; then
     echo "Pierwsza próba nie wyszła, ponawiam z renderowaniem programowym."
     cp "$CFG/session.log" "$CFG/session-gpu.log" 2>/dev/null
+    kill $DP 2>/dev/null && sleep 2
+    # Druga proba kompozytora wlroots idzie juz zwyklym Waylandem z WSLg.
+    [ -n "$WLR" ] && { unset DISPLAY WLR_BACKENDS; export WAYLAND_DISPLAY=$HOST_WL; }
     soft
     ( run_de "$W" ) > "$CFG/session.log" 2>&1 &
     DP=$!
-    if ! alive 10; then
+    if ! wl_ready; then
       echo "Pulpit nie wystartował:"
       tail -n 12 "$CFG/session.log"
       case "$DE" in [Hh]yprland) echo "Hyprland potrzebuje karty graficznej, której WSL mu nie udostępnia. Podobnie działa Sway." ;; esac
       exit 5
     fi
   fi
+  case "$DE" in sway|labwc|wayfire|river) wlr_size >> "$CFG/session.log" 2>&1 ;; esac
   echo "@@READY 0 0"
   wait $DP
   echo "Pulpit zakończył działanie:"
@@ -615,7 +672,7 @@ export async function startDesktop(name: string, mode: DesktopMode, desktop: Des
   // W trybie "ext" drugi argument to numer ekranu VcXsrv, w trybie "wl" polecenie startu kompozytora.
   const arg2 = de.wayland ? (de.run ?? `exec ${de.cmd}`) : mode === 'seamless' ? String(VCX_DISPLAY) : String(w)
   // Wlasna grupa procesow (setsid): Zatrzymaj pulpit konczy cala sesje, takze kompozytor Wayland bez serwera X.
-  const child = spawn('wsl.exe', wrapLinux(['-d', name, '--exec', 'sh', '-c', SESSION, 'sh', xmode, arg2, String(h), de.cmd], 'desk'), { windowsHide: true, env: ENV })
+  const child = spawn('wsl.exe', wrapLinux(['-d', name, '--exec', 'sh', '-c', SESSION, 'sh', xmode, arg2, String(h), de.cmd, String(w)], 'desk'), { windowsHide: true, env: ENV })
   let out = ''
   return new Promise<OpResult>((resolve) => {
     let done = false

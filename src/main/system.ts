@@ -1,6 +1,8 @@
 import { execFile } from 'node:child_process'
 import os from 'node:os'
 import type { DiskLayout, DiskPartition, PhysicalDisk, SystemInfo } from '../shared/types'
+import { withGaps } from '../shared/partplan'
+import { NATIVE_PS, SNIFF_PS } from './disknative'
 import { tr } from './i18n'
 
 function run(file: string, args: string[], timeoutMs = 15000): Promise<{ code: number; stdout: string; stderr: string }> {
@@ -75,7 +77,7 @@ export async function listDisks(): Promise<{ ok: true; disks: PhysicalDisk[] } |
   }
 }
 
-// ---------- Partycje (tylko odczyt) ----------
+// ---------- Partycje (odczyt) ----------
 
 const GPT_KIND: Record<string, string> = {
   'c12a7328-f81f-11d2-ba4b-00a0c93ec93b': 'efi',
@@ -86,8 +88,8 @@ const GPT_KIND: Record<string, string> = {
   '0657fd6d-a4ab-43c4-84e5-0933c84b4f4f': 'swap'
 }
 const MBR_KIND: Record<number, string> = { 7: 'basic', 6: 'basic', 11: 'basic', 12: 'basic', 14: 'basic', 131: 'linux', 130: 'swap', 239: 'efi', 39: 'recovery' }
-/** Mniejsze przerwy (wyrownanie, kopia tablicy GPT) nie sa pokazywane jako wolne miejsce. */
-const MIN_GAP = 32 * 1024 * 1024
+/** Typy partycji zarzadzane przez Windows calymi dyskami: LDM (dyski dynamiczne) i Storage Spaces. */
+const MANAGED_GPT = ['5808c8aa-7e8f-42e0-85d2-e1e90434cfb3', 'af9b60a0-1431-4f62-bc68-3311714a69ad', 'e75caf8f-f680-4cee-afa3-b001e56efc2d']
 
 export interface RawPartition {
   Disk: number
@@ -103,6 +105,10 @@ export interface RawPartition {
   Fs?: string | null
   Label?: string | null
   Free?: number | null
+  Guid?: string | null
+  /** ProtectionStatus i ConversionStatus z BitLockera. */
+  Bl?: number | null
+  Conv?: number | null
 }
 
 export function partitionKind(p: Pick<RawPartition, 'GptType' | 'MbrType'>): string {
@@ -112,32 +118,34 @@ export function partitionKind(p: Pick<RawPartition, 'GptType' | 'MbrType'>): str
 }
 
 /** Uklada partycje dysku po kolei i wstawia wolne miejsce miedzy nimi oraz na koncu. */
-export function buildLayout(disk: PhysicalDisk, raw: RawPartition[]): DiskLayout {
-  const own = raw.filter((p) => p.Disk === disk.number).sort((a, b) => a.Offset - b.Offset)
-  const out: DiskPartition[] = []
-  const free = (offsetBytes: number, sizeBytes: number): DiskPartition => ({ number: 0, offsetBytes, sizeBytes, kind: 'free', driveLetter: null, fileSystem: null, label: null, freeBytes: null, isSystem: false, isBoot: false, isHidden: false })
-  let cursor = 1024 * 1024
-  for (const p of own) {
-    if (p.Offset - cursor >= MIN_GAP) out.push(free(cursor, p.Offset - cursor))
+export function buildLayout(disk: PhysicalDisk, raw: RawPartition[], pageLetters: string[] = []): DiskLayout {
+  const own = raw.filter((p) => p.Disk === disk.number)
+  const bare = (g?: string | null) => (g ?? '').replace(/[{}]/g, '').toLowerCase()
+  const parts = own.map((p): DiskPartition => {
     const letter = typeof p.Letter === 'string' && /^[A-Z]$/i.test(p.Letter) ? p.Letter.toUpperCase() : null
-    const fs = p.Fs && p.Fs !== 'Unknown' ? p.Fs : null
-    out.push({
+    const encryption = p.Conv && p.Conv >= 2 ? 'busy' : p.Bl === 2 ? 'locked' : p.Bl === 1 || p.Conv === 1 ? 'on' : null
+    return {
       number: p.Number,
       offsetBytes: p.Offset,
       sizeBytes: p.Size,
       kind: partitionKind(p),
       driveLetter: letter,
-      fileSystem: fs,
+      fileSystem: p.Fs && p.Fs !== 'Unknown' ? p.Fs : null,
       label: p.Label || null,
-      freeBytes: typeof p.Free === 'number' ? p.Free : null,
+      freeBytes: typeof p.Free === 'number' && p.Fs && p.Fs !== 'Unknown' ? p.Free : null,
       isSystem: Boolean(p.IsSystem),
       isBoot: Boolean(p.IsBoot),
-      isHidden: Boolean(p.IsHidden)
-    })
-    cursor = Math.max(cursor, p.Offset + p.Size)
-  }
-  if (disk.sizeBytes - cursor >= MIN_GAP) out.push(free(cursor, disk.sizeBytes - cursor))
-  return { disk, partitions: out }
+      isHidden: Boolean(p.IsHidden),
+      guid: p.Guid || null,
+      gptType: p.GptType ? p.GptType.toLowerCase() : null,
+      mbrType: typeof p.MbrType === 'number' && !p.GptType ? p.MbrType : null,
+      encryption,
+      hasPageFile: letter !== null && pageLetters.includes(letter),
+      isExtended: !p.GptType && [5, 15].includes(p.MbrType ?? 0)
+    }
+  })
+  const managed = disk.managed || own.some((p) => MANAGED_GPT.includes(bare(p.GptType)) || (!p.GptType && p.MbrType === 0x42))
+  return { disk: { ...disk, managed }, partitions: withGaps(parts, disk.sizeBytes) }
 }
 
 function toDisk(d: Record<string, unknown>): PhysicalDisk {
@@ -149,32 +157,52 @@ function toDisk(d: Record<string, unknown>): PhysicalDisk {
     busType: String(d.BusType ?? ''),
     isSystem: Boolean(d.IsSystem),
     isBoot: Boolean(d.IsBoot),
-    isOffline: Boolean(d.IsOffline)
+    isOffline: Boolean(d.IsOffline),
+    isReadOnly: Boolean(d.IsReadOnly),
+    uniqueId: String(d.UniqueId ?? ''),
+    healthy: !/^(Unhealthy|2)$/i.test(String(d.HealthStatus ?? '')),
+    managed: /^(Storage Spaces|Spaces|16)$/i.test(String(d.BusType ?? ''))
   }
 }
 
 const PARTITIONS_PS = [
-  '[Console]::OutputEncoding = [Text.Encoding]::UTF8',
-  '$disks = @(Get-Disk | Select-Object Number,FriendlyName,Size,PartitionStyle,BusType,IsSystem,IsBoot,IsOffline)',
+  '[Console]::OutputEncoding = [Text.Encoding]::UTF8; $ProgressPreference = "SilentlyContinue"',
+  '$disks = @(Get-Disk | Select-Object Number,FriendlyName,Size,PartitionStyle,BusType,IsSystem,IsBoot,IsOffline,IsReadOnly,UniqueId,HealthStatus)',
+  // BitLocker: klasa WMI jest tez w Windows Home; bez uprawnien albo bez niej lista jest pusta.
+  '$bl = @{}; try { Get-CimInstance -Namespace root/CIMV2/Security/MicrosoftVolumeEncryption -ClassName Win32_EncryptableVolume -ErrorAction Stop | ForEach-Object { $bl[$_.DeviceID] = $_ } } catch {}',
   '$parts = @(Get-Partition -ErrorAction SilentlyContinue | ForEach-Object {',
   '  $v = $null; try { $v = $_ | Get-Volume -ErrorAction Stop } catch {}',
-  '  [pscustomobject]@{ Disk = $_.DiskNumber; Number = $_.PartitionNumber; Offset = $_.Offset; Size = $_.Size;',
+  '  $b = $null; if ($v -and $v.Path) { $b = $bl[$v.Path] }',
+  '  [pscustomobject]@{ Disk = $_.DiskNumber; Number = $_.PartitionNumber; Offset = $_.Offset; Size = $_.Size; Guid = $_.Guid;',
   '    GptType = $_.GptType; MbrType = $_.MbrType; Letter = [string]$_.DriveLetter; IsSystem = $_.IsSystem; IsBoot = $_.IsBoot; IsHidden = $_.IsHidden;',
+  '    Bl = $(if ($b) { $b.ProtectionStatus } else { $null }); Conv = $(if ($b) { $b.ConversionStatus } else { $null });',
   '    Fs = $(if ($v) { $v.FileSystemType.ToString() } else { $null }); Label = $(if ($v) { $v.FileSystemLabel } else { $null }); Free = $(if ($v) { $v.SizeRemaining } else { $null }) }',
   '})',
-  '@{ disks = $disks; parts = $parts } | ConvertTo-Json -Depth 4 -Compress'
+  '$odd = @($parts | Where-Object { (-not $_.Fs -or $_.Fs -eq "Unknown") -and $_.Bl -eq $null -and $_.Size -gt 1MB })',
+  'if ($odd.Count) {',
+  NATIVE_PS,
+  SNIFF_PS,
+  '  foreach ($o in $odd) { $x = Get-OmxFs $o.Disk $o.Offset; if ($x) { $o.Fs = $x.fs; $o.Label = $x.label; $o.Free = $x.free } }',
+  '}',
+  '$page = @(Get-CimInstance Win32_PageFileUsage -ErrorAction SilentlyContinue | ForEach-Object { $_.Name.Substring(0,1) })',
+  '$used = @([IO.DriveInfo]::GetDrives() | ForEach-Object { $_.Name.Substring(0,1) })',
+  '@{ disks = $disks; parts = $parts; page = $page; used = $used } | ConvertTo-Json -Depth 4 -Compress'
 ].join('\n')
 
-export async function listPartitions(): Promise<{ ok: true; layouts: DiskLayout[] } | { ok: false; error: string }> {
-  if (process.platform !== 'win32') return { ok: false, error: tr('Lista dysków jest dostępna tylko w systemie Windows.') }
-  const res = await powershell(PARTITIONS_PS)
-  if (res.code !== 0) return { ok: false, error: res.stderr.trim() || tr('Nie udało się odczytać partycji.') }
+const list = <T>(x: T | T[] | null | undefined): T[] => (Array.isArray(x) ? x : x === null || x === undefined ? [] : [x])
+
+/** Prawdziwy stan dyskow. Rzuca blad, gdy nie da sie go odczytac. */
+export async function readLayouts(): Promise<{ layouts: DiskLayout[]; usedLetters: string[] }> {
+  if (process.platform !== 'win32') throw new Error(tr('Lista dysków jest dostępna tylko w systemie Windows.'))
+  const res = await powershell(PARTITIONS_PS, 90000)
+  if (res.code !== 0) throw new Error(res.stderr.trim() || tr('Nie udało się odczytać partycji.'))
+  let raw: { disks?: Record<string, unknown>[]; parts?: RawPartition[]; page?: string[]; used?: string[] }
   try {
-    const raw = JSON.parse(res.stdout.replace(/^﻿/, '') || '{}')
-    const disks = (Array.isArray(raw.disks) ? raw.disks : raw.disks ? [raw.disks] : []).map(toDisk).sort((a: PhysicalDisk, b: PhysicalDisk) => a.number - b.number)
-    const parts: RawPartition[] = Array.isArray(raw.parts) ? raw.parts : raw.parts ? [raw.parts] : []
-    return { ok: true, layouts: disks.map((d: PhysicalDisk) => buildLayout(d, parts)) }
+    raw = JSON.parse(res.stdout.replace(/^\uFEFF/, '') || '{}')
   } catch {
-    return { ok: false, error: tr('Nieprawidłowa odpowiedź z PowerShell.') }
+    throw new Error(tr('Nieprawidłowa odpowiedź z PowerShell.'))
   }
+  const disks = list(raw.disks).map(toDisk).sort((a, b) => a.number - b.number)
+  const page = list(raw.page).map((x) => String(x).toUpperCase())
+  return { layouts: disks.map((d) => buildLayout(d, list(raw.parts), page)), usedLetters: list(raw.used).map((x) => String(x).toUpperCase()) }
 }

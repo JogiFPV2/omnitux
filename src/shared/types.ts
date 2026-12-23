@@ -1,3 +1,4 @@
+import type { DiskPlan, LostPartition } from './partplan'
 export interface SystemInfo {
   platform: string
   windowsBuild: number | null
@@ -18,6 +19,13 @@ export interface PhysicalDisk {
   isSystem: boolean
   isBoot: boolean
   isOffline: boolean
+  isReadOnly?: boolean
+  /** Staly identyfikator dysku (numer dysku moze sie zmienic po podlaczeniu innego). */
+  uniqueId?: string
+  /** false: Windows zglasza awarie dysku. */
+  healthy?: boolean
+  /** Dysk dynamiczny (LDM) albo czesc puli magazynu. */
+  managed?: boolean
 }
 
 /** Partycja albo wolne miejsce na dysku (podglad, tylko odczyt). */
@@ -35,6 +43,16 @@ export interface DiskPartition {
   isSystem: boolean
   isBoot: boolean
   isHidden: boolean
+  guid?: string | null
+  gptType?: string | null
+  mbrType?: number | null
+  /** BitLocker: on = wlaczony i odblokowany, locked = zablokowany, busy = trwa szyfrowanie. */
+  encryption?: 'on' | 'locked' | 'busy' | null
+  hasPageFile?: boolean
+  /** Partycja rozszerzona MBR. */
+  isExtended?: boolean
+  /** Tylko w podgladzie planu: co plan zrobi z ta partycja. */
+  pending?: 'create' | 'format' | 'resize' | 'label' | 'letter' | 'restore'
 }
 
 export type PartitionFs = 'ntfs' | 'exfat' | 'fat32' | 'ext4' | 'btrfs' | 'xfs' | 'swap' | 'none'
@@ -53,18 +71,23 @@ export interface DiskInstallOptions {
 }
 
 export interface DiskApi {
-  clear(disk: number): Promise<number>
-  create(disk: number, sizeBytes: number | null, fs: PartitionFs, label: string): Promise<number>
-  remove(disk: number, part: number): Promise<number>
-  format(disk: number, part: number, fs: PartitionFs, label: string): Promise<number>
-  resize(disk: number, part: number, sizeBytes: number): Promise<number>
-  supportedSize(disk: number, part: number): Promise<{ ok: true; min: number; max: number } | { ok: false; error: string }>
+  /** Wykonuje plan zmian partycji (jeden dysk). */
+  apply(plan: DiskPlan): Promise<number>
+  /** Najmniejszy i najwiekszy rozmiar partycji; blocker = plik, ktorego Windows nie umie przesunac. */
+  supportedSize(disk: number, offset: number): Promise<SizeLimits>
+  /** Wlacza dysk w trybie offline. */
+  online(disk: number): Promise<OpResult>
+  hibernateOff(): Promise<OpResult>
   install(opts: DiskInstallOptions): Promise<number>
 }
+
+export type SizeLimits = { ok: true; min: number; max: number; blocker: string | null; hibernation: boolean } | { ok: false; error: string }
 
 export interface DiskLayout {
   disk: PhysicalDisk
   partitions: DiskPartition[]
+  /** Usuniete partycje do odtworzenia. */
+  lost?: LostPartition[]
 }
 
 export interface IsoFile {
@@ -156,7 +179,7 @@ export interface OmnituxApi {
   prefs: { get(): Promise<AppPrefs>; set(next: Partial<AppPrefs> & { password?: string | null }): Promise<AppPrefs> }
   updates: { check(): Promise<{ ok: true; update: UpdateInfo | null } | { ok: false; error: string }>; install(): Promise<number> }
   listDisks(): Promise<{ ok: true; disks: PhysicalDisk[] } | { ok: false; error: string }>
-  listPartitions(): Promise<{ ok: true; layouts: DiskLayout[] } | { ok: false; error: string }>
+  listPartitions(): Promise<{ ok: true; layouts: DiskLayout[]; usedLetters: string[] } | { ok: false; error: string }>
   disk: DiskApi
   pickIso(): Promise<IsoFile | null>
   pickFolder(): Promise<string | null>

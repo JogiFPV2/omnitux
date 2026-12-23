@@ -43,6 +43,54 @@ sync
 echo ">>> Gotowe"
 `
 
+/** Sprawdza ext2/3/4 (bez montowania) i podaje najmniejszy rozmiar w bajtach: "@@MIN n". $1 = PARTUUID. */
+export const EXT_MIN = FIND + String.raw`
+set -e
+dev=$(find_part "$1") || { echo "Nie widzę partycji $1 w WSL." >&2; exit 3; }
+grep -q "^$dev " /proc/mounts && { echo "Partycja $dev jest zamontowana. Przerywam." >&2; exit 4; }
+e2fsck -f -n "$dev" >/tmp/omnitux-fsck 2>&1 || { cat /tmp/omnitux-fsck >&2; exit 6; }
+bs=$(dumpe2fs -h "$dev" 2>/dev/null | awk '/^Block size:/ {print $3}')
+min=$(resize2fs -P "$dev" 2>/dev/null | awk '{print $NF}')
+[ -n "$bs" ] && [ -n "$min" ] || exit 7
+echo "@@MIN $((bs * min))"
+`
+
+/**
+ * Zmiana rozmiaru partycji ext2/3/4. $1 = PARTUUID, $2 = obecny rozmiar w bajtach, $3 = nowy rozmiar w bajtach.
+ * Zmniejszanie: najpierw system plikow, potem wpis w tablicy. Powiekszanie: odwrotnie. Dzieki temu
+ * system plikow nigdy nie jest wiekszy niz partycja, nawet gdy cos przerwie prace w srodku.
+ */
+export const EXT_RESIZE = FIND + String.raw`
+set -e
+dev=$(find_part "$1") || { echo "Nie widzę partycji $1 w WSL." >&2; exit 3; }
+grep -q "^$dev " /proc/mounts && { echo "Partycja $dev jest zamontowana. Przerywam." >&2; exit 4; }
+now=$(blockdev --getsize64 "$dev")
+[ "$now" = "$2" ] || { echo "Partycja ma inny rozmiar niż w planie ($now zamiast $2). Przerywam." >&2; exit 5; }
+disk=/dev/$(lsblk -no PKNAME "$dev" | head -n1)
+num=$(cat "/sys/class/block/$(basename "$dev")/partition")
+ss=$(blockdev --getss "$disk")
+check() { r=0; e2fsck -f -p "$dev" || r=$?; [ $r -le 1 ] || { echo "Sprawdzenie systemu plików wykryło błędy ($r)." >&2; exit 6; }; }
+entry() {
+  echo ",$(($1 / ss))" | sfdisk --no-reread --no-tell-kernel -N "$num" "$disk"
+  sync
+  partx -u -n "$num" "$disk"
+  got=$(blockdev --getsize64 "$dev")
+  [ "$got" = "$1" ] || { echo "Rozmiar partycji po zmianie: $got, miało być $1." >&2; exit 8; }
+}
+check
+if [ "$3" -lt "$2" ]; then
+  resize2fs "$dev" "$(($3 / 1024))K"
+  sync
+  entry "$3"
+else
+  entry "$3"
+  resize2fs "$dev"
+fi
+check
+sync
+echo ">>> Gotowe"
+`
+
 /**
  * Konfiguracja systemu zainstalowanego na dysku (w chroot). Argumenty:
  * $1 uzytkownik, $2 hostname, $3 jezyk (np. pl_PL.UTF-8), $4 strefa czasowa, $5 uklad klawiatury, $6 nazwa w menu startowym.

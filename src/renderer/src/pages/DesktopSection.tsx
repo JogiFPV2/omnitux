@@ -76,8 +76,22 @@ const SIZES = [
   { id: '1280x720', label: '1280 × 720' },
   { id: '1600x900', label: '1600 × 900' },
   { id: '1920x1080', label: '1920 × 1080' },
-  { id: '2560x1440', label: '2560 × 1440' }
+  { id: '2560x1440', label: '2560 × 1440' },
+  { id: '3440x1440', label: '3440 × 1440' },
+  { id: '3840x2160', label: '3840 × 2160' }
 ]
+
+/** Szerokosc i wysokosc pulpitu w pikselach. Okno WSLg ma pasek tytulu i nie moze wyjsc poza ekran ani pod pasek zadan. */
+export function desktopSize(size: string | undefined, mode: DesktopMode): [number, number] {
+  const m = size?.match(/^(\d+)x(\d+)$/)
+  if (m) return [Number(m[1]), Number(m[2])]
+  const s = window.screen
+  const dpr = window.devicePixelRatio
+  if (mode !== 'wslg') return [Math.round(s.width * dpr), Math.round(s.height * dpr)]
+  // WSLg skaluje okna tylko calkowicie (100%, 200%…).
+  const k = dpr / Math.max(1, Math.floor(dpr))
+  return [Math.round(s.availWidth * k) - 16, Math.round(s.availHeight * k) - 48]
+}
 
 const KEY = 'omnitux.desktop.v1'
 type Prefs = Record<string, { mode: DesktopMode; desktop: DesktopEnv; size: string; label?: string }>
@@ -96,6 +110,38 @@ export function lastDesktop(distro: string) {
 
 const selectCls = 'h-8 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50'
 
+/** Dwa pola na wlasna rozdzielczosc. Zapisuje dopiero sensowne wartosci (800x600 do 7680x4320). */
+function CustomSize({ size, onChange }: { size: string; onChange(size: string): void }) {
+  const [v, setV] = useState(() => size.split('x'))
+  const commit = () => {
+    const w = Math.max(800, Math.min(7680, Math.round(Number(v[0])) || 1600))
+    const h = Math.max(600, Math.min(4320, Math.round(Number(v[1])) || 900))
+    setV([String(w), String(h)])
+    onChange(`${w}x${h}`)
+  }
+  const field = (i: 0 | 1, label: string) => (
+    <input
+      className={cn(selectCls, 'w-20')}
+      inputMode="numeric"
+      aria-label={label}
+      value={v[i]}
+      onChange={(e) => {
+        const t = e.target.value.replace(/\D/g, '').slice(0, 4)
+        setV(i ? [v[0], t] : [t, v[1]])
+      }}
+      onBlur={commit}
+      onKeyDown={(e) => e.key === 'Enter' && commit()}
+    />
+  )
+  return (
+    <span className="flex items-center gap-1.5">
+      {field(0, tr('Szerokość'))}
+      <span className="text-muted-foreground">×</span>
+      {field(1, tr('Wysokość'))}
+    </span>
+  )
+}
+
 /** Wybor pulpitu (KDE, XFCE…) i sposobu wyswietlania (Okno, Pelny ekran, WSLg, Pulpit zdalny). */
 export function DesktopSection({ distro, busy, startJob, reloadKey }: { distro: string; busy: boolean; startJob(title: string, start: () => Promise<number>): void; reloadKey: number }) {
   const toast = useToast()
@@ -107,6 +153,7 @@ export function DesktopSection({ distro, busy, startJob, reloadKey }: { distro: 
   const [desktop, setDesktop] = useState<DesktopEnv | null>(saved?.desktop ?? null)
   const [toInstall, setToInstall] = useState<DesktopEnv>('xfce')
   const [size, setSize] = useState(saved?.size ?? 'screen')
+  const [custom, setCustom] = useState(!SIZES.some((s) => s.id === (saved?.size ?? 'screen')))
   const [starting, setStarting] = useState(false)
   const [log, setLog] = useState<string | null>(null)
   // Pulpit, ktory wlasnie instalujemy: po instalacji wybieramy go od razu.
@@ -163,15 +210,10 @@ export function DesktopSection({ distro, busy, startJob, reloadKey }: { distro: 
   const notInstalled = DESKTOPS.filter((d) => !st.desktops.includes(d.id))
   const pickInstall = notInstalled.some((d) => d.id === toInstall) ? toInstall : (notInstalled[0]?.id ?? toInstall)
 
-  const dims = () => {
-    if (size === 'screen') return [Math.round(window.screen.width * window.devicePixelRatio), Math.round(window.screen.height * window.devicePixelRatio)]
-    return size.split('x').map(Number)
-  }
-
   const start = async () => {
     if (!desktop) return
     setStarting(true)
-    const [w, h] = dims()
+    const [w, h] = desktopSize(size, effMode)
     const r = await toast.run(tr('Uruchamianie pulpitu ({0})…', m.label), effMode === 'wslg' ? tr('Pulpit otwiera się w oknie WSLg') : effMode === 'rdp' ? tr('Otwieram Pulpit zdalny') : tr('Otwieram TigerVNC Viewer'), () => gui.startDesktop(distro, effMode, desktop, w, h))
     setStarting(false)
     if (r.ok) load()
@@ -205,19 +247,32 @@ export function DesktopSection({ distro, busy, startJob, reloadKey }: { distro: 
         ) : (
           <Badge tone="warning">{tr('brak zainstalowanego pulpitu')}</Badge>
         )}
-        {!wl && (mode === 'window' || mode === 'wslg' || mode === 'fullscreen') && (
+        {(effMode === 'window' || effMode === 'wslg' || effMode === 'fullscreen') && (
           <>
             <span className="ml-2 text-muted-foreground">{tr('Rozmiar:')}</span>
-            <select className={selectCls} value={size} onChange={(e) => setSize(e.target.value)}>
+            <select
+              className={selectCls}
+              value={custom ? 'custom' : size}
+              onChange={(e) => {
+                const own = e.target.value === 'custom'
+                setCustom(own)
+                setSize(own ? desktopSize(size, effMode).join('x') : e.target.value)
+              }}
+            >
               {SIZES.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.label}
                 </option>
               ))}
+              <option value="custom">{tr('Własny…')}</option>
             </select>
+            {custom && <CustomSize size={size} onChange={setSize} />}
           </>
         )}
       </div>
+
+      {desktop === 'gnome-wayland' && <p className="text-xs text-muted-foreground">{tr('Nowy GNOME (od wersji 49) sam wybiera rozmiar na start. Rozciągnij okno myszką, a rozdzielczość się dopasuje.')}</p>}
+      {effMode === 'wslg' && running?.mode === 'wslg' && <p className="text-xs text-muted-foreground">{tr('Nowy rozmiar zadziała po ponownym uruchomieniu pulpitu.')}</p>}
 
       {/* Brakujace czesci */}
       {fam && notInstalled.length > 0 && (

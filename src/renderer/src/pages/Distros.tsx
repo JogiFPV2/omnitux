@@ -35,7 +35,7 @@ import { useToast } from '@/components/ui/toast'
 import { cn, formatBytes } from '@/lib/utils'
 import { FileBrowser } from './FileBrowser'
 import { GuiDialog } from './GuiDialog'
-import { desktopLabel, lastDesktop } from './DesktopSection'
+import { desktopLabel, desktopSize, isWayland, lastDesktop } from './DesktopSection'
 import { ActionGroup, ActionItem, DangerRow, Frame, MiniTask, Row, Section, Stat, TaskBanner } from '@/components/layout'
 import { taskPage, useTaskList } from '@/lib/tasks'
 import { PackagesView } from './Packages'
@@ -127,7 +127,7 @@ function DistroCard({ d, open, onToggle, onChanged, onFiles, onPackages, onGui, 
     // Gdy wybrano juz tryb i pulpit, od razu je uruchamiamy. Inaczej pokazujemy wybor.
     const pref = lastDesktop(d.name)
     if (!pref) return onGui()
-    const [w, h] = pref.size === 'screen' || !pref.size ? [Math.round(window.screen.width * window.devicePixelRatio), Math.round(window.screen.height * window.devicePixelRatio)] : pref.size.split('x').map(Number)
+    const [w, h] = desktopSize(pref.size, isWayland(pref.desktop) ? 'wslg' : pref.mode)
     const res = await toast.run(tr('Otwieranie pulpitu {0}…', d.name), tr('Pulpit uruchomiony'), () => window.omnitux.gui.startDesktop(d.name, pref.mode, pref.desktop, w, h))
     if (!res.ok) onGui()
     else onChanged()

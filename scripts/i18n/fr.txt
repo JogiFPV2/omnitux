@@ -1036,3 +1036,119 @@
 1035|Cette version de WSL ne sait pas déplacer les distributions. Mettez WSL à jour sur la page Distributions WSL.
 1036|Déplacement de {0}
 1037|Le bureau n'a pas démarré en une minute.\n
+1038|Disque dynamique ou pool de stockage. Affichage seul ici.
+1039|Le disque est hors ligne.
+1040|Le disque est en lecture seule.
+1041|Windows signale un problème avec ce disque. Copiez d'abord vos données.
+1042|Cette partition contient le Windows en cours d'utilisation.
+1043|Cette partition démarre l'ordinateur.
+1044|Windows a besoin de cette partition.
+1045|Cette partition contient le fichier d'échange de Windows.
+1046|Disque MBR avec partition étendue. Je ne change pas ses tailles.
+1047|BitLocker chiffre ou déchiffre cette partition. Attendez la fin.
+1048|La partition est verrouillée par BitLocker. Déverrouillez-la d'abord.
+1049|Une partition Linux sur le disque de Windows ne peut pas être modifiée sans redémarrage.
+1050|Je modifie les partitions Linux uniquement sur les disques GPT.
+1051|Seules les partitions NTFS et ext4 peuvent changer de taille.
+1052|Windows ne peut pas changer le nom de ce système de fichiers.
+1053|Seule une partition de données Windows peut avoir une lettre.
+1054|Ce système de fichiers ne peut pas être créé ici.
+1055|Nom : lettres, chiffres, espace, point, « - » et « _ », jusqu'à {0} caractères.
+1056|Cet espace du disque n'est pas libre.
+1057|Ce disque contient Windows. OMNITUX ne l'effacera pas.
+1058|Préparez d'abord le disque (GPT).
+1059|Un disque MBR ne peut avoir que 4 partitions.
+1060|Sur un disque MBR, une partition doit finir avant 2 To.
+1061|Cette partition n'est plus sur le disque.
+1062|Il n'y a pas assez d'espace libre après la partition. Il doit se trouver juste après elle.
+1063|Pas assez de place pour les données de cette partition.
+1064|nouvelle
+1065|à formater
+1066|nouvelle taille
+1067|nouveau nom
+1068|nouvelle lettre
+1069|à restaurer
+1070|BitLocker : verrouillée
+1071|{0} libres
+1072|Diviser en deux…
+1073|Changer le nom…
+1074|Changer la lettre…
+1075|Supprimer la partition
+1076|Partition supprimée : {0}
+1077|Restaurer
+1078|Effacer tout le disque et créer une table GPT vide
+1079|Créer la partition {0}, {1}
+1080|Formater la partition {0} en {1}
+1081|Réduire la partition {0} de {1} à {2}
+1082|Agrandir la partition {0} de {1} à {2}
+1083|Changer le nom de {0} en « {1} »
+1084|Changer la lettre de {0} en {1}:
+1085|Retirer la lettre de la partition {0}
+1086|Restaurer la partition {0}
+1087|Maintenant
+1088|Après les modifications
+1089|Modifications prévues. Rien n'a encore changé sur le disque.
+1090|Appliquer les modifications ({0})
+1091|Annuler la dernière
+1092|Abandonner le plan
+1093|Divisez, créez et modifiez des partitions sans redémarrer, même sur le disque de Windows. Les modifications vont d'abord dans un plan et n'atteignent le disque qu'après « Appliquer ».
+1094|Sur le disque de Windows, seuls les systèmes de fichiers Windows peuvent être créés.
+1095|Lettre
+1096|Première libre
+1097|Sans lettre
+1098|Nom de la partition {0}
+1099|Lettre de la partition {0}
+1100|Les programmes et raccourcis qui utilisent l'ancienne lettre ne fonctionneront plus.
+1101|Diviser la partition {0}
+1102|La partition rétrécit et une seconde est créée dans l'espace libéré. Vos fichiers restent.
+1103|Cette partition ne peut pas être réduite pour le moment.
+1104|Reste pour {0} (Go)
+1105|Nouvelle partition : {0}
+1106|Pour l'agrandir, l'espace libre doit se trouver juste après cette partition.
+1107|Impossible de descendre plus bas : Windows ne peut pas déplacer le fichier {0}.
+1108|Impossible de descendre plus bas : Windows garde en fin de partition des fichiers qu'il ne peut pas déplacer.
+1109|Désactiver la mise en veille prolongée aide souvent. Cela désactive aussi le démarrage rapide. Aucun redémarrage nécessaire.
+1110|Désactiver la veille prolongée et revérifier
+1111|Ajouter au plan
+1112|Appliquer les modifications sur le disque {0}
+1113|Masquer la fenêtre
+1114|N'éteignez pas l'ordinateur et ne débranchez pas le disque.
+1115|Terminé. Tout fonctionne immédiatement, sans redémarrage.
+1116|Ces données seront supprimées
+1117|{0} utilisés
+1118|Il y a aussi des distributions WSL : {0}
+1119|Ce plan ne supprime aucun fichier.
+1120|Je vérifie d'abord le disque et j'enregistre une copie de la table de partitions. Après chaque étape, je compare le disque au plan et je m'arrête en cas de différence.
+1121|Copier les fichiers importants sur un autre disque reste une bonne idée : rien d'autre ne protège d'une panne de disque ou de courant.
+1122|Une autre opération sur les disques est en cours. Attendez la fin.
+1123|Le disque a changé depuis la création du plan. Je ne change rien de plus. Actualisez et refaites le plan.
+1124|Des fichiers sont ouverts sur la partition. Fermez les programmes et fenêtres qui l'utilisent et réessayez.
+1125|La vérification du système de fichiers a trouvé des erreurs. Réparez-les d'abord dans Windows (Propriétés du disque → Outils → Vérifier).
+1126|L'ordinateur fonctionne sur une batterie faible. Branchez le chargeur.
+1127|Je ne vois plus le disque {0}.
+1128|Copie de la table de partitions : {0}\n
+1129|Le système de fichiers Linux contient des erreurs. Réparez-le d'abord avec e2fsck.
+1130|Nouvelle partition {0}
+1131|Restauration de la partition {0}
+1132|Changement du nom de {0}
+1133|Changement de la lettre de {0}
+1134|Je vérifie que la partition {0} n'est pas utilisée…\n
+1135|Je vérifie le système de fichiers de {0} (quelques minutes sur un grand disque)…\n
+1136|Cette partition peut être réduite à {0} au minimum.
+1137|Les données de cette partition ne sont plus là, elle ne peut pas être restaurée.
+1138|Le changement de taille de la partition Linux a échoué (détails dans le journal).
+1139|Vérification du disque
+1140|Copie de la table de partitions
+1141|Contrôle après les modifications
+1142|Modifications sur le disque {0}
+1143|Windows ne donne pas d'identifiant pour ce disque, je ne peux donc pas le modifier en sécurité.
+1144|Après l'opération, le disque diffère du plan ({0}). J'arrête les modifications restantes.
+1145|Les opérations déjà faites restent, le reste du plan n'a pas été exécuté.
+1146|Rien n'a changé sur le disque.
+1147|Activer le disque
+1148|Des fichiers sont ouverts sur la partition. WSL ({0}) en cours d'exécution les retient probablement. Arrêtez ces distributions, fermez les programmes qui utilisent la partition et réessayez.
+1149|Personnalisée…
+1150|Largeur
+1151|Hauteur
+1152|La nouvelle taille s’appliquera après le redémarrage du bureau.
+1153|Le nouveau GNOME (à partir de la version 49) choisit sa taille de départ. Étirez la fenêtre à la souris et la résolution s’adaptera.
