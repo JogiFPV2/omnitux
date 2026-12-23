@@ -152,6 +152,9 @@ export interface OmnituxApi {
   /** Jezyk komunikatow z procesu glownego. */
   setLanguage(lang: string): void
   getSystemInfo(): Promise<SystemInfo>
+  setup: SetupApi
+  prefs: { get(): Promise<AppPrefs>; set(next: Partial<AppPrefs> & { password?: string | null }): Promise<AppPrefs> }
+  updates: { check(): Promise<{ ok: true; update: UpdateInfo | null } | { ok: false; error: string }>; install(): Promise<number> }
   listDisks(): Promise<{ ok: true; disks: PhysicalDisk[] } | { ok: false; error: string }>
   listPartitions(): Promise<{ ok: true; layouts: DiskLayout[] } | { ok: false; error: string }>
   disk: DiskApi
@@ -196,6 +199,7 @@ export interface WslApi {
   exportTo(name: string): Promise<OpResult | null>
   importFrom(name: string, folder: string, file: string): Promise<OpResult>
   clone(source: string, target: string, folder: string): Promise<OpResult>
+  move(name: string, folder: string): Promise<OpResult>
   unregister(name: string): Promise<OpResult>
   listFiles(name: string, linuxPath: string): Promise<{ ok: true; entries: WslFileEntry[] } | { ok: false; error: string }>
   uploadTo(name: string, linuxDir: string, kind: 'files' | 'folder'): Promise<OpResult | null>
@@ -249,6 +253,8 @@ export interface GuiApi {
   installDesktopParts(name: string, family: 'debian' | 'arch', desktop: DesktopEnv | null, mode: DesktopTool | null): Promise<number>
   startDesktop(name: string, mode: DesktopMode, desktop: DesktopEnv, width: number, height: number): Promise<OpResult>
   stopSession(name: string): Promise<OpResult>
+  /** Koncowki dziennikow ostatniej sesji pulpitu (do zgloszenia bledu). */
+  desktopLog(name: string): Promise<{ ok: true; text: string } | { ok: false; error: string }>
   downloadViewer(): Promise<OpResult>
   status(name: string): Promise<{ ok: true; status: GuiStatus } | { ok: false; error: string }>
   installDesktop(name: string, user: string | null): Promise<number>
@@ -397,7 +403,7 @@ export interface BulkApi {
 
 // ---------- Centrum zadan ----------
 
-export type TaskKind = 'iso-install' | 'disk-install' | 'disk-op' | 'download' | 'bulk' | 'desktop' | 'packages' | 'export' | 'import' | 'clone' | 'version' | 'plugin' | 'wsl-update'
+export type TaskKind = 'move' | 'app-update' | 'iso-install' | 'disk-install' | 'disk-op' | 'download' | 'bulk' | 'desktop' | 'packages' | 'export' | 'import' | 'clone' | 'version' | 'plugin' | 'wsl-update'
 
 export interface TaskInfo {
   id: number
@@ -410,6 +416,8 @@ export interface TaskInfo {
   detail?: string
   /** bajty na sekunde */
   speed?: number
+  /** Szacowany czas do konca biezacego kroku, w sekundach. */
+  eta?: number
   /** np. „Krok 2 z 5 · Rozpakowanie” */
   step?: string
   cancellable: boolean
@@ -440,4 +448,32 @@ export interface AppPrefs {
   notify: boolean
   updateCheck: boolean
   updateTest: boolean
+}
+
+/** Gotowosc komputera na WSL 2. */
+export interface WslReadiness {
+  /** ready: gotowe; outdated: stare WSL bez "wsl --version"; reboot: czeka na restart Windows. */
+  state: 'ready' | 'missing' | 'outdated' | 'reboot' | 'no-virtualization'
+  version: string | null
+  /** null = nie udalo sie sprawdzic. */
+  virtualization: boolean | null
+  vmPlatform: boolean | null
+  rebootPending: boolean
+}
+
+export interface SetupApi {
+  readiness(): Promise<WslReadiness>
+  freeSpace(folder: string): Promise<number | null>
+  /** Zadanie z dziennikiem; wynik w gui.onJobDone (reboot = potrzebny restart). */
+  installWsl(): Promise<number>
+  restart(): Promise<OpResult>
+}
+
+export interface UpdateInfo {
+  version: string
+  /** Wydanie testowe (pre-release). */
+  test: boolean
+  notes: string
+  sizeBytes: number
+  url: string
 }

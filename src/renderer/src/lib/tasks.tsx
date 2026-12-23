@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { tr } from '@/lib/i18n'
 import type { TaskInfo, TaskKind } from '../../../shared/types'
 
 /** Lista zadan z centrum zadan (proces glowny). Jedna subskrypcja na cale okno. */
@@ -39,8 +40,17 @@ export function taskPage(kind: TaskKind): string {
   if (kind === 'download') return 'download'
   if (kind === 'bulk') return 'bulk'
   if (kind === 'plugin') return 'plugins'
+  if (kind === 'app-update') return 'settings'
   return 'distros'
 }
+
+/** „zostało ok. 2 min”; pierwsze sekundy pomijamy, bo szacunek jest wtedy przypadkowy. */
+export function formatEta(t: TaskInfo) {
+  if (!t.eta || t.state !== 'running' || Date.now() - t.startedAt < 5000) return ''
+  return t.eta < 60 ? tr('zostało ok. {0} s', Math.max(5, Math.ceil(t.eta / 5) * 5)) : tr('zostało ok. {0} min', Math.round(t.eta / 60))
+}
+
+export const clock = (ms: number) => `${Math.floor(Math.round(ms / 1000) / 60)}:${String(Math.round(ms / 1000) % 60).padStart(2, '0')}`
 
 export function formatSpeed(bps?: number) {
   if (!bps || bps <= 0) return ''

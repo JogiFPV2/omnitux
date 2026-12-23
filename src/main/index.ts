@@ -17,12 +17,17 @@ import * as desk from './desktop'
 import * as distrodl from './distrodl'
 import * as bulk from './bulk'
 import * as tasks from './tasks'
+import * as setup from './wslsetup'
+import * as updater from './updater'
+import { getPrefs, setPrefs } from './prefs'
 import type { BulkItem, BulkPlan, DesktopEnv, DesktopMode, DesktopTool, IsoInstallOptions, PackageSource } from '../shared/types'
 import { readFile, writeFile } from 'node:fs/promises'
 import { setLang, tr } from './i18n'
 import { langFromLocale } from '../shared/i18n'
 
 let win: BrowserWindow | null = null
+// Windows laczy powiadomienia z aplikacja po tym identyfikatorze (ten sam co appId instalatora).
+if (process.platform === 'win32') app.setAppUserModelId('app.omnitux')
 
 // Okno bledu pokazujemy najwyzej raz na 10 s, zeby seria bledow nie zasypala uzytkownika oknami.
 let lastErrorBox = 0
@@ -214,6 +219,19 @@ app.on('child-process-gone', (_e, details) => log('child-process-gone', details)
 
 // ---------- System ----------
 ipcMain.handle('system:info', () => getSystemInfo())
+ipcMain.handle('setup:readiness', () => setup.wslReadiness())
+ipcMain.handle('setup:freeSpace', (_e, folder: string) => setup.freeSpace(folder))
+ipcMain.handle('setup:installWsl', (e) => setup.installWsl(e.sender))
+ipcMain.handle('setup:restart', () => guarded('setup:restart', setup.restartWindows))
+ipcMain.handle('prefs:get', () => getPrefs())
+ipcMain.handle('prefs:set', (_e, next: Parameters<typeof setPrefs>[0]) => setPrefs(next ?? {}))
+ipcMain.handle('update:check', () => guarded('update:check', updater.checkUpdate))
+ipcMain.handle('update:install', (e) =>
+  updater.installUpdate(e.sender, () => {
+    trayMod.setQuitting(true)
+    app.quit()
+  })
+)
 ipcMain.handle('disks:list', () => listDisks())
 ipcMain.handle('disks:partitions', () => listPartitions())
 ipcMain.handle('app:logPath', () => logPath())
@@ -297,6 +315,7 @@ ipcMain.handle('desk:status', (_e, n: string) => guarded('desk:status', () => de
 ipcMain.handle('desk:install', (e, n: string, fam: 'debian' | 'arch', de: DesktopEnv | null, mode: DesktopTool | null) => desk.installDesktopParts(e.sender, n, fam, de, mode))
 ipcMain.handle('desk:start', (_e, n: string, mode: DesktopMode, de: DesktopEnv, w: number, h: number) => guarded('desk:start', () => desk.startDesktop(n, mode, de, w, h)))
 ipcMain.handle('desk:stop', (_e, n: string) => guarded('desk:stop', () => desk.stopDesktop(n)))
+ipcMain.handle('desk:log', (_e, n: string) => guarded('desk:log', () => desk.desktopLog(n)))
 ipcMain.handle('desk:viewer', () => guarded('desk:viewer', desk.downloadViewer))
 ipcMain.handle('iso:helperState', () => guarded('iso:helperState', isoinst.helperState))
 ipcMain.handle('iso:removeHelper', () => guarded('iso:removeHelper', isoinst.removeHelper))
@@ -337,6 +356,7 @@ ipcMain.handle('wsl:export', async (_e, name: string) => {
   if (res.canceled || !res.filePath) return null
   return guarded('wsl:export', () => wsl.exportDistro(name, res.filePath!))
 })
+ipcMain.handle('wsl:move', (_e, name: string, folder: string) => guarded('wsl:move', () => wsl.moveDistro(name, folder)))
 ipcMain.handle('wsl:import', (_e, name: string, folder: string, file: string) => guarded('wsl:import', () => wsl.importDistro(name, folder, file)))
 ipcMain.handle('wsl:clone', (_e, source: string, target: string, folder: string) => guarded('wsl:clone', () => wsl.cloneDistro(source, target, folder)))
 ipcMain.handle('wsl:unregister', (_e, name: string) => guarded('wsl:unregister', () => wsl.unregister(name)))

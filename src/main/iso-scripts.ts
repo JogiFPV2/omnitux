@@ -131,7 +131,7 @@ mk_tar() {
     sqfs2tar -r . "$dev"
   else
     cd $R
-    tar --numeric-owner --xattrs --xattrs-include="$XINC" -cpf - \
+    tar --warning=no-xattr-write --numeric-owner --xattrs --xattrs-include="$XINC" -cpf - \
       --exclude=./proc/* --exclude=./sys/* --exclude=./dev/* --exclude=./run/* --exclude=./tmp/* \
       --exclude=./swapfile --exclude=./swap.img .
     cd /
@@ -219,7 +219,7 @@ used() { df -k "$T" | awk 'END {print $(NF-3)}'; }
 B0=$(used)
 ( while sleep 1; do echo "@@P $(( ($(used) - B0) * 1024 ))"; done ) &
 PP=$!
-trap 'kill $PP 2>/dev/null; cleanup' EXIT
+trap 'kill $PP 2>/dev/null || true; cleanup' EXIT
 trap 'exit 130' INT TERM
 
 SQ=1
@@ -231,8 +231,18 @@ command -v unsquashfs >/dev/null 2>&1 || SQ=0
 
 if [ $SQ = 1 ]; then
   echo ">>> Rozpakowanie wielowątkowe (rdzenie: $(nproc))"
+  k=0
   for spec in $SPECS; do
+    k=$((k + 1))
     rc=0
+    if [ $k -gt 1 ]; then
+      # Folder w dolnej warstwie, a plik (albo znacznik usuniecia) w gornej, i odwrotnie: unsquashfs by sie na tym zatrzymal.
+      (cd $W/l$k && find . -mindepth 1 -type d | LC_ALL=C sort) > $W/ud
+      (cd $W/l$k && find . -mindepth 1 ! -type d | LC_ALL=C sort) > $W/uf
+      (cd $N && find . -mindepth 1 -type d | LC_ALL=C sort) > $W/nd
+      (cd $N && find . -mindepth 1 ! -type d | LC_ALL=C sort) > $W/nf
+      { LC_ALL=C comm -12 $W/uf $W/nd; LC_ALL=C comm -12 $W/ud $W/nf; } | while IFS= read -r p; do rm -rf "$N/$p"; done
+    fi
     unsquashfs -f -q -n -xattrs-include '^security.capability$' -o "$(echo "$spec" | cut -d: -f1)" -d "$N" "$ISO" >$W/unsq.log 2>&1 || rc=$?
     # Kod 2 = drobne bledy (np. pojedynczy atrybut), system jest rozpakowany. Kod 1 = przerwane rozpakowanie.
     if [ $rc != 0 ]; then tail -n 5 $W/unsq.log; fi
@@ -316,6 +326,10 @@ rm -f /etc/sudoers.d/casper /etc/sudoers.d/live /etc/sudoers.d/g_wheel 2>/dev/nu
 if [ $fam = debian ]; then
   export DEBIAN_FRONTEND=noninteractive
   rm -f /var/lib/dpkg/lock* /var/cache/apt/archives/lock 2>/dev/null || true
+  # Zrodlo "plyta" z obrazu live zatrzymuje kazde apt-get update.
+  sed -i 's/^[[:space:]]*deb cdrom:/# &/' /etc/apt/sources.list 2>/dev/null || true
+  # WSL ma wlasne jadro: budowanie initramfs przy kazdej zmianie pakietow to tylko strata czasu.
+  [ -f /etc/initramfs-tools/update-initramfs.conf ] && sed -i 's/^update_initramfs=.*/update_initramfs=no/' /etc/initramfs-tools/update-initramfs.conf
   live=$(dpkg -l casper live-boot live-boot-initramfs-tools live-boot-doc live-config live-config-doc live-config-systemd live-tools ubiquity ubiquity-casper 'calamares*' 2>/dev/null | awk '/^ii/ {print $2}' | tr '\n' ' ')
   if [ -n "$live" ]; then dpkg --purge --force-depends $live >/dev/null 2>&1 || true; fi
 elif [ $fam = arch ]; then

@@ -1,8 +1,9 @@
 import { execFile } from 'node:child_process'
-import { BrowserWindow, type WebContents } from 'electron'
+import { BrowserWindow, Notification, type WebContents } from 'electron'
 import type { TaskInfo, TaskKind } from '../shared/types'
 import { log } from './log'
 import { tr } from './i18n'
+import { getPrefs } from './prefs'
 
 /**
  * Centrum zadan: kazda dluzsza operacja (instalacja, pobieranie, eksport, pakiety…) jest tu widoczna
@@ -75,6 +76,10 @@ export function taskUpdate(id: number, patch: Partial<Pick<TaskInfo, 'percent' |
   const e = tasks.get(id)
   if (!e || e.info.state !== 'running') return
   Object.assign(e.info, patch)
+  if ('step' in patch) {
+    e.info.eta = undefined
+    e.lastBytes = undefined
+  }
   broadcast()
 }
 
@@ -88,6 +93,7 @@ export function taskBytes(id: number, done: number, total: number, range: [numbe
     e.info.speed = v >= 0 ? (e.info.speed ? e.info.speed * 0.6 + v * 0.4 : v) : e.info.speed
     e.lastBytes = { n: done, t }
   } else if (!e.lastBytes) e.lastBytes = { n: done, t }
+  e.info.eta = total > 0 && e.info.speed && e.info.speed > 0 && done > 0 && done < total ? Math.round((total - done) / e.info.speed) : undefined
   const frac = total > 0 ? Math.min(1, done / total) : -1
   e.info.percent = frac < 0 ? -1 : range[0] + (range[1] - range[0]) * frac
   e.info.detail = total > 0 ? `${gb(done)} / ${gb(total)}` : gb(done)
@@ -103,13 +109,38 @@ export function taskEnd(id: number, ok: boolean, error?: string) {
   e.info.error = e.cancelled ? undefined : error
   e.info.percent = ok ? 100 : e.info.percent
   e.info.speed = undefined
+  e.info.eta = undefined
   e.info.cancellable = false
   broadcast(true)
+  if (!e.cancelled) notifyEnd(e.info)
   // Zakonczone zadanie zostaje chwile widoczne, zeby bylo widac wynik.
   setTimeout(() => {
     tasks.delete(id)
     broadcast(true)
   }, ok || e.cancelled ? 6000 : 20000)
+}
+
+/** Powiadomienie Windows po dluzszym zadaniu, gdy okno nie jest na wierzchu. */
+function notifyEnd(t: TaskInfo) {
+  try {
+    if (Date.now() - t.startedAt < 15000 || !getPrefs().notify) return
+    const wins = BrowserWindow.getAllWindows()
+    if (wins.some((w) => w.isFocused())) return
+    // Miganie na pasku zadan dziala zawsze, takze w wersji przenosnej (Windows moze nie pokazac jej powiadomien).
+    wins[0]?.flashFrame(true)
+    if (!Notification.isSupported()) return
+    const n = new Notification({ title: t.state === 'done' ? tr('Gotowe: {0}', t.title) : tr('Nie udało się: {0}', t.title), body: t.state === 'done' ? '' : (t.error ?? '').slice(0, 200) })
+    n.on('click', () => {
+      const w = wins[0]
+      if (!w || w.isDestroyed()) return
+      if (w.isMinimized()) w.restore()
+      w.show()
+      w.focus()
+    })
+    n.show()
+  } catch (err) {
+    log('powiadomienie', String(err))
+  }
 }
 
 export function isCancelled(id: number) {

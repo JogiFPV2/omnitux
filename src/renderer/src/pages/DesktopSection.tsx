@@ -7,7 +7,7 @@ import { useToast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { tr } from '@/lib/i18n'
 
-const DESKTOPS: { id: DesktopEnv; label: string; wayland?: boolean }[] = [
+export const DESKTOPS: { id: DesktopEnv; label: string; wayland?: boolean }[] = [
   { id: 'kde', label: 'KDE Plasma' },
   { id: 'xfce', label: 'XFCE' },
   { id: 'gnome', label: 'GNOME (X11)' },
@@ -29,10 +29,10 @@ const DESKTOPS: { id: DesktopEnv; label: string; wayland?: boolean }[] = [
   { id: 'labwc', label: 'labwc', wayland: true },
   { id: 'river', label: 'river', wayland: true }
 ]
-const isWayland = (id: DesktopEnv | null) => !!id && (id.startsWith('session:w:') || !!DESKTOPS.find((d) => d.id === id)?.wayland)
+export const isWayland = (id: DesktopEnv | null) => !!id && (id.startsWith('session:w:') || !!DESKTOPS.find((d) => d.id === id)?.wayland)
 
 /** Znane pulpity plus wykryte z plikow sesji w dystrybucji (np. wlasny pulpit dystrybucji). */
-function DesktopOptions({ ids, labels = {} }: { ids: DesktopEnv[]; labels?: Record<string, string> }) {
+export function DesktopOptions({ ids, labels = {} }: { ids: DesktopEnv[]; labels?: Record<string, string> }) {
   const found = ids.filter((id) => id.startsWith('session:')).map((id) => ({ id, label: labels[id] ?? id.replace(/^session:[wx]:|\.desktop$/g, ''), wayland: id.startsWith('session:w:') }))
   const all = [...DESKTOPS.filter((d) => ids.includes(d.id)), ...found]
   const x11 = all.filter((d) => !d.wayland)

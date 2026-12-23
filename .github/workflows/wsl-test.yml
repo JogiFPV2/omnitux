@@ -17,6 +17,10 @@ concurrency:
 jobs:
   wsl:
     runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [speed, desktop]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +43,6 @@ jobs:
           f=$(curl -fsSL $base | grep -o 'debian-live-[0-9.]*-amd64-standard\.iso' | head -n1)
           curl -fsSL -o /d/test.iso "$base$f" || curl -fsSL -o test.iso "$base$f"
           ls -la /d/test.iso test.iso 2>/dev/null || true
-      - run: node scripts/wsl-test/run.mjs
+      - run: node scripts/wsl-test/run.mjs test.ts ${{ matrix.mode }}
         env:
           WSL_UTF8: '1'
