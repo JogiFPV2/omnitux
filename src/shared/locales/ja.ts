@@ -1146,6 +1146,7 @@ const d: Record<string, string> = {
   "Windows nie podaje identyfikatora tego dysku, więc nie mogę go bezpiecznie zmieniać.": "Windows がこのディスクの識別子を返さないため、安全に変更できません。",
   "Dysk po operacji wygląda inaczej niż w planie ({0}). Zatrzymuję resztę zmian.": "操作後のディスクが計画と異なります ({0})。残りの変更を停止します。",
   "Wykonane wcześniej operacje zostają, reszta planu nie ruszyła.": "完了した操作はそのまま残り、残りの計画は実行されていません。",
-  "Na dysku nic się nie zmieniło.": "ディスクは何も変わっていません。"
+  "Na dysku nic się nie zmieniło.": "ディスクは何も変わっていません。",
+  "Włącz dysk": "ディスクをオンラインにする"
 }
 export default d

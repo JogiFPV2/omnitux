@@ -67,6 +67,7 @@ const api: OmnituxApi = {
   disk: {
     apply: (plan) => ipcRenderer.invoke('disk:apply', plan),
     supportedSize: (d, offset) => ipcRenderer.invoke('disk:supportedSize', d, offset),
+    online: (d) => ipcRenderer.invoke('disk:online', d),
     hibernateOff: () => ipcRenderer.invoke('disk:hibernateOff'),
     install: (o) => ipcRenderer.invoke('disk:install', o)
   },

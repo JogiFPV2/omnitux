@@ -1146,6 +1146,7 @@ const d: Record<string, string> = {
   "Windows nie podaje identyfikatora tego dysku, więc nie mogę go bezpiecznie zmieniać.": "Windows 未提供此磁盘的标识符，因此无法安全地更改它。",
   "Dysk po operacji wygląda inaczej niż w planie ({0}). Zatrzymuję resztę zmian.": "操作后磁盘与计划不同（{0}）。停止其余更改。",
   "Wykonane wcześniej operacje zostają, reszta planu nie ruszyła.": "已完成的操作会保留，计划的其余部分未执行。",
-  "Na dysku nic się nie zmieniło.": "磁盘上没有任何变化。"
+  "Na dysku nic się nie zmieniło.": "磁盘上没有任何变化。",
+  "Włącz dysk": "联机磁盘"
 }
 export default d

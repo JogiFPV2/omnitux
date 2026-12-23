@@ -324,6 +324,7 @@ ipcMain.handle('iso:removeHelper', () => guarded('iso:removeHelper', isoinst.rem
 ipcMain.handle('iso:detect', (e, iso: string) => isoinst.detectJob(e.sender, iso))
 ipcMain.handle('disk:apply', (e, plan: DiskPlan) => parts.applyPlan(e.sender, plan))
 ipcMain.handle('disk:supportedSize', (_e, d: number, offset: number) => parts.supportedSize(Number(d), Number(offset)))
+ipcMain.handle('disk:online', (_e, d: number) => parts.onlineDisk(Number(d)))
 ipcMain.handle('disk:hibernateOff', () => parts.hibernateOff())
 ipcMain.handle('disk:install', (e, o: DiskInstallOptions) => diskops.installToDisk(e.sender, o))
 ipcMain.handle('dl:catalog', () => distrodl.catalog())

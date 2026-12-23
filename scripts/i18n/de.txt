@@ -1145,3 +1145,4 @@
 1144|Der Datenträger sieht nach dem Vorgang anders aus als geplant ({0}). Ich stoppe die übrigen Änderungen.
 1145|Bereits ausgeführte Vorgänge bleiben, der Rest des Plans lief nicht.
 1146|Auf dem Datenträger hat sich nichts geändert.
+1147|Datenträger einschalten

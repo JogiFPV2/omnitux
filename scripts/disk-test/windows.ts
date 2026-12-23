@@ -6,6 +6,7 @@ import { openSync, closeSync, readFileSync, writeFileSync, mkdirSync, existsSync
 import { dataLoss, fingerprint, fsChoices, GiB, MiB, splitOps, usable, type PartOp } from '../../src/shared/partplan'
 import type { DiskLayout, DiskPartition } from '../../src/shared/types'
 import { setLang } from '../../src/main/i18n'
+import { mountBare, unmountBare } from '../../src/main/diskops'
 import * as parts from '../../src/main/partitions'
 
 if (process.env.GITHUB_ACTIONS !== 'true') throw new Error('Tylko w GitHub Actions.')
@@ -137,26 +138,26 @@ d = await apply('nowa ext4', d, [{ type: 'create', offset: u.offset, size: 4 * G
 let e = at(d, u.offset)
 check('ext4 rozpoznana', e?.fileSystem === 'ext4' && e.label === 'linux' && !!e.freeBytes, e)
 const wsl = (s: string) => execFileSync('wsl.exe', ['-d', 'omnitux-helper', '-u', 'root', '--exec', 'sh', '-c', s], { encoding: 'utf8', timeout: 120000 }).replace(/\0/g, '').trim()
-const inExt = (s: string) => {
-  execFileSync('wsl.exe', ['--mount', `\\\\.\\PHYSICALDRIVE${n}`, '--bare'], { timeout: 120000 })
+const inExt = async (s: string) => {
+  await mountBare(n, () => {})
   try {
     return wsl(`sleep 2; d=$(blkid -t PARTUUID=${e.guid!.replace(/[{}]/g, '')} -o device); mkdir -p /mnt/t; mount $d /mnt/t && { ${s}; }; umount /mnt/t`)
   } finally {
-    execFileSync('wsl.exe', ['--unmount', `\\\\.\\PHYSICALDRIVE${n}`], { timeout: 120000 })
+    await unmountBare(n, () => {})
   }
 }
-inExt('dd if=/dev/urandom of=/mnt/t/a bs=1M count=300 2>/dev/null; cd /mnt/t; sha256sum a > sum; cd /')
+await inExt('dd if=/dev/urandom of=/mnt/t/a bs=1M count=300 2>/dev/null; cd /mnt/t; sha256sum a > sum; cd /')
 await new Promise((x) => setTimeout(x, 4000))
 d = await get()
 const el = await parts.supportedSize(n, u.offset)
 check('możliwe rozmiary ext4', el.ok && el.min > 300 * MiB && el.max > 4 * GiB, el)
 d = await get()
 d = await apply('zmniejszenie ext4', d, [{ type: 'resize', offset: u.offset, size: 2 * GiB }])
-check('ext4 cała po zmniejszeniu', /OK/.test(inExt('cd /mnt/t; sha256sum -c sum; cd /')))
+check('ext4 cała po zmniejszeniu', /OK/.test(await inExt('cd /mnt/t; sha256sum -c sum; cd /')))
 await new Promise((x) => setTimeout(x, 4000))
 d = await get()
 d = await apply('powiększenie ext4', d, [{ type: 'resize', offset: u.offset, size: 3 * GiB }])
-check('ext4 cała po powiększeniu', /OK/.test(inExt('cd /mnt/t; sha256sum -c sum; df -k /mnt/t >&2; cd /')))
+check('ext4 cała po powiększeniu', /OK/.test(await inExt('cd /mnt/t; sha256sum -c sum; df -k /mnt/t >&2; cd /')))
 await new Promise((x) => setTimeout(x, 4000))
 d = await get()
 check('sąsiednie partycje całe po WSL', intact('M:'), show(d))

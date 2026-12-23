@@ -8,7 +8,7 @@ import {
 } from '../shared/partplan'
 import { EXT_MIN, EXT_RESIZE } from './disk-scripts'
 import { NATIVE_PS } from './disknative'
-import { ensureDiskTools, formatLinux, guard, intArg, mountBare, ps, takeDisks, unmountBare, UTF8 } from './diskops'
+import { ensureDiskTools, formatLinux, guard, intArg, mountBare, ps, setOnline, takeDisks, unmountBare, UTF8 } from './diskops'
 import { nextJobId } from './gui'
 import { ensureHelper, exec, HELPER, wslRoot } from './isoinstall'
 import { log } from './log'
@@ -201,6 +201,21 @@ if ($p.IsBoot -and (Get-Item -LiteralPath ($env:SystemDrive + '\\hiberfil.sys') 
     const m = out.match(/@@SIZE (\d+) (\d+)/)
     if (!m) throw new Error(tr('Nie udało się odczytać możliwych rozmiarów.'))
     return { ok: true, min: Number(m[1]), max: Math.min(growLimit(l, p), Math.max(p.sizeBytes, Number(m[2]))), blocker: out.match(/@@FILE ([^\r\n]+)/)?.[1] ?? null, hibernation: out.includes('@@HIB') }
+  } catch (e) {
+    return { ok: false, error: msg(e) }
+  }
+}
+
+/** Dysk, ktory zostal wylaczony (np. po zamknieciu aplikacji w trakcie pracy w WSL). */
+export async function onlineDisk(disk: number): Promise<OpResult> {
+  try {
+    intArg(disk, 'disk')
+    const release = takeDisks()
+    try {
+      return (await setOnline(disk)) ? { ok: true } : { ok: false, error: tr('Dysk jest w trybie offline.') }
+    } finally {
+      release()
+    }
   } catch (e) {
     return { ok: false, error: msg(e) }
   }

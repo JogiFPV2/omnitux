@@ -1146,6 +1146,7 @@ const d: Record<string, string> = {
   "Windows nie podaje identyfikatora tego dysku, więc nie mogę go bezpiecznie zmieniać.": "Windows не надає ідентифікатора цього диска, тому я не можу безпечно його змінювати.",
   "Dysk po operacji wygląda inaczej niż w planie ({0}). Zatrzymuję resztę zmian.": "Після операції диск відрізняється від плану ({0}). Зупиняю решту змін.",
   "Wykonane wcześniej operacje zostają, reszta planu nie ruszyła.": "Уже виконані операції залишаються, решта плану не запускалася.",
-  "Na dysku nic się nie zmieniło.": "На диску нічого не змінилося."
+  "Na dysku nic się nie zmieniło.": "На диску нічого не змінилося.",
+  "Włącz dysk": "Увімкнути диск"
 }
 export default d

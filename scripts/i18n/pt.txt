@@ -1145,3 +1145,4 @@
 1144|Depois da operação o disco está diferente do plano ({0}). Paro as demais alterações.
 1145|As operações já feitas ficam, o resto do plano não foi executado.
 1146|Nada mudou no disco.
+1147|Ativar disco

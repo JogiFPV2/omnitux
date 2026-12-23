@@ -1145,3 +1145,4 @@
 1144|After the operation the disk looks different than planned ({0}). I am stopping the remaining changes.
 1145|Operations already done stay, the rest of the plan did not run.
 1146|Nothing on the disk has changed.
+1147|Bring disk online

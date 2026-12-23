@@ -75,6 +75,8 @@ export interface DiskApi {
   apply(plan: DiskPlan): Promise<number>
   /** Najmniejszy i najwiekszy rozmiar partycji; blocker = plik, ktorego Windows nie umie przesunac. */
   supportedSize(disk: number, offset: number): Promise<SizeLimits>
+  /** Wlacza dysk w trybie offline. */
+  online(disk: number): Promise<OpResult>
   hibernateOff(): Promise<OpResult>
   install(opts: DiskInstallOptions): Promise<number>
 }

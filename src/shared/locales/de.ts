@@ -1146,6 +1146,7 @@ const d: Record<string, string> = {
   "Windows nie podaje identyfikatora tego dysku, więc nie mogę go bezpiecznie zmieniać.": "Windows liefert keine Kennung für diesen Datenträger, daher kann ich ihn nicht sicher ändern.",
   "Dysk po operacji wygląda inaczej niż w planie ({0}). Zatrzymuję resztę zmian.": "Der Datenträger sieht nach dem Vorgang anders aus als geplant ({0}). Ich stoppe die übrigen Änderungen.",
   "Wykonane wcześniej operacje zostają, reszta planu nie ruszyła.": "Bereits ausgeführte Vorgänge bleiben, der Rest des Plans lief nicht.",
-  "Na dysku nic się nie zmieniło.": "Auf dem Datenträger hat sich nichts geändert."
+  "Na dysku nic się nie zmieniło.": "Auf dem Datenträger hat sich nichts geändert.",
+  "Włącz dysk": "Datenträger einschalten"
 }
 export default d

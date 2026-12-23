@@ -193,7 +193,7 @@ function PlanSteps({ base, ops }: { base: DiskLayout; ops: PartOp[] }) {
   )
 }
 
-function DiskCard({ base, ops, locked, onAction, onAdd, onUndo, onDiscard, onApply }: { base: DiskLayout; ops: PartOp[]; locked: boolean; onAction(a: Action): void; onAdd(ops: PartOp[]): void; onUndo(): void; onDiscard(): void; onApply(): void }) {
+function DiskCard({ base, ops, locked, onAction, onAdd, onUndo, onDiscard, onApply, onOnline }: { base: DiskLayout; ops: PartOp[]; locked: boolean; onAction(a: Action): void; onAdd(ops: PartOp[]): void; onUndo(): void; onDiscard(): void; onApply(): void; onOnline(): void }) {
   const d = base.disk
   const layout = useMemo(() => {
     const next = simulate(base, ops)
@@ -223,9 +223,14 @@ function DiskCard({ base, ops, locked, onAction, onAdd, onUndo, onDiscard, onApp
         )}
       </div>
       {block && (
-        <p className="mb-3 flex items-center gap-2 text-xs text-amber-700 dark:text-amber-400">
+        <div className="mb-3 flex items-center gap-2 text-xs text-amber-700 dark:text-amber-400">
           <TriangleAlert className="size-4 shrink-0" /> {tr(block.key, ...block.args)}
-        </p>
+          {d.isOffline && !d.managed && (
+            <Button variant="outline" size="sm" disabled={locked} onClick={onOnline}>
+              {tr('Włącz dysk')}
+            </Button>
+          )}
+        </div>
       )}
       {ops.length > 0 && (
         <div className="mb-3 opacity-70">
@@ -348,6 +353,11 @@ export function PartitionsPage() {
                   onAdd={(o) => add(n, o)}
                   onUndo={() => drop(n, plan.length - 1)}
                   onDiscard={() => drop(n, 0)}
+                  onOnline={async () => {
+                    const r = await window.omnitux.disk.online(n)
+                    if (!r.ok) toast.push('error', r.error)
+                    load()
+                  }}
                   onApply={() => {
                     job.reset()
                     setApplying({ layout: l, ops: plan })

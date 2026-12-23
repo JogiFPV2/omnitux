@@ -1146,6 +1146,7 @@ const d: Record<string, string> = {
   "Windows nie podaje identyfikatora tego dysku, więc nie mogę go bezpiecznie zmieniać.": "Windows gives no identifier for this disk, so I cannot change it safely.",
   "Dysk po operacji wygląda inaczej niż w planie ({0}). Zatrzymuję resztę zmian.": "After the operation the disk looks different than planned ({0}). I am stopping the remaining changes.",
   "Wykonane wcześniej operacje zostają, reszta planu nie ruszyła.": "Operations already done stay, the rest of the plan did not run.",
-  "Na dysku nic się nie zmieniło.": "Nothing on the disk has changed."
+  "Na dysku nic się nie zmieniło.": "Nothing on the disk has changed.",
+  "Włącz dysk": "Bring disk online"
 }
 export default d

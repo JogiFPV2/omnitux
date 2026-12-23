@@ -4,6 +4,7 @@ import { GPT_TYPE } from '../shared/partplan'
 import { powershell } from './system'
 import { exec, wslRoot, HELPER, ensureHelper, detect, specs } from './isoinstall'
 import { DISK_INSTALL, FORMAT_PART } from './disk-scripts'
+import { NATIVE_PS } from './disknative'
 import { EFI_PS, loadOption } from './efi'
 import { findKernel, findBootPackages } from './isofs'
 import { nextJobId } from './gui'
@@ -64,25 +65,66 @@ export async function ps(script: string, timeoutMs = 120000) {
 
 export const physical = (disk: number) => `\\\\.\\PHYSICALDRIVE${disk}`
 
-/** Podlacza caly dysk do WSL. Zawieszone polecenie konczymy po 2 minutach (na tym etapie nic nie jest zapisywane). */
-export async function mountBare(disk: number, out: Out) {
-  out(tr('Podłączam dysk do WSL…\n'))
+const MOUNT_FAILED = () => tr('wsl --mount nie powiódł się. Zamknij programy, które używają tego dysku.')
+
+/** Polecenie wsl.exe z limitem czasu, zeby zawieszone WSL nie zablokowalo aplikacji. */
+async function wslTimed(args: string[], out: Out) {
   const ctl: { child: ChildProcess | null } = { child: null }
   const t = setTimeout(() => ctl.child?.kill(), 120000)
-  const m = await exec('wsl.exe', ['--mount', physical(disk), '--bare'], out, undefined, ctl)
-  clearTimeout(t)
-  if (m.code !== 0) {
-    // Po nieudanej probie dysk moze zostac w polowie odlaczony od Windows.
-    await unmountBare(disk, out)
-    throw new Error(tr('wsl --mount nie powiódł się. Zamknij programy, które używają tego dysku.'))
+  try {
+    return await exec('wsl.exe', args, out, undefined, ctl)
+  } finally {
+    clearTimeout(t)
   }
 }
 
+/**
+ * Podlacza caly dysk do WSL. Windows musi go najpierw oddac (tryb offline), inaczej wsl --mount konczy sie
+ * bledem ERROR_DRIVE_LOCKED. Tryb offline odcina otwarte pliki, dlatego wczesniej sprawdzamy, czy ich nie ma.
+ */
+export async function mountBare(disk: number, out: Out) {
+  try {
+    await ps(`${guard(disk)}
+${NATIVE_PS}
+foreach ($p in @(Get-Partition -DiskNumber ${disk} -ErrorAction SilentlyContinue)) {
+  $v = $null; try { $v = $p | Get-Volume -ErrorAction Stop } catch {}
+  if (-not $v -or -not $v.Path -or $v.FileSystemType -eq 'Unknown') { continue }
+  $ok = $false; for ($i = 0; $i -lt 6 -and -not $ok; $i++) { $ok = [OmxDisk]::CanLock($v.Path); if (-not $ok) { Start-Sleep -Milliseconds 700 } }
+  if (-not $ok) { throw 'OMX:busy' }
+}
+if ($d.BusType -ne 'USB') { Set-Disk -Number ${disk} -IsOffline $true } else { try { Set-Disk -Number ${disk} -IsOffline $true } catch {} }`)
+  } catch (e) {
+    log('disk', 'offline', disk, String(e))
+    await setOnline(disk)
+    throw new Error(String(e).includes('OMX:busy') ? tr('Na partycji są otwarte pliki. Zamknij programy i okna, które z niej korzystają, i spróbuj ponownie.') : MOUNT_FAILED())
+  }
+  out(tr('Podłączam dysk do WSL…\n'))
+  const m = await wslTimed(['--mount', physical(disk), '--bare'], out)
+  if (m.code !== 0) {
+    await unmountBare(disk, () => {})
+    throw new Error(MOUNT_FAILED())
+  }
+}
+
+/** Oddaje dysk Windowsowi i wlacza go z powrotem. */
 export async function unmountBare(disk: number, out: Out) {
-  const ctl: { child: ChildProcess | null } = { child: null }
-  const t = setTimeout(() => ctl.child?.kill(), 120000)
-  await exec('wsl.exe', ['--unmount', physical(disk)], out, undefined, ctl)
-  clearTimeout(t)
+  await wslTimed(['--unmount', physical(disk)], out)
+  await setOnline(disk)
+}
+
+export async function setOnline(disk: number): Promise<boolean> {
+  for (let i = 0; i < 5; i++) {
+    try {
+      await ps(`${UTF8}
+if ((Get-Disk -Number ${disk}).IsOffline) { Set-Disk -Number ${disk} -IsOffline $false }
+Update-Disk -Number ${disk} -ErrorAction SilentlyContinue`)
+      return true
+    } catch (e) {
+      log('disk', 'online', disk, String(e))
+      await new Promise((r) => setTimeout(r, 1500))
+    }
+  }
+  return false
 }
 
 /** Formatowanie partycji systemem Linuxa: dysk podlaczony do WSL na chwile (wsl --mount --bare). */
@@ -211,9 +253,7 @@ foreach ($p in @($e, $r)) { Write-Output ('@@P ' + $p.PartitionNumber + ' ' + $p
       label: tr('Kopiowanie systemu z ISO'),
       run: async (out) => {
         await ensureDiskTools(out)
-        out(tr('Podłączam dysk do WSL…\n'))
-        const m = await run('wsl.exe', ['--mount', physical(o.disk), '--bare'], out)
-        if (m.code !== 0) throw new Error(tr('wsl --mount nie powiódł się. Zamknij programy, które używają tego dysku.'))
+        await mountBare(o.disk, out)
         mounted = true
         let total = info?.sizeKb ?? 0
         let buf = ''
@@ -244,7 +284,7 @@ foreach ($p in @($e, $r)) { Write-Output ('@@P ' + $p.PartitionNumber + ' ' + $p
     {
       label: tr('Wpis w menu startowym'),
       run: async (out) => {
-        await exec('wsl.exe', ['--unmount', physical(o.disk)], out)
+        await unmountBare(o.disk, out)
         mounted = false
         if (!efiFile) throw new Error(tr('Nie wiem, który plik EFI uruchomić.'))
         const esp = parts!.esp
@@ -293,7 +333,7 @@ foreach ($p in @($e, $r)) { Write-Output ('@@P ' + $p.PartitionNumber + ' ' + $p
         out(`!!! ${msg}\n`)
         send('job:step', i, 'error')
         for (let j = i + 1; j < steps.length; j++) send('job:step', j, 'skipped')
-        if (mounted) await exec('wsl.exe', ['--unmount', physical(o.disk)])
+        if (mounted) await unmountBare(o.disk, () => {})
         send('job:done', { ok: false, error: msg })
         return
       }
